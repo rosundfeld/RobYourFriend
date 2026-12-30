@@ -1,0 +1,10 @@
+{
+    "name": "RobYourFriend",
+    "rootNamespace": "RobYourFriend",
+    "references": [
+        "Unity.Netcode.Runtime",
+        "Unity.Netcode.Components",
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true
+}

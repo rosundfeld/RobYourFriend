@@ -1,0 +1,68 @@
+using UnityEngine;
+
+namespace RobYourFriend
+{
+    /// <summary>
+    /// Movimento do dono. A posição é replicada pelo OwnerNetworkTransform,
+    /// então a resposta ao input é imediata mesmo com ping alto.
+    /// </summary>
+    [RequireComponent(typeof(CharacterController))]
+    public class PlayerMovement : MonoBehaviour
+    {
+        // Mantém o CharacterController encostado no chão, para isGrounded não piscar.
+        private const float GroundedVerticalVelocity = -2f;
+        private const float PushDamping = 20f;
+
+        [Header("Configuração")]
+        [SerializeField] private PlayerSettingsSO settings;
+
+        private CharacterController characterController;
+        private float verticalVelocity;
+        private Vector3 pushVelocity;
+        private Player player;
+
+        private void Awake()
+        {
+            characterController = GetComponent<CharacterController>();
+            player = GetComponent<Player>();
+        }
+
+        public void AddPush(Vector3 velocity)
+        {
+            pushVelocity = Vector3.ProjectOnPlane(velocity, Vector3.up);
+            verticalVelocity = velocity.y;
+        }
+
+        private void OnEnable()
+        {
+            if (GameInput.Instance != null) GameInput.Instance.OnJumpAction += GameInput_OnJumpAction;
+        }
+
+        private void OnDisable()
+        {
+            if (GameInput.Instance != null) GameInput.Instance.OnJumpAction -= GameInput_OnJumpAction;
+        }
+
+        private void Update()
+        {
+            if (GameInput.Instance == null || !characterController.enabled || !player.Stun.IsNormal) return;
+
+            Vector2 input = GameInput.Instance.GetMovementVector();
+            Vector3 direction = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f);
+            float speed = GameInput.Instance.IsSprinting() ? settings.sprintSpeed : settings.walkSpeed;
+            speed *= player.Carry.SpeedMultiplier;
+            pushVelocity = Vector3.MoveTowards(pushVelocity, Vector3.zero, PushDamping * Time.deltaTime);
+
+            if (characterController.isGrounded && verticalVelocity < 0f) verticalVelocity = GroundedVerticalVelocity;
+            verticalVelocity += settings.gravity * Time.deltaTime;
+
+            characterController.Move((direction * speed + pushVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
+        }
+
+        private void GameInput_OnJumpAction()
+        {
+            if (characterController.enabled && characterController.isGrounded && player.Stun.IsNormal)
+                verticalVelocity = Mathf.Sqrt(-2f * settings.gravity * settings.jumpHeight);
+        }
+    }
+}

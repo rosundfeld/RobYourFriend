@@ -10,6 +10,7 @@ Marque "Jogar como Dono" antes de criar ou entrar (um dono por partida).
 Controles: WASD, mouse, Shift corre, Espaço pula, E pega/solta/agarra, Esc libera o cursor (e mostra o botão "Desconectar").
 Dono: botão esquerdo joga o chinelo, direito dá vassourada. Para agarrar um ladrão caído é preciso estar de mãos vazias.
 Ladrão carregado: alterne A e D para escapar.
+Cela (canto noroeste): o dono larga o ladrão dentro, sai e segura E na porta para trancar. Um ladrão livre, de mãos vazias, segura E na porta para soltar todos.
 
 Testar o Ragdoll sozinho: como ladrão e host, em Play, no componente `PlayerStun` do seu Player use o menu "Testar nocaute (host)".
 
@@ -18,6 +19,8 @@ Testar o Ragdoll sozinho: como ladrão e host, em Play, no componente `PlayerStu
 |---|---|
 | Velocidade, pulo, gravidade, sensibilidade, alcance | `ScriptableObjects/PlayerSettings` |
 | Zonzeira, nocaute, chinelo, vassoura, carregar, debate | `ScriptableObjects/CombatSettings` |
+| Tempo de trancar e resgatar, imunidade ao sair | `ScriptableObjects/CombatSettings` > Cela |
+| Posição e tamanho da cela | cena > `Cell`; prefab `Prison/Cell` |
 | Cores dos jogadores | prefab `Player` > `PlayerVisual` |
 | Posição do corpo carregado no ombro | prefab `Player` > `CarryPoint` |
 | Máximo de jogadores, porta, tempo de busca ao entrar, pontos de nascimento | cena > `ConnectionManager` |
@@ -33,6 +36,7 @@ Scripts/
   Owner/        OwnerAttack, Slipper, BroomVisual
   Interaction/  IInteractable
   Loot/         GrabbableObject
+  Prison/       Cell (trancar e resgatar)
   Managers/     ConnectionManager, LootSpawner
   Network/      OwnerNetworkTransform
   Settings/     PlayerSettingsSO
@@ -50,4 +54,4 @@ Scripts/
 - Prefab de rede novo entra em `ScriptableObjects/NetworkPrefabs`.
 
 ## Testes
-`Window > General > Test Runner > PlayMode`: host e cliente disputando o mesmo objeto, e nocaute, carregar e escapar.
+`Window > General > Test Runner > PlayMode`: host e cliente disputando o mesmo objeto, nocaute, carregar e escapar, e a cela (trancar, resgatar, preso desconectando).

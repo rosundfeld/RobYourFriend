@@ -70,6 +70,17 @@ namespace RobYourFriend
         [Rpc(SendTo.Owner)]
         public void PushRpc(Vector3 velocity) => playerMovement.AddPush(velocity);
 
+        /// <summary>Como no empurrão: só o dono do personagem pode movê-lo.</summary>
+        [Rpc(SendTo.Owner)]
+        public void TeleportRpc(Vector3 position)
+        {
+            if (!characterController.enabled) return;
+
+            characterController.enabled = false;
+            transform.position = position;
+            characterController.enabled = true;
+        }
+
         private void Role_OnValueChanged(PlayerRole _, PlayerRole __) => ApplyRole();
 
         private void ApplyRole()

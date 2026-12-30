@@ -40,6 +40,14 @@ namespace RobYourFriend
         [Range(0.1f, 1f)] public float ownerCarrySpeed = 0.75f;
         [Range(0.1f, 1f)] public float thiefCarrySpeed = 0.6f;
 
+        [Header("Cela")]
+        [Tooltip("Segundos segurando E para o dono trancar.")]
+        [Min(0.1f)] public float lockDuration = 1.5f;
+        [Tooltip("Segundos segurando E para um ladrão resgatar.")]
+        [Min(0.1f)] public float rescueDuration = 4f;
+        [Tooltip("Tempo sem acumular Zonzeira depois de sair da cela.")]
+        [Min(0f)] public float releaseImmunity = 10f;
+
         [Header("Debater-se")]
         [Tooltip("Segundos alternando A e D no ritmo máximo para escapar.")]
         [Min(1f)] public float struggleSeconds = 15f;

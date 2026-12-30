@@ -8,6 +8,7 @@ namespace RobYourFriend
     {
         [Header("Referências")]
         [SerializeField] private Text statusText;
+        [SerializeField] private Cell cell;
 
         private Player localPlayer;
 
@@ -28,13 +29,25 @@ namespace RobYourFriend
         {
             if (localPlayer == null) return;
 
-            statusText.text = localPlayer.Role == PlayerRole.Owner
-                ? (localPlayer.Carry.IsCarrying ? "DONO: E larga o ladrão" : "DONO: esquerdo joga o chinelo, direito vassourada")
-                : ThiefStatus();
+            statusText.text = localPlayer.Role == PlayerRole.Owner ? OwnerStatus() : ThiefStatus();
+            if (cell != null && cell.IsSpawned) statusText.text += CellText();
+        }
+
+        private string OwnerStatus() => localPlayer.Carry.IsCarrying
+            ? "DONO: E larga o ladrão" : "DONO: esquerdo joga o chinelo, direito vassourada";
+
+        private string CellText()
+        {
+            if (cell.IsUsedBy(localPlayer))
+                return $"\n{(localPlayer.Role == PlayerRole.Owner ? "Trancando" : "Resgatando")} {cell.Progress:P0}";
+            if (cell.CanUse(localPlayer))
+                return localPlayer.Role == PlayerRole.Owner ? "\nSegure E na porta para trancar" : "\nSegure E na porta da cela para resgatar";
+            return string.Empty;
         }
 
         private string ThiefStatus() => localPlayer.Stun.Condition switch
         {
+            PlayerCondition.Normal when localPlayer.Stun.IsImprisoned => "PRESO! Espere um resgate",
             PlayerCondition.KnockedOut => "NOCAUTEADO" + StruggleText(),
             PlayerCondition.Carried => "CARREGADO! Alterne A e D para escapar" + StruggleText(),
             PlayerCondition.GettingUp => "Levantando...",

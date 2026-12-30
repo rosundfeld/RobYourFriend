@@ -1,6 +1,6 @@
 namespace RobYourFriend
 {
-    /// <summary>Estados do GDD (18.4). Derrubado e Preso entram nos próximos marcos.</summary>
+    /// <summary>Estados do GDD (18.4). Derrubado entra depois. Preso é um estado à parte (PlayerStun.IsImprisoned), porque o preso anda.</summary>
     public enum PlayerCondition
     {
         Normal,

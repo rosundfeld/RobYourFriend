@@ -18,6 +18,9 @@ namespace RobYourFriend
             Player.OnLocalPlayerSpawned += Player_OnLocalPlayerSpawned;
             Player.OnLocalPlayerDespawned += Player_OnLocalPlayerDespawned;
             statusText.text = string.Empty;
+            // Com o corte padrão, a dica da cela empurrava a linha do vencedor para fora.
+            statusText.verticalOverflow = VerticalWrapMode.Overflow;
+            statusText.alignment = TextAnchor.LowerCenter;
         }
 
         private void OnDestroy()
@@ -33,17 +36,38 @@ namespace RobYourFriend
             statusText.text = localPlayer.Role == PlayerRole.Owner ? OwnerStatus() : ThiefStatus();
             if (cell != null && cell.IsSpawned) statusText.text += CellText();
             if (kombi != null && kombi.IsSpawned) statusText.text += LootText();
+            if (MatchManager.Instance != null) statusText.text += MatchText(MatchManager.Instance);
         }
 
         private string OwnerStatus() => localPlayer.Carry.IsCarrying
             ? "DONO: E larga o ladrão" : "DONO: esquerdo joga o chinelo, direito vassourada";
 
-        // O dono não acompanha o total durante a noite (GDD M8).
+        // O dono só vê o total no fim da noite (GDD M8).
         private string LootText()
         {
-            if (kombi.IsGoalReached) return "\nMETA ATINGIDA! Os ladrões venceram";
-            return localPlayer.Role == PlayerRole.Owner ? string.Empty : $"\nSaque R$ {kombi.Total} / {kombi.Goal}";
+            bool hidden = localPlayer.Role == PlayerRole.Owner && MatchManager.Instance != null
+                          && MatchManager.Instance.Phase is not (MatchPhase.Results or MatchPhase.Finished);
+            return hidden ? string.Empty : $"\nSaque R$ {kombi.Total} / {kombi.Goal}";
         }
+
+        private string MatchText(MatchManager match)
+        {
+            string clock = $"{match.SecondsLeft / 60}:{match.SecondsLeft % 60:00}";
+            string round = $"Noite {match.Night}/{match.Nights}";
+            return match.Phase switch
+            {
+                MatchPhase.Preparation => $"\n{round}: preparação {clock}",
+                MatchPhase.Night => $"\n{round}: {clock} até amanhecer",
+                MatchPhase.Results => $"\nAmanheceu! Próxima noite em {clock}",
+                MatchPhase.Finished => "\n" + (match.ThievesWon
+                    ? "OS LADRÕES VENCERAM! Meta de saque batida"
+                    : $"O DONO VENCEU! As {match.Nights} noites acabaram antes da meta") + StartHint(match),
+                _ => StartHint(match),
+            };
+        }
+
+        private static string StartHint(MatchManager match) =>
+            match.IsServer ? "\nEnter começa a partida (precisa de dono e ladrão)" : string.Empty;
 
         private string CellText()
         {

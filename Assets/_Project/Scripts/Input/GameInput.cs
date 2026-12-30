@@ -69,6 +69,7 @@ namespace RobYourFriend
         public Vector2 GetMovementVector() => moveAction.ReadValue<Vector2>();
         public Vector2 GetLookDelta() => lookAction.ReadValue<Vector2>();
         public bool IsSprinting() => sprintAction.IsPressed();
+        public bool WasStartPressed() => Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame;
         public bool IsInteractHeld() => interactAction.IsPressed();
 
         public bool WasReleaseCursorPressed() => Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;

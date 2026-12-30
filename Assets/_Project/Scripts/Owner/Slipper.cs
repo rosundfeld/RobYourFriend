@@ -62,11 +62,18 @@ namespace RobYourFriend
                            || (cell != null && cell.IsLocked && cell.Contains(transform.position));
             unreachableSeconds = blocked ? unreachableSeconds + Time.fixedDeltaTime : 0f;
             if (!fell && unreachableSeconds < settings.slipperReturnSeconds) return;
-            if (owner.HeldObject != null) return; // Espera o dono ter a mão livre.
+            ServerReturn();
+        }
+
+        /// <summary>Servidor: volta para a mão do dono, assim que ela estiver livre.</summary>
+        public void ServerReturn()
+        {
+            if (!IsServer || owner == null || owner.HeldObject != null) return;
 
             if (grabbable.IsHeld) grabbable.ServerRelease(transform.position, Vector3.zero);
             grabbable.ServerGive(owner);
             unreachableSeconds = 0f;
+            isFlying = false;
         }
 
         private void OnCollisionEnter(Collision collision)

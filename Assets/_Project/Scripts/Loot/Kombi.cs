@@ -32,11 +32,19 @@ namespace RobYourFriend
             if (!IsSpawned) return;
 
             KeepOwnerOut();
-            if (IsServer) ServerDeposit();
+            if (IsServer && (MatchManager.Instance == null || MatchManager.Instance.IsPlaying)) ServerDeposit();
         }
 
         public bool Contains(Vector3 point) =>
             Vector3.ProjectOnPlane(point - transform.position, Vector3.up).magnitude <= radius;
+
+        public void ServerReset()
+        {
+            if (!IsServer) return;
+
+            total.Value = 0;
+            inside.Clear();
+        }
 
         private void ServerDeposit()
         {

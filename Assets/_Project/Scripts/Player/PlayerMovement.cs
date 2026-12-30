@@ -27,6 +27,10 @@ namespace RobYourFriend
             player = GetComponent<Player>();
         }
 
+        // Na preparação os ladrões esperam a porteira.
+        private bool IsFrozen => player.Role == PlayerRole.Thief && MatchManager.Instance != null
+                                 && MatchManager.Instance.Phase == MatchPhase.Preparation;
+
         public void AddPush(Vector3 velocity)
         {
             pushVelocity = Vector3.ProjectOnPlane(velocity, Vector3.up);
@@ -47,7 +51,7 @@ namespace RobYourFriend
         {
             if (GameInput.Instance == null || !characterController.enabled || !player.Stun.IsNormal) return;
 
-            Vector2 input = GameInput.Instance.GetMovementVector();
+            Vector2 input = IsFrozen ? Vector2.zero : GameInput.Instance.GetMovementVector();
             Vector3 direction = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f);
             float speed = GameInput.Instance.IsSprinting() ? settings.sprintSpeed : settings.walkSpeed;
             speed *= player.Carry.SpeedMultiplier;
@@ -61,7 +65,7 @@ namespace RobYourFriend
 
         private void GameInput_OnJumpAction()
         {
-            if (characterController.enabled && characterController.isGrounded && player.Stun.IsNormal)
+            if (characterController.enabled && characterController.isGrounded && player.Stun.IsNormal && !IsFrozen)
                 verticalVelocity = Mathf.Sqrt(-2f * settings.gravity * settings.jumpHeight);
         }
     }

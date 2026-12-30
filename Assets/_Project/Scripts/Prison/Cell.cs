@@ -71,6 +71,15 @@ namespace RobYourFriend
             if (IsLocked) ServerKeepPrisoners();
         }
 
+        /// <summary>Servidor: amanhecer. Abre a porta e solta todos.</summary>
+        public void ServerReset()
+        {
+            if (!IsServer) return;
+
+            ServerStop();
+            ServerOpen();
+        }
+
         private void ServerProgress()
         {
             if (userId.Value == Nobody) return;

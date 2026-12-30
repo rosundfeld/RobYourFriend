@@ -12,5 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57dffc0dfdb7d2547b97bc5fd8594283, type: 3}
   m_Name: MatchSettings
   m_EditorClassIdentifier: RobYourFriend::RobYourFriend.MatchSettingsSO
+  nights: 3
+  preparationSeconds: 30
+  nightSeconds: 420
+  resultsSeconds: 20
   lootGoal: 5000
   depositSeconds: 1

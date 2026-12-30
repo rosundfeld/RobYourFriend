@@ -73,6 +73,7 @@ namespace RobYourFriend
         public void ServerAddDizziness(float amount, Vector3 hitImpulse)
         {
             if (!IsServer || player.Role != PlayerRole.Thief) return;
+            if (MatchManager.Instance != null && !MatchManager.Instance.IsPlaying) return;
             if (imprisoned.Value) return; // O dono não golpeia através da grade.
 
             lastHitTime = Time.time; // Mesmo imune, o golpe interrompe um resgate.
@@ -101,6 +102,17 @@ namespace RobYourFriend
 
             imprisoned.Value = false;
             immuneUntil = Time.time + settings.releaseImmunity;
+        }
+
+        /// <summary>Recomeço: em pé, sem Zonzeira, sem prisão e sem imunidade.</summary>
+        public void ServerReset()
+        {
+            if (!IsServer) return;
+
+            imprisoned.Value = false;
+            dizziness.Value = 0f;
+            immuneUntil = 0f;
+            condition.Value = PlayerCondition.Normal;
         }
 
         public void ServerSetCarried()

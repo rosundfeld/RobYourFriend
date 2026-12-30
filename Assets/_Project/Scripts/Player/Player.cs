@@ -24,6 +24,7 @@ namespace RobYourFriend
         [SerializeField] private CharacterController characterController;
 
         private readonly NetworkVariable<PlayerRole> role = new();
+        private Vector3? pendingTeleport;
 
         public PlayerRole Role => role.Value;
         public PlayerCamera Camera => playerCamera;
@@ -72,10 +73,14 @@ namespace RobYourFriend
 
         /// <summary>Como no empurrão: só o dono do personagem pode movê-lo.</summary>
         [Rpc(SendTo.Owner)]
-        public void TeleportRpc(Vector3 position)
-        {
-            if (!characterController.enabled) return;
+        public void TeleportRpc(Vector3 position) => pendingTeleport = position;
 
+        // Se o corpo ainda está mole quando o pedido chega, espera levantar.
+        private void LateUpdate()
+        {
+            if (pendingTeleport is not { } position || !characterController.enabled) return;
+
+            pendingTeleport = null;
             characterController.enabled = false;
             transform.position = position;
             characterController.enabled = true;

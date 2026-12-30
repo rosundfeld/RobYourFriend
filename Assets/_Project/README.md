@@ -11,6 +11,7 @@ Controles: WASD, mouse, Shift corre, Espaço pula, E pega/solta/agarra, Esc libe
 Dono: botão esquerdo joga o chinelo, direito dá vassourada. Para agarrar um ladrão caído é preciso estar de mãos vazias.
 Ladrão carregado: alterne A e D para escapar.
 Cela (canto noroeste): o dono larga o ladrão dentro, sai e segura E na porta para trancar. Um ladrão livre, de mãos vazias, segura E na porta para soltar todos.
+Partida: o host aperta **Enter**. São 3 noites com preparação (ladrões parados) e 7 min cada. Os ladrões vencem ao bater a meta; o dono, se as 3 noites acabarem antes. Sem apertar Enter o jogo fica livre.
 Kombi (canto sudeste): saque solto inteiro na zona por 1 s é depositado e some. Meta: R$ 5.000. O dono não entra na zona.
 Chinelo que ficar 10 s na zona da Kombi ou na cela trancada volta para a mão do dono.
 
@@ -23,7 +24,7 @@ Testar o Ragdoll sozinho: como ladrão e host, em Play, no componente `PlayerStu
 | Zonzeira, nocaute, chinelo, vassoura, carregar, debate | `ScriptableObjects/CombatSettings` |
 | Tempo de trancar e resgatar, imunidade ao sair | `ScriptableObjects/CombatSettings` > Cela |
 | Posição e tamanho da cela | cena > `Cell`; prefab `Prison/Cell` |
-| Meta e tempo de depósito | `ScriptableObjects/MatchSettings` |
+| Noites, durações, meta e tempo de depósito | `ScriptableObjects/MatchSettings` |
 | Valor de cada saque (caixa 200, barril 400) | prefabs em `Prefabs/Loot` > `Value` |
 | Posição e raio da zona da Kombi | cena > `Kombi` |
 | Cores dos jogadores | prefab `Player` > `PlayerVisual` |
@@ -42,7 +43,7 @@ Scripts/
   Interaction/  IInteractable
   Loot/         GrabbableObject, Kombi (depósito)
   Prison/       Cell (trancar e resgatar)
-  Managers/     ConnectionManager, LootSpawner
+  Managers/     ConnectionManager, LootSpawner, MatchManager (noites e vencedor)
   Network/      OwnerNetworkTransform
   Settings/     PlayerSettingsSO
   UI/           ConnectionUI, PlayerHUD

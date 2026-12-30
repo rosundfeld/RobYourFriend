@@ -12,6 +12,12 @@ namespace RobYourFriend
     public class GrabbableObject : NetworkBehaviour, IInteractable
     {
         private const ulong NoHolder = ulong.MaxValue;
+        // Tempo para sair de perto de quem soltou antes de voltar a colidir com ele.
+        private const float ReleaseGraceSeconds = 0.5f;
+
+        [Header("Saque")]
+        [Tooltip("Valor em reais ao depositar na Kombi. Zero: não é saque.")]
+        [SerializeField, Min(0)] private int value;
 
         private readonly NetworkVariable<ulong> holderId = new(NoHolder);
 
@@ -19,8 +25,10 @@ namespace RobYourFriend
         private Collider[] colliders;
         private PlayerInteraction holder;
         private bool isHeld;
+        private CharacterController releaser;
 
         public bool IsHeld => holderId.Value != NoHolder;
+        public int Value => value;
 
         private void Awake()
         {
@@ -82,6 +90,7 @@ namespace RobYourFriend
             // isHeld cobre o caso do jogador destruído, que o Unity compara como igual a null.
             if (next == holder && isHeld == (next != null)) return;
 
+            PlayerInteraction previous = holder;
             if (holder != null) holder.ClearHeldObject(this);
             holder = next;
             isHeld = next != null;
@@ -90,6 +99,24 @@ namespace RobYourFriend
             // shortcut: segurado não colide (atravessa parede); trocar por mola física na carga em dupla (M1/M2).
             foreach (Collider part in colliders) part.enabled = !isHeld;
             if (IsServer) body.isKinematic = isHeld;
+
+            // Sem isso, quem solta ou arremessa correndo tromba no objeto e é jogado para a frente.
+            if (isHeld || previous == null) return;
+            releaser = previous.GetComponent<CharacterController>();
+            IgnoreReleaser(true);
+            CancelInvoke(nameof(RestoreReleaser));
+            Invoke(nameof(RestoreReleaser), ReleaseGraceSeconds);
+        }
+
+        private void RestoreReleaser() => IgnoreReleaser(false);
+
+        // Colisor desligado esquece a regra sozinho, e o Unity reclama se tentarmos mexer nele.
+        private void IgnoreReleaser(bool ignore)
+        {
+            if (releaser == null || !releaser.enabled) return;
+
+            foreach (Collider part in colliders)
+                if (part.enabled) Physics.IgnoreCollision(part, releaser, ignore);
         }
 
         private PlayerInteraction FindHolder()

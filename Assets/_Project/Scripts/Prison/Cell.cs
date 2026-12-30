@@ -144,10 +144,12 @@ namespace RobYourFriend
             return false;
         }
 
-        private bool Contains(Player player)
+        // Altura do quadril, que vale em pé ou caído.
+        private bool Contains(Player player) => Contains(player.transform.position + Vector3.up * 0.9f);
+
+        public bool Contains(Vector3 point)
         {
-            // Altura do quadril, que vale em pé ou caído.
-            Vector3 local = transform.InverseTransformPoint(player.transform.position + Vector3.up * 0.9f);
+            Vector3 local = transform.InverseTransformPoint(point);
             return Mathf.Abs(local.x) < interiorSize.x / 2f && Mathf.Abs(local.z) < interiorSize.z / 2f
                 && local.y > 0f && local.y < interiorSize.y;
         }

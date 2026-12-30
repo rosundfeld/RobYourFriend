@@ -28,6 +28,9 @@ namespace RobYourFriend
         [Tooltip("Abaixo desta velocidade o chinelo não machuca mais.")]
         [Min(0f)] public float slipperMinHitSpeed = 5f;
 
+        [Tooltip("Segundos na zona da Kombi ou na cela trancada até o chinelo voltar para o dono.")]
+        [Min(1f)] public float slipperReturnSeconds = 10f;
+
         [Header("Vassoura")]
         [Min(0f)] public float broomDizziness = 40f;
         [Min(0.5f)] public float broomRange = 2f;

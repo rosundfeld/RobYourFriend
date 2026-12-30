@@ -9,6 +9,7 @@ namespace RobYourFriend
         [Header("Referências")]
         [SerializeField] private Text statusText;
         [SerializeField] private Cell cell;
+        [SerializeField] private Kombi kombi;
 
         private Player localPlayer;
 
@@ -31,10 +32,18 @@ namespace RobYourFriend
 
             statusText.text = localPlayer.Role == PlayerRole.Owner ? OwnerStatus() : ThiefStatus();
             if (cell != null && cell.IsSpawned) statusText.text += CellText();
+            if (kombi != null && kombi.IsSpawned) statusText.text += LootText();
         }
 
         private string OwnerStatus() => localPlayer.Carry.IsCarrying
             ? "DONO: E larga o ladrão" : "DONO: esquerdo joga o chinelo, direito vassourada";
+
+        // O dono não acompanha o total durante a noite (GDD M8).
+        private string LootText()
+        {
+            if (kombi.IsGoalReached) return "\nMETA ATINGIDA! Os ladrões venceram";
+            return localPlayer.Role == PlayerRole.Owner ? string.Empty : $"\nSaque R$ {kombi.Total} / {kombi.Goal}";
+        }
 
         private string CellText()
         {

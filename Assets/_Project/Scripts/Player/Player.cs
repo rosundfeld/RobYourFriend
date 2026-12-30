@@ -10,6 +10,7 @@ namespace RobYourFriend
     /// </summary>
     public class Player : NetworkBehaviour
     {
+        public event Action OnRoleChanged;
         public static event Action<Player> OnLocalPlayerSpawned;
         public static event Action OnLocalPlayerDespawned;
 
@@ -17,10 +18,24 @@ namespace RobYourFriend
         [SerializeField] private PlayerMovement playerMovement;
         [SerializeField] private PlayerCamera playerCamera;
         [SerializeField] private PlayerVisual playerVisual;
+        [SerializeField] private PlayerInteraction playerInteraction;
+        [SerializeField] private PlayerStun playerStun;
+        [SerializeField] private PlayerCarry playerCarry;
+        [SerializeField] private CharacterController characterController;
+
+        private readonly NetworkVariable<PlayerRole> role = new();
+
+        public PlayerRole Role => role.Value;
+        public PlayerCamera Camera => playerCamera;
+        public PlayerInteraction Interaction => playerInteraction;
+        public PlayerStun Stun => playerStun;
+        public PlayerCarry Carry => playerCarry;
+        public CharacterController Controller => characterController;
 
         public override void OnNetworkSpawn()
         {
-            playerVisual.SetColor(OwnerClientId);
+            role.OnValueChanged += Role_OnValueChanged;
+            ApplyRole();
             if (!IsOwner) return;
 
             // Movimento e câmera vêm desligados no prefab: só o dono os liga.
@@ -32,10 +47,36 @@ namespace RobYourFriend
 
         public override void OnNetworkDespawn()
         {
+            role.OnValueChanged -= Role_OnValueChanged;
             if (!IsOwner) return;
 
             playerCamera.Deactivate();
             OnLocalPlayerDespawned?.Invoke();
+        }
+
+        public void ServerSetRole(PlayerRole newRole)
+        {
+            if (IsServer) role.Value = newRole;
+        }
+
+        /// <summary>Em pé ou mole: liga e desliga o controlador e o movimento.</summary>
+        public void SetStanding(bool standing)
+        {
+            characterController.enabled = standing;
+            if (IsOwner) playerMovement.enabled = standing;
+        }
+
+        /// <summary>Empurrão: quem move o personagem é o dono dele.</summary>
+        [Rpc(SendTo.Owner)]
+        public void PushRpc(Vector3 velocity) => playerMovement.AddPush(velocity);
+
+        private void Role_OnValueChanged(PlayerRole _, PlayerRole __) => ApplyRole();
+
+        private void ApplyRole()
+        {
+            if (Role == PlayerRole.Owner) playerVisual.SetOwnerColor();
+            else playerVisual.SetColor(OwnerClientId);
+            OnRoleChanged?.Invoke();
         }
     }
 }

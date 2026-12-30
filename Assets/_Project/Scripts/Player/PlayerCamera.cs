@@ -16,6 +16,27 @@ namespace RobYourFriend
         [SerializeField] private AudioListener audioListener;
 
         private float pitch;
+        private float freeYaw;
+        private Transform followTarget;
+        private Vector3 standingLocalPosition;
+
+        private void Awake() => standingLocalPosition = transform.localPosition;
+
+        /// <summary>Corpo mole: a posição acompanha a cabeça, o olhar continua livre.</summary>
+        public void Follow(Transform target) => followTarget = target;
+
+        public void StopFollowing()
+        {
+            followTarget = null;
+            freeYaw = 0f;
+            transform.localPosition = standingLocalPosition;
+            transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        }
+
+        private void LateUpdate()
+        {
+            if (followTarget != null) transform.position = followTarget.position + Vector3.up * 0.25f;
+        }
 
         public void Activate() => SetActive(true);
         public void Deactivate() => SetActive(false);
@@ -31,9 +52,10 @@ namespace RobYourFriend
 
             // Delta de mouse já é por quadro: não multiplicar por deltaTime.
             Vector2 look = GameInput.Instance.GetLookDelta() * settings.lookSensitivity;
-            body.Rotate(Vector3.up, look.x);
+            if (followTarget == null) body.Rotate(Vector3.up, look.x);
+            else freeYaw += look.x;
             pitch = Mathf.Clamp(pitch - look.y, -settings.maxPitch, settings.maxPitch);
-            transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+            transform.localRotation = Quaternion.Euler(pitch, freeYaw, 0f);
         }
 
         private void SetActive(bool active)

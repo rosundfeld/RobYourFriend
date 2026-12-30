@@ -23,6 +23,10 @@ namespace RobYourFriend
         /// <summary>Preenchido pelo próprio objeto, a partir do estado replicado.</summary>
         public GrabbableObject HeldObject { get; private set; }
 
+        private Player player;
+
+        private void Awake() => player = GetComponent<Player>();
+
         public override void OnNetworkSpawn()
         {
             if (IsOwner && GameInput.Instance != null) GameInput.Instance.OnInteractAction += GameInput_OnInteractAction;
@@ -49,6 +53,14 @@ namespace RobYourFriend
 
         private void GameInput_OnInteractAction()
         {
+            if (!player.Stun.IsNormal) return;
+
+            if (player.Carry.IsCarrying)
+            {
+                player.Carry.RequestRelease();
+                return;
+            }
+
             if (HeldObject != null)
             {
                 HeldObject.RequestDrop();

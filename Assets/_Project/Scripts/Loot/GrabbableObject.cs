@@ -37,12 +37,37 @@ namespace RobYourFriend
 
         public void RequestDrop() => DropRpc(transform.position);
 
+        /// <summary>Servidor: põe o objeto direto na mão.</summary>
+        public void ServerGive(PlayerInteraction player)
+        {
+            if (!IsServer || IsHeld || player.HeldObject != null) return;
+
+            holderId.Value = player.NetworkObjectId;
+            RefreshHolder();
+        }
+
+        /// <summary>Servidor: solta (ou arremessa) a partir de um ponto.</summary>
+        public void ServerRelease(Vector3 position, Vector3 velocity)
+        {
+            if (!IsServer) return;
+
+            holderId.Value = NoHolder;
+            RefreshHolder();
+            transform.position = position;
+            body.position = position;
+            body.linearVelocity = velocity;
+            body.angularVelocity = Vector3.zero;
+        }
+
         // LateUpdate: roda depois do NetworkTransform, então o objeto segurado gruda na mão sem atraso.
         private void LateUpdate()
         {
             if (!IsSpawned) return;
 
             RefreshHolder();
+            // Nocauteado não segura nada.
+            if (IsServer && holder != null && !holder.GetComponent<Player>().Stun.IsNormal)
+                ServerRelease(transform.position, Vector3.zero);
             if (holder != null)
                 transform.SetPositionAndRotation(holder.HoldPoint.position, holder.HoldPoint.rotation);
         }
@@ -84,10 +109,10 @@ namespace RobYourFriend
             // O jogador vem do remetente da mensagem, nunca de um parâmetro que o cliente escolhe.
             if (!NetworkManager.ConnectedClients.TryGetValue(rpcParams.Receive.SenderClientId, out NetworkClient client)) return;
             if (client.PlayerObject == null || !client.PlayerObject.TryGetComponent(out PlayerInteraction player)) return;
-            if (player.HeldObject != null || !player.IsWithinReach(transform.position)) return;
+            if (!player.TryGetComponent(out Player requester) || !requester.Stun.IsNormal || requester.Carry.IsCarrying) return;
+            if (!player.IsWithinReach(transform.position)) return;
 
-            holderId.Value = player.NetworkObjectId;
-            RefreshHolder(); // Na hora, para um segundo pedido no mesmo quadro já ver a mão ocupada.
+            ServerGive(player); // Na hora, para um segundo pedido no mesmo quadro já ver a mão ocupada.
         }
 
         [Rpc(SendTo.Server)]
@@ -95,14 +120,8 @@ namespace RobYourFriend
         {
             if (holder == null || holder.OwnerClientId != rpcParams.Receive.SenderClientId) return;
 
-            PlayerInteraction previous = holder;
-            holderId.Value = NoHolder;
-            RefreshHolder();
-
             // Solta onde o dono via o objeto, desde que seja perto dele.
-            if (previous.IsWithinReach(releasePosition)) transform.position = releasePosition;
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
+            ServerRelease(holder.IsWithinReach(releasePosition) ? releasePosition : transform.position, Vector3.zero);
         }
     }
 }

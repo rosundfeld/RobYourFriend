@@ -1,0 +1,49 @@
+using UnityEngine;
+
+namespace RobYourFriend
+{
+    /// <summary>Números de Zonzeira, ataques do dono e carregar. Ajustáveis no Inspector.</summary>
+    [CreateAssetMenu(fileName = "CombatSettings", menuName = "Rob your Friend/Combat Settings")]
+    public class CombatSettingsSO : ScriptableObject
+    {
+        [Header("Zonzeira")]
+        [Min(1f)] public float maxDizziness = 100f;
+        [Tooltip("Segundos sem levar golpe até a Zonzeira começar a baixar.")]
+        [Min(0f)] public float decayDelay = 3f;
+        [Min(0f)] public float decayPerSecond = 15f;
+
+        [Header("Nocaute")]
+        [Min(1f)] public float knockOutDuration = 8f;
+        [Min(0f)] public float gettingUpDuration = 0.8f;
+        [Tooltip("Tempo sem acumular Zonzeira depois de levantar.")]
+        [Min(0f)] public float immunityDuration = 6f;
+        [Tooltip("Nocaute que ainda resta, no mínimo, ao ser largado.")]
+        [Min(0f)] public float minimumAfterDropped = 3f;
+
+        [Header("Chinelo")]
+        [Min(0f)] public float slipperDizziness = 60f;
+        [Min(1f)] public float slipperThrowSpeed = 16f;
+        [Tooltip("Componente para cima do arremesso, para fazer o arco.")]
+        [Range(0f, 0.5f)] public float slipperThrowArc = 0.08f;
+        [Tooltip("Abaixo desta velocidade o chinelo não machuca mais.")]
+        [Min(0f)] public float slipperMinHitSpeed = 5f;
+
+        [Header("Vassoura")]
+        [Min(0f)] public float broomDizziness = 40f;
+        [Min(0.5f)] public float broomRange = 2f;
+        [Tooltip("Abertura do golpe, em graus, para cada lado.")]
+        [Range(10f, 90f)] public float broomHalfAngle = 45f;
+        [Min(0.1f)] public float broomCooldown = 1.2f;
+        [Min(0f)] public float broomPushSpeed = 6f;
+
+        [Header("Carregar")]
+        [Range(0.1f, 1f)] public float ownerCarrySpeed = 0.75f;
+        [Range(0.1f, 1f)] public float thiefCarrySpeed = 0.6f;
+
+        [Header("Debater-se")]
+        [Tooltip("Segundos alternando A e D no ritmo máximo para escapar.")]
+        [Min(1f)] public float struggleSeconds = 15f;
+        [Tooltip("Alternâncias por segundo que contam. Apertar mais rápido não acelera.")]
+        [Min(1f)] public float strugglesPerSecond = 3f;
+    }
+}

@@ -55,23 +55,34 @@ namespace RobYourFriend
         {
             if (!player.Stun.IsNormal) return;
 
+            if (CellEscape.IsBusy(player))
+            {
+                CellEscape.Instance.Leave();
+                return;
+            }
+
             if (player.Carry.IsCarrying)
             {
                 player.Carry.RequestRelease();
                 return;
             }
 
-            if (HeldObject != null)
+            bool aimed = Physics.Raycast(viewPoint.position, viewPoint.forward, out RaycastHit hit,
+                settings.interactDistance, interactableLayers, QueryTriggerInteraction.Ignore);
+
+            // A porta da cela vem antes de soltar: o dono tranca sem largar o chinelo.
+            Cell cell = aimed ? hit.collider.GetComponentInParent<Cell>() : null;
+            if (cell != null && hit.collider == cell.Door && cell.CanUse(player))
             {
-                HeldObject.RequestDrop();
+                cell.Interact(this);
                 return;
             }
 
-            if (Physics.Raycast(viewPoint.position, viewPoint.forward, out RaycastHit hit,
-                    settings.interactDistance, interactableLayers, QueryTriggerInteraction.Ignore))
-            {
-                hit.collider.GetComponentInParent<IInteractable>()?.Interact(this);
-            }
+            CellEscape escape = aimed ? hit.collider.GetComponentInParent<CellEscape>() : null;
+            if (escape != null && escape.TryInteract(this, hit.collider)) return;
+
+            if (HeldObject != null) HeldObject.RequestDrop();
+            else if (aimed) hit.collider.GetComponentInParent<IInteractable>()?.Interact(this);
         }
     }
 }

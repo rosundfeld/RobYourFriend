@@ -91,7 +91,7 @@ namespace RobYourFriend
             foreach (NetworkClient client in NetworkManager.ConnectedClientsList)
             {
                 if (client.PlayerObject == null || !client.PlayerObject.TryGetComponent(out Player target)) continue;
-                if (target == player || target.Role != PlayerRole.Thief || !target.Stun.IsNormal) continue;
+                if (target == player || target.Role != PlayerRole.Thief || !target.Stun.IsNormal || target.Stun.IsImprisoned) continue;
 
                 Vector3 toTarget = Vector3.ProjectOnPlane(target.transform.position - transform.position, Vector3.up);
                 if (toTarget.magnitude > settings.broomRange || Vector3.Angle(forward, toTarget) > settings.broomHalfAngle) continue;

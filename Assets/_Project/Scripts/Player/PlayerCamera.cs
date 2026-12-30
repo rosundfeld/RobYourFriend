@@ -15,12 +15,17 @@ namespace RobYourFriend
         [SerializeField] private Camera viewCamera;
         [SerializeField] private AudioListener audioListener;
 
+        private Player player;
         private float pitch;
         private float freeYaw;
         private Transform followTarget;
         private Vector3 standingLocalPosition;
 
-        private void Awake() => standingLocalPosition = transform.localPosition;
+        private void Awake()
+        {
+            player = body.GetComponent<Player>();
+            standingLocalPosition = transform.localPosition;
+        }
 
         /// <summary>Corpo mole: a posição acompanha a cabeça, o olhar continua livre.</summary>
         public void Follow(Transform target) => followTarget = target;
@@ -49,6 +54,8 @@ namespace RobYourFriend
             else if (GameInput.Instance.WasCaptureCursorPressed()) SetCursorLocked(true);
 
             if (Cursor.lockState != CursorLockMode.Locked) return;
+            // Pescando, o mouse move o gancho e não a câmera.
+            if (CellEscape.Instance != null && CellEscape.Instance.ActivityOf(player) == EscapeActivity.Fishing) return;
 
             // Delta de mouse já é por quadro: não multiplicar por deltaTime.
             Vector2 look = GameInput.Instance.GetLookDelta() * settings.lookSensitivity;

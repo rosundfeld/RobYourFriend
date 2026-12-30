@@ -18,12 +18,21 @@ namespace RobYourFriend
         private GrabbableObject grabbable;
         private Rigidbody body;
         private bool isFlying; // Servidor.
-        private PlayerInteraction owner; // Servidor: para quem o chinelo volta se cair do mapa.
+        private PlayerInteraction owner; // Servidor: para quem o chinelo volta.
+        private Kombi kombi;
+        private Cell cell;
+        private float unreachableSeconds; // Servidor.
 
         private void Awake()
         {
             grabbable = GetComponent<GrabbableObject>();
             body = GetComponent<Rigidbody>();
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            kombi = FindFirstObjectByType<Kombi>();
+            cell = FindFirstObjectByType<Cell>();
         }
 
         public void ServerSetOwner(PlayerInteraction newOwner) => owner = newOwner;
@@ -37,12 +46,34 @@ namespace RobYourFriend
 
         private void FixedUpdate()
         {
-            if (!IsSpawned || !IsServer || grabbable.IsHeld) return;
+            if (!IsSpawned || !IsServer) return;
 
-            if (body.linearVelocity.magnitude < settings.slipperMinHitSpeed) isFlying = false;
+            if (!grabbable.IsHeld && body.linearVelocity.magnitude < settings.slipperMinHitSpeed) isFlying = false;
+            ReturnIfUnreachable();
+        }
 
-            if (transform.position.y < LostHeight && owner != null && owner.HeldObject == null)
-                grabbable.ServerGive(owner);
+        // Onde o dono não alcança: fora do mapa (na hora), zona da Kombi ou cela trancada (depois de um tempo).
+        private void ReturnIfUnreachable()
+        {
+            if (owner == null || owner.HeldObject == grabbable) return;
+
+            bool fell = transform.position.y < LostHeight;
+            bool blocked = (kombi != null && kombi.Contains(transform.position))
+                           || (cell != null && cell.IsLocked && cell.Contains(transform.position));
+            unreachableSeconds = blocked ? unreachableSeconds + Time.fixedDeltaTime : 0f;
+            if (!fell && unreachableSeconds < settings.slipperReturnSeconds) return;
+            ServerReturn();
+        }
+
+        /// <summary>Servidor: volta para a mão do dono, assim que ela estiver livre.</summary>
+        public void ServerReturn()
+        {
+            if (!IsServer || owner == null || owner.HeldObject != null) return;
+
+            if (grabbable.IsHeld) grabbable.ServerRelease(transform.position, Vector3.zero);
+            grabbable.ServerGive(owner);
+            unreachableSeconds = 0f;
+            isFlying = false;
         }
 
         private void OnCollisionEnter(Collision collision)

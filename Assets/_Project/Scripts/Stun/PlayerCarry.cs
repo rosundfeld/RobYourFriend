@@ -85,6 +85,15 @@ namespace RobYourFriend
             player.Stun.ServerSetDropped();
         }
 
+        /// <summary>Servidor: larga quem carrega e sai do ombro de quem o carrega.</summary>
+        public void ServerDropAll()
+        {
+            if (!IsServer) return;
+
+            if (carried != null) carried.ServerRelease();
+            if (IsBeingCarried) ServerRelease();
+        }
+
         private void ReadStruggle()
         {
             float side = GameInput.Instance == null ? 0f : GameInput.Instance.GetMovementVector().x;

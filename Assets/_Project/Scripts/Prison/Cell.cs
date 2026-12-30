@@ -78,6 +78,7 @@ namespace RobYourFriend
 
             ServerStop();
             ServerOpen();
+            if (TryGetComponent(out CellEscape escape)) escape.ServerReset();
         }
 
         private void ServerProgress()
@@ -120,8 +121,11 @@ namespace RobYourFriend
             }
         }
 
-        private void ServerOpen()
+        /// <summary>Servidor: solta todos (resgate, chave ou amanhecer).</summary>
+        public void ServerOpen()
         {
+            if (!IsServer) return;
+
             foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
                 if (playerObject.TryGetComponent(out Player player) && player.Stun.IsImprisoned) player.Stun.ServerFree();
             locked.Value = false;

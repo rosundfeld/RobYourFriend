@@ -71,6 +71,11 @@ namespace RobYourFriend
 
         private string CellText()
         {
+            if (cell.TryGetComponent(out CellEscape escape))
+            {
+                string escaping = EscapeText(escape);
+                if (escaping != null) return escaping;
+            }
             if (cell.IsUsedBy(localPlayer))
                 return $"\n{(localPlayer.Role == PlayerRole.Owner ? "Trancando" : "Resgatando")} {cell.Progress:P0}";
             if (cell.CanUse(localPlayer))
@@ -78,9 +83,28 @@ namespace RobYourFriend
             return string.Empty;
         }
 
+        private string EscapeText(CellEscape escape)
+        {
+            switch (escape.ActivityOf(localPlayer))
+            {
+                case EscapeActivity.Digging:
+                    return $"\nCavando {escape.Dig:P0}: clique no ritmo {(escape.IsBeatNow ? "● AGORA" : "○")}  (E para parar)";
+                case EscapeActivity.Fishing:
+                    return escape.IsHooked
+                        ? $"\nPuxe devagar para baixo: {escape.Pull:P0}  (E para parar)"
+                        : "\nEncaixe o gancho na argola, em cima da chave  (E para parar)";
+                case EscapeActivity.Filling:
+                    return $"\nTapando o buraco {escape.Fill:P0}";
+            }
+
+            if (localPlayer.Stun.IsImprisoned)
+                return escape.Dig >= 1f ? "\nBuraco aberto: E nele para sair" : $"\nE no buraco cava ({escape.Dig:P0}), E no cabo pesca a chave";
+            return escape.CanFill(localPlayer) ? "\nSegure E no monte de terra para tapar o buraco" : null;
+        }
+
         private string ThiefStatus() => localPlayer.Stun.Condition switch
         {
-            PlayerCondition.Normal when localPlayer.Stun.IsImprisoned => "PRESO! Espere um resgate",
+            PlayerCondition.Normal when localPlayer.Stun.IsImprisoned => "PRESO! Espere um resgate ou fuja",
             PlayerCondition.KnockedOut => "NOCAUTEADO" + StruggleText(),
             PlayerCondition.Carried => "CARREGADO! Alterne A e D para escapar" + StruggleText(),
             PlayerCondition.GettingUp => "Levantando...",

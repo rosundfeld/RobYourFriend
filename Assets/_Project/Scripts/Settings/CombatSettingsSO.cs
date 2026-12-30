@@ -51,6 +51,26 @@ namespace RobYourFriend
         [Tooltip("Tempo sem acumular Zonzeira depois de sair da cela.")]
         [Min(0f)] public float releaseImmunity = 10f;
 
+        [Header("Fuga solo: colher")]
+        [Tooltip("Segundos de trabalho no ritmo para abrir o buraco.")]
+        [Min(1f)] public float digSeconds = 60f;
+        [Tooltip("Intervalo certo entre um clique e outro.")]
+        [Min(0.2f)] public float digBeat = 0.8f;
+        [Min(0.05f)] public float digBeatTolerance = 0.2f;
+        [Tooltip("Segundos segurando E para o dono desfazer metade do buraco.")]
+        [Min(0.1f)] public float fillSeconds = 4f;
+
+        [Header("Fuga solo: chave")]
+        [Tooltip("Quanto o gancho anda por pixel do mouse.")]
+        [Min(0.0001f)] public float fishAimSensitivity = 0.004f;
+        [Tooltip("Distância (0 a 1) em que o gancho pega a argola.")]
+        [Range(0.05f, 0.5f)] public float fishHookRadius = 0.15f;
+        [Tooltip("Pixels de mouse puxando para baixo até a chave chegar.")]
+        [Min(1f)] public float fishPullPixels = 5000f;
+        [Tooltip("Pixels em 50 ms acima dos quais é puxão brusco.")]
+        [Min(1f)] public float fishJerkPixels = 60f;
+        [Min(0f)] public float keyReturnSeconds = 5f;
+
         [Header("Debater-se")]
         [Tooltip("Segundos alternando A e D no ritmo máximo para escapar.")]
         [Min(1f)] public float struggleSeconds = 15f;

@@ -27,9 +27,9 @@ namespace RobYourFriend
             player = GetComponent<Player>();
         }
 
-        // Na preparação os ladrões esperam a porteira.
-        private bool IsFrozen => player.Role == PlayerRole.Thief && MatchManager.Instance != null
-                                 && MatchManager.Instance.Phase == MatchPhase.Preparation;
+        // Na preparação os ladrões esperam a porteira; cavando ou pescando, ficam no lugar.
+        private bool IsFrozen => CellEscape.IsBusy(player) || (player.Role == PlayerRole.Thief
+                                 && MatchManager.Instance != null && MatchManager.Instance.Phase == MatchPhase.Preparation);
 
         public void AddPush(Vector3 velocity)
         {

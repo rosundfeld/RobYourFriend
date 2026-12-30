@@ -55,6 +55,12 @@ namespace RobYourFriend
         {
             if (!player.Stun.IsNormal) return;
 
+            if (CellEscape.IsBusy(player))
+            {
+                CellEscape.Instance.Leave();
+                return;
+            }
+
             if (player.Carry.IsCarrying)
             {
                 player.Carry.RequestRelease();
@@ -71,6 +77,9 @@ namespace RobYourFriend
                 cell.Interact(this);
                 return;
             }
+
+            CellEscape escape = aimed ? hit.collider.GetComponentInParent<CellEscape>() : null;
+            if (escape != null && escape.TryInteract(this, hit.collider)) return;
 
             if (HeldObject != null) HeldObject.RequestDrop();
             else if (aimed) hit.collider.GetComponentInParent<IInteractable>()?.Interact(this);

@@ -111,7 +111,8 @@ namespace RobYourFriend
 
             PlayerCarry target = FindCarry(targetId);
             if (target == null || target == this || target.IsBeingCarried) return;
-            if (target.player.Stun.Condition != PlayerCondition.KnockedOut) return;
+            // O dono cai, mas não é carregado: os ladrões não o sequestram.
+            if (target.player.Role != PlayerRole.Thief || target.player.Stun.Condition != PlayerCondition.KnockedOut) return;
             if (!player.Interaction.IsWithinReach(target.player.transform.position + Vector3.up * 0.9f)) return;
 
             target.carrierId.Value = NetworkObjectId;

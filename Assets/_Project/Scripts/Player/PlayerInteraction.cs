@@ -15,10 +15,11 @@ namespace RobYourFriend
         [Header("Referências")]
         [Tooltip("Origem do raio de mira (a câmera).")]
         [SerializeField] private Transform viewPoint;
-        [Tooltip("Onde o objeto segurado fica. Filho do Player, para ser igual em todas as telas.")]
-        [SerializeField] private Transform holdPoint;
 
-        public Transform HoldPoint => holdPoint;
+        public Transform ViewPoint => viewPoint;
+        public PlayerSettingsSO Settings => settings;
+        /// <summary>Último ponto mirado ao apertar E: é por onde o objeto é agarrado.</summary>
+        public Vector3 AimPoint { get; private set; }
 
         /// <summary>Preenchido pelo próprio objeto, a partir do estado replicado.</summary>
         public GrabbableObject HeldObject { get; private set; }
@@ -51,6 +52,9 @@ namespace RobYourFriend
             return Vector3.Distance(viewPoint.position, point) <= maxDistance;
         }
 
+        public bool TryAim(out RaycastHit hit) => Physics.Raycast(viewPoint.position, viewPoint.forward, out hit,
+            settings.interactDistance, interactableLayers, QueryTriggerInteraction.Ignore);
+
         private void GameInput_OnInteractAction()
         {
             if (!player.Stun.IsNormal) return;
@@ -67,10 +71,10 @@ namespace RobYourFriend
                 return;
             }
 
-            bool aimed = Physics.Raycast(viewPoint.position, viewPoint.forward, out RaycastHit hit,
-                settings.interactDistance, interactableLayers, QueryTriggerInteraction.Ignore);
+            bool aimed = TryAim(out RaycastHit hit);
+            if (aimed) AimPoint = hit.point;
 
-            // A porta da cela vem antes de soltar: o dono tranca sem largar o chinelo.
+            // A porta da cela vem antes de soltar: o dono tranca sem largar o que segura.
             Cell cell = aimed ? hit.collider.GetComponentInParent<Cell>() : null;
             if (cell != null && hit.collider == cell.Door && cell.CanUse(player))
             {

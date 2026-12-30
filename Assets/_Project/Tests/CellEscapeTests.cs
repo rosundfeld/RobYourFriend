@@ -59,8 +59,6 @@ namespace RobYourFriend.Tests
             CellEscape remote = cellView.GetComponent<CellEscape>();
 
             keeper.ServerSetRole(PlayerRole.Owner);
-            yield return WaitFor(() => keeper.Interaction.HeldObject != null, "chinelo na mão");
-            SetLayer(keeper.Interaction.HeldObject, HostLayer);
 
             yield return Lock(keeper, prisoner, view);
 

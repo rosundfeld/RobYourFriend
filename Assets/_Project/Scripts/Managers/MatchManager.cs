@@ -121,7 +121,6 @@ namespace RobYourFriend
                 if (spawnPoints.Length == 0 || !playerObject.TryGetComponent(out Player player)) continue;
                 player.TeleportRpc(spawnPoints[index++ % spawnPoints.Length].position);
             }
-            foreach (Slipper slipper in FindObjectsByType<Slipper>(FindObjectsSortMode.None)) slipper.ServerReturn();
 
             Enter(MatchPhase.Preparation, settings.preparationSeconds);
         }
@@ -135,6 +134,7 @@ namespace RobYourFriend
                 if (!playerObject.TryGetComponent(out Player player)) continue;
                 player.Carry.ServerDropAll();
                 player.Stun.ServerReset();
+                if (player.TryGetComponent(out Shotgun shotgun)) shotgun.ServerRefill();
             }
         }
 

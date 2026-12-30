@@ -5,7 +5,8 @@ using UnityEngine;
 namespace RobYourFriend
 {
     /// <summary>
-    /// Zonzeira e condição do jogador. Só o servidor escreve; todos apenas reagem.
+    /// Nocaute de um golpe só e condição do jogador, para ladrões e dono. Todo ataque passa por aqui.
+    /// Só o servidor escreve; todos apenas reagem.
     /// </summary>
     [RequireComponent(typeof(Player))]
     public class PlayerStun : NetworkBehaviour
@@ -15,25 +16,37 @@ namespace RobYourFriend
         [Header("Configuração")]
         [SerializeField] private CombatSettingsSO settings;
 
-        // Declarado antes da condição para chegar junto e já estar certo quando o corpo cair.
+        // Declarados antes da condição para chegarem juntos e já estarem certos quando o corpo cair.
         private readonly NetworkVariable<Vector3> impact = new();
+        private readonly NetworkVariable<bool> headHit = new();
         private readonly NetworkVariable<PlayerCondition> condition = new();
-        private readonly NetworkVariable<float> dizziness = new();
 
         private readonly NetworkVariable<bool> imprisoned = new();
 
-        private Player player;
         private float timer; // Tempo restante de nocaute ou de levantar (servidor).
         private float lastHitTime;
         private float immuneUntil;
+        private Player player;
 
+        public CombatSettingsSO Settings => settings;
         public PlayerCondition Condition => condition.Value;
         public bool IsNormal => condition.Value == PlayerCondition.Normal;
-        public float DizzinessNormalized => dizziness.Value / settings.maxDizziness;
         public Vector3 Impact => impact.Value;
+        public bool HeadHit => headHit.Value;
         public bool IsImprisoned => imprisoned.Value;
         /// <summary>Só no servidor.</summary>
         public float LastHitTime => lastHitTime;
+
+        /// <summary>Centro da cabeça de quem está em pé (o olho da câmera).</summary>
+        public Vector3 HeadCenter => transform.position + Vector3.up * 1.6f;
+
+        /// <summary>Cabeça de quem está em pé: o topo da cápsula. Vale igual para tiro e objeto arremessado.</summary>
+        public bool IsHead(Vector3 point)
+        {
+            Vector3 local = point - transform.position;
+            return local.y >= settings.headHeight && local.y <= 1.95f
+                && new Vector2(local.x, local.z).magnitude <= player.Controller.radius + 0.05f;
+        }
 
         private void Awake() => player = GetComponent<Player>();
 
@@ -52,9 +65,6 @@ namespace RobYourFriend
 
             switch (condition.Value)
             {
-                case PlayerCondition.Normal:
-                    Decay();
-                    break;
                 case PlayerCondition.KnockedOut:
                     timer -= Time.deltaTime;
                     if (timer <= 0f) ServerGetUp();
@@ -69,22 +79,21 @@ namespace RobYourFriend
             }
         }
 
-        /// <summary>Servidor. Só ladrões acumulam Zonzeira.</summary>
-        public void ServerAddDizziness(float amount, Vector3 hitImpulse)
+        /// <summary>Servidor. Devolve se o golpe derrubou.</summary>
+        public bool ServerKnockOut(Vector3 velocity, bool head = false)
         {
-            if (!IsServer || player.Role != PlayerRole.Thief) return;
-            if (MatchManager.Instance != null && !MatchManager.Instance.IsPlaying) return;
-            if (imprisoned.Value) return; // O dono não golpeia através da grade.
+            if (!IsServer) return false;
+            if (MatchManager.Instance != null && !MatchManager.Instance.IsPlaying) return false;
+            if (imprisoned.Value) return false; // Ninguém golpeia através da grade.
 
             lastHitTime = Time.time; // Mesmo imune, o golpe interrompe um resgate.
-            if (!IsNormal || Time.time < immuneUntil) return;
+            if (!IsNormal || Time.time < immuneUntil) return false;
 
-            dizziness.Value = Mathf.Min(dizziness.Value + amount, settings.maxDizziness);
-            if (dizziness.Value < settings.maxDizziness) return;
-
-            impact.Value = hitImpulse;
+            impact.Value = velocity;
+            headHit.Value = head;
             timer = settings.knockOutDuration;
             condition.Value = PlayerCondition.KnockedOut;
+            return true;
         }
 
         public void ServerImprison()
@@ -92,7 +101,6 @@ namespace RobYourFriend
             if (!IsServer) return;
 
             imprisoned.Value = true;
-            dizziness.Value = 0f;
             ServerGetUp();
         }
 
@@ -104,13 +112,12 @@ namespace RobYourFriend
             immuneUntil = Time.time + settings.releaseImmunity;
         }
 
-        /// <summary>Recomeço: em pé, sem Zonzeira, sem prisão e sem imunidade.</summary>
+        /// <summary>Recomeço: em pé, sem prisão e sem imunidade.</summary>
         public void ServerReset()
         {
             if (!IsServer) return;
 
             imprisoned.Value = false;
-            dizziness.Value = 0f;
             immuneUntil = 0f;
             condition.Value = PlayerCondition.Normal;
         }
@@ -126,6 +133,7 @@ namespace RobYourFriend
 
             timer = Mathf.Max(timer, settings.minimumAfterDropped);
             impact.Value = Vector3.zero;
+            headHit.Value = false;
             condition.Value = PlayerCondition.KnockedOut;
         }
 
@@ -133,16 +141,8 @@ namespace RobYourFriend
         {
             if (!IsServer || IsNormal || condition.Value == PlayerCondition.GettingUp) return;
 
-            dizziness.Value = 0f;
             timer = settings.gettingUpDuration;
             condition.Value = PlayerCondition.GettingUp;
-        }
-
-        private void Decay()
-        {
-            if (dizziness.Value <= 0f || Time.time < lastHitTime + settings.decayDelay) return;
-
-            dizziness.Value = Mathf.Max(0f, dizziness.Value - settings.decayPerSecond * Time.deltaTime);
         }
 
         private void Condition_OnValueChanged(PlayerCondition _, PlayerCondition current) => OnConditionChanged?.Invoke(current);
@@ -152,7 +152,7 @@ namespace RobYourFriend
         private void DebugKnockOut()
         {
             immuneUntil = 0f;
-            ServerAddDizziness(settings.maxDizziness, -transform.forward * 3f);
+            ServerKnockOut(-transform.forward * 3f);
         }
     }
 }

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1226eda181f67f42ba338d85b40f1c4, type: 3}
+  m_Name: PlayerSettings
+  m_EditorClassIdentifier: RobYourFriend::RobYourFriend.PlayerSettingsSO
+  walkSpeed: 4
+  sprintSpeed: 6
+  jumpHeight: 1
+  gravity: -20
+  lookSensitivity: 0.1
+  maxPitch: 85
+  interactDistance: 2
+  serverReachTolerance: 1

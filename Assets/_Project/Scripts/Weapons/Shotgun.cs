@@ -29,9 +29,11 @@ namespace RobYourFriend
         private Player player;
         private float reloadEndTime;
         private float shotTime = -10f; // Local, só visual.
+        private float reloadSeenAt; // Local, só para a barra de recarga.
 
         public bool IsLoaded => loaded.Value;
         public bool IsReloading => reloading.Value;
+        public float ReloadProgress => reloading.Value ? Mathf.Clamp01((Time.time - reloadSeenAt) / settings.shotgunReloadSeconds) : 0f;
 
         private void Awake()
         {
@@ -101,7 +103,10 @@ namespace RobYourFriend
 
         private void Reloading_OnValueChanged(bool _, bool isReloading)
         {
-            if (isReloading) Sfx.Play(SfxKind.Reload, transform.position);
+            if (!isReloading) return;
+
+            reloadSeenAt = Time.time;
+            Sfx.Play(SfxKind.Reload, transform.position);
         }
 
         private bool CanShoot(RpcParams rpcParams) =>

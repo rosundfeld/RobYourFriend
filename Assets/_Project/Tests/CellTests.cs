@@ -42,8 +42,6 @@ namespace RobYourFriend.Tests
             SetLayer(client.SpawnManager.SpawnedObjects[cell.NetworkObjectId], ClientLayer);
 
             keeper.ServerSetRole(PlayerRole.Owner);
-            yield return WaitFor(() => keeper.Interaction.HeldObject != null, "chinelo na mão");
-            SetLayer(keeper.Interaction.HeldObject, HostLayer);
 
             Teleport(keeper, AtDoor);
             yield return new WaitForSeconds(0.2f);
@@ -52,29 +50,30 @@ namespace RobYourFriend.Tests
             yield return PutPrisonerInside(prisoner, prisonerView);
             cell.Interact(keeper.Interaction);
             yield return WaitFor(() => cell.IsLocked && prisonerView.Stun.IsImprisoned, "trancado");
-            Assert.IsNotNull(keeper.Interaction.HeldObject, "trancar não solta o chinelo");
-            prisoner.Stun.ServerAddDizziness(1000f, Vector3.zero);
+            prisoner.Stun.ServerKnockOut(Vector3.zero);
             Assert.IsTrue(prisoner.Stun.IsNormal, "golpe através da grade");
 
             Teleport(prisonerView, Vector3.zero);
             yield return WaitFor(() => Vector3.Distance(prisonerView.transform.position, CellPosition) < 0.5f, "preso devolvido");
 
             // O host vira um ladrão livre, de mãos vazias.
-            keeper.Interaction.HeldObject.ServerRelease(new Vector3(-5f, 1f, -5f), Vector3.zero);
             keeper.ServerSetRole(PlayerRole.Thief);
             yield return null;
 
             cell.Interact(keeper.Interaction);
             yield return new WaitForSeconds(1f);
             Assert.Greater(cell.Progress, 0f);
-            keeper.Stun.ServerAddDizziness(10f, Vector3.zero);
+            keeper.Stun.ServerKnockOut(Vector3.zero);
             yield return new WaitForSeconds(0.2f);
             Assert.AreEqual(0f, cell.Progress, "golpe interrompe");
             Assert.IsTrue(cell.IsLocked);
 
+            yield return WaitFor(() => keeper.Stun.IsNormal, "levantou");
+            Teleport(keeper, AtDoor); // O corpo levanta onde caiu.
+            yield return new WaitForSeconds(0.2f);
             cell.Interact(keeper.Interaction);
             yield return WaitFor(() => !cell.IsLocked && !prisonerView.Stun.IsImprisoned, "resgate");
-            prisoner.Stun.ServerAddDizziness(1000f, Vector3.zero);
+            prisoner.Stun.ServerKnockOut(Vector3.zero);
             Assert.IsTrue(prisoner.Stun.IsNormal, "imunidade ao sair");
 
             // Preso desconecta: a porta abre.

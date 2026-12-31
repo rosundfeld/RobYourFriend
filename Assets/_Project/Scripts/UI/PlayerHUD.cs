@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace RobYourFriend
 {
-    /// <summary>Texto com papel, Zonzeira e debate do jogador local.</summary>
+    /// <summary>Texto com papel, condição, ferramentas e partida do jogador local.</summary>
     public class PlayerHUD : MonoBehaviour
     {
         [Header("Referências")]
@@ -11,13 +11,22 @@ namespace RobYourFriend
         [SerializeField] private Cell cell;
         [SerializeField] private Kombi kombi;
 
+        private const float NoticeSeconds = 3f;
+
         private Player localPlayer;
+        private PlayerGrabber grabber;
+        private ConnectionManager connection;
+        private OwnerInventory inventory;
+        private string notice;
+        private float noticeUntil;
 
         private void Awake()
         {
             Player.OnLocalPlayerSpawned += Player_OnLocalPlayerSpawned;
             Player.OnLocalPlayerDespawned += Player_OnLocalPlayerDespawned;
             statusText.text = string.Empty;
+            connection = FindAnyObjectByType<ConnectionManager>();
+            Kombi.OnDeposit += Kombi_OnDeposit;
             // Com o corte padrão, a dica da cela empurrava a linha do vencedor para fora.
             statusText.verticalOverflow = VerticalWrapMode.Overflow;
             statusText.alignment = TextAnchor.LowerCenter;
@@ -27,20 +36,36 @@ namespace RobYourFriend
         {
             Player.OnLocalPlayerSpawned -= Player_OnLocalPlayerSpawned;
             Player.OnLocalPlayerDespawned -= Player_OnLocalPlayerDespawned;
+            Kombi.OnDeposit -= Kombi_OnDeposit;
         }
 
         private void Update()
         {
             if (localPlayer == null) return;
 
-            statusText.text = localPlayer.Role == PlayerRole.Owner ? OwnerStatus() : ThiefStatus();
+            statusText.text = RoomText() + Status();
+            statusText.text += HandsText();
             if (cell != null && cell.IsSpawned) statusText.text += CellText();
             if (kombi != null && kombi.IsSpawned) statusText.text += LootText();
             if (MatchManager.Instance != null) statusText.text += MatchText(MatchManager.Instance);
         }
 
-        private string OwnerStatus() => localPlayer.Carry.IsCarrying
-            ? "DONO: E larga o ladrão" : "DONO: esquerdo joga o chinelo, direito vassourada";
+        private string RoomText() => connection == null || connection.RoomCode.Length == 0
+            ? string.Empty : $"Sala {connection.RoomCode} · {connection.VoiceStatus}\n";
+
+        private string Status()
+        {
+            bool isOwner = localPlayer.Role == PlayerRole.Owner;
+            return localPlayer.Stun.Condition switch
+            {
+                PlayerCondition.KnockedOut => "NOCAUTEADO" + StruggleText(),
+                PlayerCondition.Carried => "CARREGADO! Alterne A e D para escapar" + StruggleText(),
+                PlayerCondition.GettingUp => "Levantando...",
+                _ when localPlayer.Stun.IsImprisoned => "PRESO! Espere um resgate ou fuja",
+                _ when isOwner => localPlayer.Carry.IsCarrying ? "DONO: E larga o ladrão" : "DONO",
+                _ => "LADRÃO",
+            };
+        }
 
         // O dono só vê o total no fim da noite (GDD M8).
         private string LootText()
@@ -102,22 +127,86 @@ namespace RobYourFriend
             return escape.CanFill(localPlayer) ? "\nSegure E no monte de terra para tapar o buraco" : null;
         }
 
-        private string ThiefStatus() => localPlayer.Stun.Condition switch
-        {
-            PlayerCondition.Normal when localPlayer.Stun.IsImprisoned => "PRESO! Espere um resgate ou fuja",
-            PlayerCondition.KnockedOut => "NOCAUTEADO" + StruggleText(),
-            PlayerCondition.Carried => "CARREGADO! Alterne A e D para escapar" + StruggleText(),
-            PlayerCondition.GettingUp => "Levantando...",
-            _ => $"LADRÃO  |  Zonzeira {localPlayer.Stun.DizzinessNormalized:P0}",
-        };
-
         private string StruggleText() => localPlayer.Carry.StruggleNormalized > 0f
             ? $"\nFuga {localPlayer.Carry.StruggleNormalized:P0}" : string.Empty;
 
-        private void Player_OnLocalPlayerSpawned(Player player) => localPlayer = player;
+        private string HandsText()
+        {
+            string text = Time.time < noticeUntil ? "\n" + notice : string.Empty;
+            if (grabber == null) return text;
+
+            PlayerInteraction interaction = localPlayer.Interaction;
+            GrabbableObject held = interaction.HeldObject;
+            if (inventory.IsReady) text += ToolText();
+            if (held != null)
+            {
+                if (grabber.IsCharging)
+                {
+                    return text + "\n" + ForceBar(grabber.Charge);
+                }
+                string weight = held.Mass >= interaction.Settings.heavyMass ? "PESADO! " : string.Empty;
+                return text + $"\n{weight}Segure o esquerdo para arremessar, R gira, roda aproxima, E solta";
+            }
+            return grabber.Aimed != null ? text + "\nE para pegar" : text;
+        }
+
+        // Arredonda para baixo: a barra só enche quando a carga está mesmo completa.
+        private static string ForceBar(float charge)
+        {
+            int bars = Mathf.FloorToInt(charge * 10f);
+            return $"Força [{new string('|', bars)}{new string('.', 10 - bars)}]";
+        }
+
+        private string ToolText()
+        {
+            if (inventory.Slot == OwnerTool.Shotgun)
+            {
+                Shotgun gun = inventory.GetComponent<Shotgun>();
+                string ammo = gun.IsReloading ? "recarregando..." : gun.IsLoaded ? "carregada, esquerdo atira" : "sem bala, R recarrega";
+                return $"\n1 Pá  [2 SHOTGUN]: {ammo}";
+            }
+            Shovel shovel = inventory.GetComponent<Shovel>();
+            string hint = !shovel.IsCharging ? "segure o esquerdo para carregar"
+                : shovel.Charge >= 1f ? ForceBar(1f) + " PRONTO! Solte" : ForceBar(shovel.Charge);
+            return $"\n[1 PÁ]  2 Shotgun: {hint}";
+        }
+
+        private void Notify(string message)
+        {
+            notice = message;
+            noticeUntil = Time.time + NoticeSeconds;
+        }
+
+        // O dono só ouve a buzina (GDD M8).
+        private void Kombi_OnDeposit(int value, int bonus, int tier, ulong throwerClientId)
+        {
+            if (localPlayer == null || localPlayer.Role == PlayerRole.Owner) return;
+
+            Notify(tier < 0 ? $"Entregue: R$ {value}"
+                : $"{kombi.TierName(tier)} do jogador {throwerClientId + 1}! R$ {value} + bônus {bonus}");
+        }
+
+        private void Grabber_OnLostGrip() => Notify("Escapou das mãos!");
+        private void Grabber_OnHit(bool head) => Notify(head ? "NA CABEÇA!" : "Acertou!");
+
+        private void Player_OnLocalPlayerSpawned(Player player)
+        {
+            localPlayer = player;
+            grabber = player.GetComponent<PlayerGrabber>();
+            inventory = player.GetComponent<OwnerInventory>();
+            if (grabber == null) return;
+            grabber.OnLostGrip += Grabber_OnLostGrip;
+            grabber.OnHit += Grabber_OnHit;
+        }
 
         private void Player_OnLocalPlayerDespawned()
         {
+            if (grabber != null)
+            {
+                grabber.OnLostGrip -= Grabber_OnLostGrip;
+                grabber.OnHit -= Grabber_OnHit;
+            }
+            grabber = null;
             localPlayer = null;
             if (statusText != null) statusText.text = string.Empty;
         }

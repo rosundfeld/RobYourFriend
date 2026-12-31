@@ -109,6 +109,9 @@ namespace RobYourFriend
             pelvis.isKinematic = !player.IsOwner;
             foreach (Rigidbody body in bodies)
                 if (!body.isKinematic) body.linearVelocity = player.Stun.Impact;
+            // Na cabeça: ela sai na frente e o corpo vai atrás, rodando.
+            if (player.Stun.HeadHit && head.TryGetComponent(out Rigidbody skull) && !skull.isKinematic)
+                skull.linearVelocity = player.Stun.Impact * 2f;
 
             if (player.IsOwner) player.Camera.Follow(head);
         }

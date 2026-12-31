@@ -6,38 +6,54 @@ namespace RobYourFriend
     [CreateAssetMenu(fileName = "CombatSettings", menuName = "Rob your Friend/Combat Settings")]
     public class CombatSettingsSO : ScriptableObject
     {
-        [Header("Zonzeira")]
-        [Min(1f)] public float maxDizziness = 100f;
-        [Tooltip("Segundos sem levar golpe até a Zonzeira começar a baixar.")]
-        [Min(0f)] public float decayDelay = 3f;
-        [Min(0f)] public float decayPerSecond = 15f;
-
-        [Header("Nocaute")]
-        [Min(1f)] public float knockOutDuration = 8f;
-        [Min(0f)] public float gettingUpDuration = 0.8f;
-        [Tooltip("Tempo sem acumular Zonzeira depois de levantar.")]
-        [Min(0f)] public float immunityDuration = 6f;
+        [Header("Nocaute (um golpe)")]
+        [Min(0.5f)] public float knockOutDuration = 3f;
+        [Min(0f)] public float gettingUpDuration = 1f;
+        [Tooltip("Tempo sem poder ser nocauteado depois de levantar.")]
+        [Min(0f)] public float immunityDuration = 1f;
         [Tooltip("Nocaute que ainda resta, no mínimo, ao ser largado.")]
-        [Min(0f)] public float minimumAfterDropped = 3f;
+        [Min(0f)] public float minimumAfterDropped = 1f;
 
-        [Header("Chinelo")]
-        [Min(0f)] public float slipperDizziness = 60f;
-        [Min(1f)] public float slipperThrowSpeed = 16f;
-        [Tooltip("Componente para cima do arremesso, para fazer o arco.")]
-        [Range(0f, 0.5f)] public float slipperThrowArc = 0.08f;
-        [Tooltip("Abaixo desta velocidade o chinelo não machuca mais.")]
-        [Min(0f)] public float slipperMinHitSpeed = 5f;
+        [Header("Objetos arremessados")]
+        [Tooltip("Altura, a partir do pé, acima da qual é cabeça.")]
+        [Min(0f)] public float headHeight = 1.4f;
+        [Tooltip("Abaixo desta velocidade o impacto não faz nada.")]
+        [Min(0f)] public float impactMinSpeed = 3f;
+        [Tooltip("Massa (kg) a partir da qual um acerto no corpo também nocauteia.")]
+        [Min(0f)] public float bodyKnockoutMass = 5f;
+        [Tooltip("Teto de massa no empurrão.")]
+        [Min(0.1f)] public float impactMassCap = 8f;
+        [Min(0f)] public float impactPushPerMomentum = 0.2f;
+        [Min(0f)] public float impactMaxPush = 6f;
 
-        [Tooltip("Segundos na zona da Kombi ou na cela trancada até o chinelo voltar para o dono.")]
-        [Min(1f)] public float slipperReturnSeconds = 10f;
+        [Tooltip("Velocidade mínima para o arremesso na cabeça nocautear, com qualquer massa.")]
+        [Min(0f)] public float headMinSpeed = 1.5f;
 
-        [Header("Vassoura")]
-        [Min(0f)] public float broomDizziness = 40f;
-        [Min(0.5f)] public float broomRange = 2f;
+        [Header("Pá")]
+        [Tooltip("Segundos segurando o botão até a carga completa, a única que nocauteia.")]
+        [Min(0.1f)] public float shovelChargeSeconds = 1.5f;
+        [Tooltip("Empurrão do golpe incompleto.")]
+        [Min(0f)] public float shovelPartialPush = 3f;
+        [Tooltip("Preparo, depois de soltar, antes de o golpe valer.")]
+        [Min(0f)] public float shovelWindup = 0.05f;
+        [Tooltip("Duração da varrida lateral, a janela que acerta.")]
+        [Min(0.05f)] public float shovelActive = 0.2f;
+        [Min(0.1f)] public float shovelCooldown = 1.2f;
+        [Min(0.5f)] public float shovelRange = 2.2f;
         [Tooltip("Abertura do golpe, em graus, para cada lado.")]
-        [Range(10f, 90f)] public float broomHalfAngle = 45f;
-        [Min(0.1f)] public float broomCooldown = 1.2f;
-        [Min(0f)] public float broomPushSpeed = 6f;
+        [Range(10f, 90f)] public float shovelHalfAngle = 50f;
+        [Min(0f)] public float shovelImpulse = 6f;
+
+        [Header("Shotgun")]
+        [Min(0.1f)] public float shotgunReloadSeconds = 3f;
+        [Min(1f)] public float shotgunRange = 15f;
+        [Tooltip("Dispersão, em graus, para cada lado.")]
+        [Range(0f, 20f)] public float shotgunSpread = 4f;
+        [Range(1, 20)] public int shotgunPellets = 8;
+        [Tooltip("Velocidade dada ao Ragdoll.")]
+        [Min(0f)] public float shotgunImpulse = 8f;
+        [Tooltip("Graus que a mira sobe no disparo.")]
+        [Range(0f, 30f)] public float shotgunRecoilDegrees = 8f;
 
         [Header("Carregar")]
         [Range(0.1f, 1f)] public float ownerCarrySpeed = 0.75f;

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
@@ -10,6 +11,9 @@ namespace RobYourFriend
     /// </summary>
     public class Kombi : NetworkBehaviour
     {
+        /// <summary>Em todas as telas: valor, bônus, faixa (-1 sem cesta) e quem arremessou.</summary>
+        public static event Action<int, int, int, ulong> OnDeposit;
+
         [Header("Configuração")]
         [SerializeField] private MatchSettingsSO settings;
 
@@ -26,6 +30,7 @@ namespace RobYourFriend
         public int Total => total.Value;
         public int Goal => settings.lootGoal;
         public bool IsGoalReached => total.Value >= settings.lootGoal;
+        public string TierName(int tier) => settings.basketTiers[tier].name;
 
         private void Update()
         {
@@ -57,6 +62,8 @@ namespace RobYourFriend
                 if (found[i].attachedRigidbody == null) continue;
                 if (!found[i].attachedRigidbody.TryGetComponent(out GrabbableObject loot)) continue;
                 if (next.ContainsKey(loot) || !loot.IsSpawned || !loot.IsServer || loot.IsHeld || loot.Value <= 0) continue;
+                // A caçamba segura a cesta: sem isto o arremesso longo quica e escorrega para fora.
+                if (loot.TryStopBasket(this)) continue;
                 if (!IsFullyInside(found[i].bounds)) continue;
 
                 inside.TryGetValue(loot, out float seconds);
@@ -67,10 +74,28 @@ namespace RobYourFriend
                     continue;
                 }
 
-                total.Value += loot.Value;
+                int tier = BasketTierOf(loot);
+                int bonus = tier < 0 ? 0 : Mathf.RoundToInt(loot.Value * settings.basketTiers[tier].bonus);
+                total.Value += loot.Value + bonus;
+                DepositRpc(loot.Value, bonus, tier, loot.ThrowerClientId);
                 loot.NetworkObject.Despawn(); // Sumiu: não há como contar duas vezes nem recuperar.
             }
             (inside, next) = (next, inside);
+        }
+
+        // Cesta: foi arremessado e o primeiro toque já foi dentro da zona (bater fora e rolar não vale).
+        private int BasketTierOf(GrabbableObject loot)
+        {
+            if (!loot.WasThrown || loot.LandingPoint is not { } landing || !Contains(landing)) return -1;
+
+            return settings.TierFor(Vector3.ProjectOnPlane(loot.ThrowOrigin - transform.position, Vector3.up).magnitude);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        private void DepositRpc(int value, int bonus, int tier, ulong throwerClientId)
+        {
+            Sfx.Play(tier < 0 ? SfxKind.Horn : SfxKind.Basket, transform.position, 1f);
+            OnDeposit?.Invoke(value, bonus, tier, throwerClientId);
         }
 
         private bool IsFullyInside(Bounds bounds)

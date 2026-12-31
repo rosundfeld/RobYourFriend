@@ -19,5 +19,32 @@ namespace RobYourFriend
         [Min(1)] public int lootGoal = 5000;
         [Tooltip("Segundos solto dentro da zona até contar.")]
         [Min(0f)] public float depositSeconds = 1f;
+
+        [Header("Cesta na Kombi")]
+        [Tooltip("Em ordem crescente de distância. Vale a maior distância ultrapassada.")]
+        public BasketTier[] basketTiers =
+        {
+            new() { name = "Bom arremesso", minDistance = 3f, bonus = 0.05f },
+            new() { name = "Grande arremesso", minDistance = 8f, bonus = 0.10f },
+            new() { name = "Arremesso lendário", minDistance = 15f, bonus = 0.20f },
+        };
+
+        /// <summary>Faixa alcançada pela distância, ou -1.</summary>
+        public int TierFor(float distance)
+        {
+            int tier = -1;
+            for (int i = 0; i < basketTiers.Length; i++)
+                if (distance > basketTiers[i].minDistance) tier = i;
+            return tier;
+        }
+    }
+
+    [System.Serializable]
+    public struct BasketTier
+    {
+        public string name;
+        [Min(0f)] public float minDistance;
+        [Tooltip("0,1 = 10% do valor a mais.")]
+        [Range(0f, 1f)] public float bonus;
     }
 }

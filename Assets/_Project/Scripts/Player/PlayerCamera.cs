@@ -7,6 +7,8 @@ namespace RobYourFriend
     /// </summary>
     public class PlayerCamera : MonoBehaviour
     {
+        private const float RiseSeconds = 0.4f;
+
         [Header("Configuração")]
         [SerializeField] private PlayerSettingsSO settings;
 
@@ -16,14 +18,19 @@ namespace RobYourFriend
         [SerializeField] private AudioListener audioListener;
 
         private Player player;
+        private PlayerGrabber grabber;
         private float pitch;
         private float freeYaw;
         private Transform followTarget;
         private Vector3 standingLocalPosition;
+        private Vector3 lastFollowPosition;
+        private Vector3 riseFrom;
+        private float riseStart = -10f;
 
         private void Awake()
         {
             player = body.GetComponent<Player>();
+            grabber = body.GetComponent<PlayerGrabber>();
             standingLocalPosition = transform.localPosition;
         }
 
@@ -34,13 +41,27 @@ namespace RobYourFriend
         {
             followTarget = null;
             freeYaw = 0f;
-            transform.localPosition = standingLocalPosition;
+            // Sobe suave da cabeça caída até a altura dos olhos.
+            riseFrom = transform.parent.InverseTransformPoint(lastFollowPosition);
+            riseStart = Time.time;
             transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        }
+
+        /// <summary>Coice: a mira sobe e o jogador que corrija.</summary>
+        public void Kick(float degrees)
+        {
+            pitch = Mathf.Clamp(pitch - degrees, -settings.maxPitch, settings.maxPitch);
+            transform.localRotation = Quaternion.Euler(pitch, freeYaw, 0f);
         }
 
         private void LateUpdate()
         {
-            if (followTarget != null) transform.position = followTarget.position + Vector3.up * 0.25f;
+            if (followTarget != null)
+            {
+                lastFollowPosition = transform.position = followTarget.position + Vector3.up * 0.25f;
+                return;
+            }
+            transform.localPosition = Vector3.Lerp(riseFrom, standingLocalPosition, (Time.time - riseStart) / RiseSeconds);
         }
 
         public void Activate() => SetActive(true);
@@ -56,6 +77,9 @@ namespace RobYourFriend
             if (Cursor.lockState != CursorLockMode.Locked) return;
             // Pescando, o mouse move o gancho e não a câmera.
             if (CellEscape.Instance != null && CellEscape.Instance.ActivityOf(player) == EscapeActivity.Fishing) return;
+
+            // Girando o objeto, o mouse não mexe a câmera.
+            if (grabber != null && grabber.IsRotating) return;
 
             // Delta de mouse já é por quadro: não multiplicar por deltaTime.
             Vector2 look = GameInput.Instance.GetLookDelta() * settings.lookSensitivity;

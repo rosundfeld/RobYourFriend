@@ -15,7 +15,6 @@ namespace RobYourFriend
         public event Action OnInteractAction;
         public event Action OnJumpAction;
         public event Action OnAttackAction;
-        public event Action OnSecondaryAction;
 
         [Header("Input")]
         [Tooltip("Asset com o action map \"Player\" (Move, Look, Sprint, Jump, Interact).")]
@@ -28,7 +27,6 @@ namespace RobYourFriend
         private InputAction jumpAction;
         private InputAction interactAction;
         private InputAction attackAction;
-        private InputAction secondaryAction;
 
         private void Awake()
         {
@@ -41,17 +39,14 @@ namespace RobYourFriend
             jumpAction = playerMap.FindAction("Jump", true);
             interactAction = playerMap.FindAction("Interact", true);
             attackAction = playerMap.FindAction("Attack", true);
-            secondaryAction = new InputAction("Secondary", InputActionType.Button, "<Mouse>/rightButton");
 
             // "started" dispara no toque; a ação Interact do template usa Hold em "performed".
             jumpAction.started += JumpAction_Started;
             interactAction.started += InteractAction_Started;
 
             attackAction.started += AttackAction_Started;
-            secondaryAction.started += SecondaryAction_Started;
 
             playerMap.Enable();
-            secondaryAction.Enable();
         }
 
         private void OnDestroy()
@@ -59,9 +54,7 @@ namespace RobYourFriend
             jumpAction.started -= JumpAction_Started;
             interactAction.started -= InteractAction_Started;
             attackAction.started -= AttackAction_Started;
-            secondaryAction.started -= SecondaryAction_Started;
             playerMap.Disable();
-            secondaryAction.Dispose();
 
             if (Instance == this) Instance = null;
         }
@@ -71,6 +64,15 @@ namespace RobYourFriend
         public bool IsSprinting() => sprintAction.IsPressed();
         public bool WasStartPressed() => Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame;
         public bool IsInteractHeld() => interactAction.IsPressed();
+        public bool IsAttackHeld() => attackAction.IsPressed();
+        public bool WasReloadPressed() => Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame;
+        /// <summary>Tecla 1 ou 2 apertada neste quadro; 0 se nenhuma.</summary>
+        public int GetPressedSlot() => Keyboard.current == null ? 0
+            : Keyboard.current.digit1Key.wasPressedThisFrame ? 1 : Keyboard.current.digit2Key.wasPressedThisFrame ? 2 : 0;
+        public bool IsRotateHeld() => Keyboard.current != null && Keyboard.current.rKey.isPressed;
+        /// <summary>Um passo por clique da roda: -1, 0 ou 1.</summary>
+        public float GetScroll() => Mouse.current == null || Cursor.lockState != CursorLockMode.Locked
+            ? 0f : System.Math.Sign(Mouse.current.scroll.ReadValue().y);
 
         public bool WasReleaseCursorPressed() => Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
         public bool WasCaptureCursorPressed() => Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
@@ -79,11 +81,6 @@ namespace RobYourFriend
         private void AttackAction_Started(InputAction.CallbackContext _)
         {
             if (Cursor.lockState == CursorLockMode.Locked) OnAttackAction?.Invoke();
-        }
-
-        private void SecondaryAction_Started(InputAction.CallbackContext _)
-        {
-            if (Cursor.lockState == CursorLockMode.Locked) OnSecondaryAction?.Invoke();
         }
 
         private void JumpAction_Started(InputAction.CallbackContext _) => OnJumpAction?.Invoke();

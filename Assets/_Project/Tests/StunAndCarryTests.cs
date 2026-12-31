@@ -9,12 +9,12 @@ using UnityEngine.TestTools;
 
 namespace RobYourFriend.Tests
 {
-    /// <summary>Regras do M1: chinelo + vassoura nocauteiam, o dono carrega, o ladrão escapa.</summary>
+    /// <summary>Regras do M1: shotgun + vassoura nocauteiam, o dono carrega, o ladrão escapa.</summary>
     public class StunAndCarryTests : NetworkTestBase
     {
         // As duas "telas" vivem no mesmo mundo físico: camadas separadas evitam que uma empurre a outra.
         private const int HostLayer = 30;
-        private const int ClientLayer = 31;
+        private const int ClientLayer = 2; // Ignore Raycast.
 
         private GameObject floor;
         private CombatSettingsSO settings;
@@ -43,18 +43,13 @@ namespace RobYourFriend.Tests
             Teleport(owner, new Vector3(0f, 0f, -3f));
 
             owner.ServerSetRole(PlayerRole.Owner);
-            yield return WaitFor(() => owner.Interaction.HeldObject != null, "chinelo na mão");
-            GrabbableObject slipper = owner.Interaction.HeldObject;
-            SetLayer(slipper, HostLayer);
-            SetLayer(client.SpawnManager.SpawnedObjects[slipper.NetworkObjectId], ClientLayer);
+            owner.GetComponent<OwnerInventory>().Equip(OwnerTool.Shotgun);
+            yield return WaitFor(() => owner.GetComponent<OwnerInventory>().IsEquipped(OwnerTool.Shotgun), "shotgun equipada");
 
-            // Um golpe só não nocauteia.
-            owner.GetComponent<OwnerAttack>().RequestThrow();
-            yield return WaitFor(() => thief.Stun.DizzinessNormalized > 0.5f, "chinelada");
-            Assert.IsTrue(thief.Stun.IsNormal);
-
-            Teleport(owner, thief.transform.position + Vector3.back * 1.3f);
-            owner.GetComponent<OwnerAttack>().RequestBroom();
+            // Um tiro e pronto.
+            settings.knockOutDuration = 20f;
+            Vector3 aim = thief.transform.position + Vector3.up - owner.Interaction.ViewPoint.position;
+            owner.GetComponent<Shotgun>().RequestFire(aim.normalized);
             yield return WaitFor(() => thiefView.Stun.Condition == PlayerCondition.KnockedOut, "nocaute");
 
             yield return new WaitForSeconds(2f);
@@ -89,7 +84,7 @@ namespace RobYourFriend.Tests
             Assert.IsFalse(owner.Carry.IsCarrying);
             Assert.Less(Mathf.Abs(thiefView.transform.position.y), 0.3f, "levantou fora do chão");
 
-            thief.Stun.ServerAddDizziness(settings.maxDizziness, Vector3.zero);
+            thief.Stun.ServerKnockOut(Vector3.zero);
             Assert.IsTrue(thief.Stun.IsNormal, "imunidade ao levantar");
         }
 
@@ -99,7 +94,7 @@ namespace RobYourFriend.Tests
             yield return Connect();
             Player thief = host.ConnectedClients[client.LocalClientId].PlayerObject.GetComponent<Player>();
             Player thiefView = client.LocalClient.PlayerObject.GetComponent<Player>();
-            thief.Stun.ServerAddDizziness(1000f, Vector3.zero);
+            thief.Stun.ServerKnockOut(Vector3.zero);
             yield return WaitFor(() => thiefView.Stun.Condition == PlayerCondition.KnockedOut, "nocaute");
 
             host.Shutdown();

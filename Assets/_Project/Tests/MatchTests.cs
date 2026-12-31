@@ -47,10 +47,9 @@ namespace RobYourFriend.Tests
             match.ServerStartMatch();
             Assert.AreEqual(MatchPhase.Waiting, match.Phase, "começou sem dono");
             owner.ServerSetRole(PlayerRole.Owner);
-            yield return WaitFor(() => owner.Interaction.HeldObject != null, "chinelo na mão");
 
             // Começa com o ladrão nocauteado: recomeço limpo, inclusive o teleporte pendente.
-            thief.Stun.ServerAddDizziness(1000f, Vector3.zero);
+            thief.Stun.ServerKnockOut(Vector3.zero);
             yield return WaitFor(() => thiefView.Stun.Condition == PlayerCondition.KnockedOut, "nocaute");
             thief.TeleportRpc(new Vector3(5f, 0.1f, 5f));
             match.ServerStartMatch();
@@ -58,7 +57,7 @@ namespace RobYourFriend.Tests
             yield return WaitFor(() => Vector3.Distance(thiefView.transform.position, new Vector3(5f, 0f, 5f)) < 0.5f, "teleporte");
             Assert.AreEqual(1, match.Night);
 
-            thief.Stun.ServerAddDizziness(1000f, Vector3.zero);
+            thief.Stun.ServerKnockOut(Vector3.zero);
             Assert.IsTrue(thief.Stun.IsNormal, "golpe na preparação");
             SpawnLoot();
             yield return new WaitForSeconds(1.2f);

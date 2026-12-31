@@ -18,12 +18,16 @@ namespace RobYourFriend.Tests
         [UnityTest]
         public IEnumerator OnlyOneHolderAndEveryoneAgrees()
         {
+            // Host e cliente dividem o mundo físico: a cópia cinemática empurraria o objeto.
+            Physics.IgnoreLayerCollision(30, 31, true);
             yield return Connect();
 
             GrabbableObject near = Spawn(new Vector3(0f, 1.2f, 1f));
             GrabbableObject far = Spawn(new Vector3(0f, 1.2f, 20f));
             yield return WaitFor(() => OnClient(near) != null && OnClient(far) != null);
 
+            SetLayer(near, 30);
+            SetLayer(OnClient(near), 31);
             PlayerInteraction clientPlayer = client.LocalClient.PlayerObject.GetComponent<PlayerInteraction>();
             PlayerInteraction hostPlayer = host.LocalClient.PlayerObject.GetComponent<PlayerInteraction>();
 
@@ -49,6 +53,14 @@ namespace RobYourFriend.Tests
             yield return WaitFor(() => near.IsHeld);
             client.Shutdown();
             yield return WaitFor(() => !near.IsHeld);
+        }
+
+        [TearDown]
+        public void Restore() => Physics.IgnoreLayerCollision(30, 31, false);
+
+        private static void SetLayer(Component root, int layer)
+        {
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = layer;
         }
 
         private GrabbableObject Spawn(Vector3 position)

@@ -74,10 +74,11 @@ namespace RobYourFriend.Tests
                 limp++;
             }
             Assert.Greater(limp, 0, "nenhum corpo mole para mirar");
-            for (int i = 0; i < 4 && thief.Stun.Condition == PlayerCondition.KnockedOut; i++)
+            // Dois tapas espaçados acordam um nocaute de 6 s antes da hora (4,2 s).
+            for (int i = 0; i < 2; i++)
             {
                 owner.Stun.RequestShove(thief);
-                yield return new WaitForSeconds(0.7f);
+                yield return new WaitForSeconds(2.1f);
             }
             Assert.AreNotEqual(PlayerCondition.KnockedOut, thief.Stun.Condition, "tapas não acordaram");
 

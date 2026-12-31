@@ -53,3 +53,6 @@
 - Carrinho de mão é só um bônus de velocidade no objeto grande: não leva colega, não tomba.
 - Nocaute dura 5 s no CombatSettings; o GDD diz 3 s (mudado no M4, mantido).
 - Lado da Kombi aberto, sem vidro no para-brisa.
+- Balanceamento a observar (revisão de design): saque + galinhas + fuga de 4 somam exatamente a meta, a partida pode acabar na noite 1; o carrinho pode tornar a carga em dupla desnecessária.
+- Walkie-talkie não sai nos aparelhos: o dono não escuta o plano por perto. Reconexão não tem vaga reservada, pausa nem AFK.
+- A lista "ficou sem implementar" do `GDD.md` (linha 81) está desatualizada.

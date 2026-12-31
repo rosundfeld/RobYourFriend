@@ -14,7 +14,7 @@ Combate: **um golpe válido nocauteia** (3 s caído, 1 s levantando, 1 s de imun
 - **Shotgun:** esquerdo atira, **R** recarrega (3 s). Um tiro por recarga; trocar de ferramenta ou cair no meio perde a recarga e não devolve munição. Recomeça carregada a cada noite.
 - **Objeto arremessado:** na cabeça **sempre** nocauteia: qualquer um, inclusive quem jogou (ricochete ou para cima), mesmo imune, preso ou levantando, até o objeto parar. No corpo só o primeiro toque conta, e só com 5 kg ou mais (os leves empurram).
 - **Descoberta:** a tela não explica soluções. Nada de texto novo dizendo como fugir ou carregar; a pista vai no cenário (`Clues` no prefab `Prison/Cell`, `TireTracks` na cena) e a resposta vem em som e movimento.
-- Corpo (**F**): empurra quem está à frente; num colega caído, o tapa o acorda; preso, puxa o pé do dono pela grade e o derruba (recarga 20 s).
+- Corpo (**F**): empurra quem está à frente; num colega caído, o tapa tira 1,5 s do nocaute (um a cada 2 s, não soma entre colegas); preso, puxa o pé do dono pela grade e o derruba (recarga 20 s).
 **Ctrl** ou **C** agacha (sino não toca, cachorro só percebe a menos de 3 m). Ladrões têm fôlego para correr (6 s; barra na tela).
 Walkie-talkie (ladrões): segure **V** para falar com os colegas a qualquer distância; preso não tem.
 Barril é frágil: cada pancada forte tira 25% do valor (até sobrar 25%).

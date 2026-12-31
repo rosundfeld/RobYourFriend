@@ -29,6 +29,7 @@ namespace RobYourFriend
         private float lastHitTime;
         private float immuneUntil;
         private float nextShoveTime; // Servidor.
+        private float nextSlapTime; // Servidor.
         private float nextPullTime; // Servidor.
         private Player player;
 
@@ -210,6 +211,9 @@ namespace RobYourFriend
                 && other.Stun.Condition == PlayerCondition.KnockedOut)
             {
                 nextShoveTime = Time.time + settings.slapCooldown;
+                // A espera é de quem apanha: vários colegas batendo juntos não somam.
+                if (Time.time < other.Stun.nextSlapTime) return;
+                other.Stun.nextSlapTime = Time.time + settings.slapCooldown;
                 other.Stun.timer -= settings.slapSeconds;
             }
             else if (other.Stun.IsNormal && !other.Stun.IsImprisoned)

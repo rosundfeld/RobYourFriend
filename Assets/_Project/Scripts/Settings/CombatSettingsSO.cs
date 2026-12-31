@@ -64,7 +64,7 @@ namespace RobYourFriend
         [Min(0.1f)] public float shoveCooldown = 1.5f;
         [Tooltip("Quanto cada tapa tira do nocaute de um colega.")]
         [Min(0f)] public float slapSeconds = 1.5f;
-        [Min(0.1f)] public float slapCooldown = 0.6f;
+        [Min(0.1f)] public float slapCooldown = 2f;
 
         [Header("Puxar o pé (preso, F no dono pela grade)")]
         [Min(0.1f)] public float pullFootSeconds = 1.5f;

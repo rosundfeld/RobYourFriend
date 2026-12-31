@@ -77,13 +77,13 @@ namespace RobYourFriend
             shovelSlot.color = idleColor;
             shovelText.text = movement.IsExhausted ? "SEM FÔLEGO" : $"FÔLEGO {Mathf.RoundToInt(movement.Stamina * 100f)}%";
             shotgunSlot.color = onAir ? selectedColor : idleColor;
-            shotgunText.text = radio.Length > 0 ? $"RÁDIO: {radio}" : "RÁDIO: só em sala online";
+            shotgunText.text = radio.Length > 0 ? $"RÁDIO: {radio}" : "RÁDIO: sem sala";
 
             bool cart = Match != null && Match.HasCart, spoon = Match != null && Match.HasSpoon;
             bellSlot.gameObject.SetActive(cart || spoon);
             bellText.text = cart && spoon ? "CARRINHO\nCOLHER" : cart ? "CARRINHO" : "COLHER";
             reloadBar.SetOrHide(-1f);
-            stateText.text = "[Shift] corre  [Ctrl] agacha  [F] empurra";
+            stateText.text = "Ctrl agacha · F empurra";
         }
 
         private void Slot(Image slot, Text text, bool selected, string label)

@@ -18,3 +18,26 @@ MonoBehaviour:
   resultsSeconds: 20
   lootGoal: 5000
   depositSeconds: 1
+  escapeBonus: 200
+  shopSeconds: 60
+  thiefBaseIncome: 200
+  thiefStolenShare: 0.35
+  ownerBaseIncome: 300
+  ownerSavedShare: 0.15
+  ownerInsuranceShare: 0.05
+  captureReward: 50
+  catchUpBonus: 150
+  spoonCost: 250
+  spoonDigMultiplier: 2
+  padlockCost: 250
+  padlockRescueSeconds: 7
+  basketTiers:
+  - name: Bom arremesso
+    minDistance: 3
+    bonus: 0.05
+  - name: Grande arremesso
+    minDistance: 8
+    bonus: 0.1
+  - name: "Arremesso lend\xE1rio"
+    minDistance: 15
+    bonus: 0.2

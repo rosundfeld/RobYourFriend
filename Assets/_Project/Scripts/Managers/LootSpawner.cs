@@ -19,6 +19,9 @@ namespace RobYourFriend
 
         private readonly List<GrabbableObject> spawned = new();
 
+        /// <summary>Servidor: quanto o saque desta noite vale ao todo.</summary>
+        public int SpawnedValue { get; private set; }
+
         private void Start() => NetworkManager.Singleton.OnServerStarted += SpawnLoot;
 
         private void OnDestroy()
@@ -34,6 +37,7 @@ namespace RobYourFriend
             foreach (GrabbableObject loot in spawned)
                 if (loot != null && loot.IsSpawned) loot.NetworkObject.Despawn();
             spawned.Clear();
+            SpawnedValue = 0;
             SpawnLoot();
             if (finalNight && finalNightPrefab != null) Spawn(finalNightPrefab, finalNightPoint);
         }
@@ -61,6 +65,7 @@ namespace RobYourFriend
             GrabbableObject loot = Instantiate(prefab, point.position, point.rotation);
             loot.NetworkObject.Spawn(true);
             spawned.Add(loot);
+            SpawnedValue += loot.Value;
         }
     }
 }

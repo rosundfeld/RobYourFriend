@@ -24,6 +24,25 @@ namespace RobYourFriend
         [Tooltip("Reais somados ao saque por ladrão que escapa dentro da Kombi.")]
         [Min(0)] public int escapeBonus = 200;
 
+        [Header("Loja")]
+        [Min(0f)] public float shopSeconds = 60f;
+        [Tooltip("Caixa por noite (GDD 11). Ladrões: base + fração do roubado.")]
+        [Min(0)] public int thiefBaseIncome = 200;
+        [Range(0f, 1f)] public float thiefStolenShare = 0.35f;
+        [Tooltip("Dono: base + fração do que sobrou + seguro sobre o roubado + prêmio por ladrão preso.")]
+        [Min(0)] public int ownerBaseIncome = 300;
+        [Range(0f, 1f)] public float ownerSavedShare = 0.15f;
+        [Range(0f, 1f)] public float ownerInsuranceShare = 0.05f;
+        [Min(0)] public int captureReward = 50;
+        [Tooltip("Para quem está atrás do ritmo da meta.")]
+        [Min(0)] public int catchUpBonus = 150;
+        [Tooltip("Colher de sopa (ladrões): vale uma noite, para o primeiro preso que cavar.")]
+        [Min(0)] public int spoonCost = 250;
+        [Min(1f)] public float spoonDigMultiplier = 2f;
+        [Tooltip("Cadeado reforçado (dono): vale a partida.")]
+        [Min(0)] public int padlockCost = 250;
+        [Min(0f)] public float padlockRescueSeconds = 7f;
+
         [Header("Cesta na Kombi")]
         [Tooltip("Em ordem crescente de distância. Vale a maior distância ultrapassada.")]
         public BasketTier[] basketTiers =

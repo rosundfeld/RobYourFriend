@@ -9,6 +9,7 @@ namespace RobYourFriend
         Preparation,
         Night,
         Results,
+        Shop,
         Finished,
     }
 
@@ -16,7 +17,7 @@ namespace RobYourFriend
     /// Partida de 3 noites. Só o servidor muda de fase; os outros sistemas apenas consultam.
     /// Em Waiting o jogo fica livre, até o host apertar Enter.
     /// </summary>
-    public class MatchManager : NetworkBehaviour
+    public partial class MatchManager : NetworkBehaviour
     {
         public static MatchManager Instance { get; private set; }
 
@@ -67,7 +68,9 @@ namespace RobYourFriend
 
         private void Update()
         {
-            if (!IsSpawned || !IsServer) return;
+            if (!IsSpawned) return;
+            UpdateShopInput();
+            if (!IsServer) return;
 
             escapeOpen.Value = Phase == MatchPhase.Night && (forceEscape || (lootSpawner != null && lootSpawner.AllDelivered));
 
@@ -82,11 +85,16 @@ namespace RobYourFriend
             {
                 phase.Value = MatchPhase.Waiting;
                 escapeOpen.Value = false;
+                ServerResetShop();
                 Dawn(); // Ninguém fica preso numa partida anulada.
                 return;
             }
 
-            if (Phase == MatchPhase.Night) ServerUpdatePolice();
+            if (Phase == MatchPhase.Night)
+            {
+                ServerTrackCaptures();
+                ServerUpdatePolice();
+            }
 
             if (Phase == MatchPhase.Night && AreAllThievesInCustody())
             {
@@ -110,6 +118,9 @@ namespace RobYourFriend
                     EndNight();
                     break;
                 case MatchPhase.Results:
+                    Enter(MatchPhase.Shop, settings.shopSeconds);
+                    break;
+                case MatchPhase.Shop:
                     night.Value++;
                     StartNight();
                     break;
@@ -123,6 +134,7 @@ namespace RobYourFriend
             if (!HasRole(PlayerRole.Owner) || !HasRole(PlayerRole.Thief)) return;
 
             kombi.ServerReset();
+            ServerResetShop();
             night.Value = 1;
             escaped.Value = 0;
             StartNight();
@@ -147,6 +159,7 @@ namespace RobYourFriend
             else if (night.Value >= settings.nights) Finish(false);
             else
             {
+                ServerPayNight();
                 Dawn();
                 Enter(MatchPhase.Results, settings.resultsSeconds);
             }
@@ -192,6 +205,8 @@ namespace RobYourFriend
         private void StartNight()
         {
             forceEscape = false;
+            captured.Clear();
+            kombi.ServerStartNight();
             allArrested.Value = false;
             policeArrival = 0d;
             Dawn();

@@ -310,7 +310,8 @@ namespace RobYourFriend
             lastClickTime = Time.time;
             if (Mathf.Abs(gap - settings.digBeat) > settings.digBeatTolerance) return;
 
-            dig.Value = Mathf.Min(1f, dig.Value + settings.digBeat / settings.digSeconds);
+            float speed = MatchManager.Instance != null ? MatchManager.Instance.ServerDigSpeed(digger) : 1f;
+            dig.Value = Mathf.Min(1f, dig.Value + speed * settings.digBeat / settings.digSeconds);
             if (dig.Value < 1f) return;
 
             digger = null;

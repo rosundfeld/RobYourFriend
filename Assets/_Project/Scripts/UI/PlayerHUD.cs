@@ -94,7 +94,7 @@ namespace RobYourFriend
         private string LootText()
         {
             bool hidden = localPlayer.Role == PlayerRole.Owner && MatchManager.Instance != null
-                          && MatchManager.Instance.Phase is not (MatchPhase.Results or MatchPhase.Finished);
+                          && MatchManager.Instance.Phase is not (MatchPhase.Results or MatchPhase.Shop or MatchPhase.Finished);
             return hidden ? string.Empty : $"\nSaque R$ {kombi.Total} / {kombi.Goal}";
         }
 
@@ -107,11 +107,21 @@ namespace RobYourFriend
                 MatchPhase.Preparation => $"\n{round}: preparação {clock}",
                 MatchPhase.Night => $"\n{round}: {clock} até amanhecer",
                 MatchPhase.Results => (match.Escaped > 0 ? EscapedText(match) : match.AllArrested ? "\nTODOS PRESOS!" : "\nAmanheceu!") + $" Próxima noite em {clock}",
+                MatchPhase.Shop => $"\nLOJA {clock}" + ShopText(match),
                 MatchPhase.Finished => (match.Escaped > 0 ? EscapedText(match) : match.AllArrested ? "\nTODOS PRESOS!" : string.Empty) + "\n" + (match.ThievesWon
                     ? "OS LADRÕES VENCERAM! Meta de saque batida"
                     : $"O DONO VENCEU! As {match.Nights} noites acabaram antes da meta") + StartHint(match),
                 _ => StartHint(match),
             };
+        }
+
+        private string ShopText(MatchManager match)
+        {
+            bool isOwner = localPlayer.Role == PlayerRole.Owner;
+            bool owned = isOwner ? match.HasPadlock : match.HasSpoon;
+            string item = isOwner ? "Cadeado reforçado (resgate mais lento)" : "Colher de sopa (cava mais rápido)";
+            string state = owned ? "COMPRADO" : $"R$ {match.PriceFor(localPlayer.Role)}, tecla 1";
+            return $"\nCaixa R$ {match.CashFor(localPlayer.Role)}\n{item}: {state}";
         }
 
         private static string EscapedText(MatchManager match) =>

@@ -28,6 +28,8 @@ namespace RobYourFriend
         private Dictionary<GrabbableObject, float> next = new();
 
         public int Total => total.Value;
+        /// <summary>Servidor: valor do saque entregue nesta noite, sem bônus.</summary>
+        public int StolenTonight { get; private set; }
         public int Goal => settings.lootGoal;
         public bool IsGoalReached => total.Value >= settings.lootGoal;
         public string TierName(int tier) => settings.basketTiers[tier].name;
@@ -49,8 +51,11 @@ namespace RobYourFriend
             if (!IsServer) return;
 
             total.Value = 0;
+            StolenTonight = 0;
             inside.Clear();
         }
+
+        public void ServerStartNight() => StolenTonight = 0;
 
         public void ServerAddBonus(int amount)
         {
@@ -83,6 +88,7 @@ namespace RobYourFriend
                 int tier = BasketTierOf(loot);
                 int bonus = tier < 0 ? 0 : Mathf.RoundToInt(loot.Value * settings.basketTiers[tier].bonus);
                 total.Value += loot.Value + bonus;
+                StolenTonight += loot.Value;
                 DepositRpc(loot.Value, bonus, tier, loot.ThrowerClientId);
                 loot.NetworkObject.Despawn(); // Sumiu: não há como contar duas vezes nem recuperar.
             }

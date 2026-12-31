@@ -23,6 +23,17 @@ Saque: 10 objetos somando R$ 3.000. **Pequeno** (caixa, 150) não atrasa; **méd
 
 Testar o Ragdoll sozinho: como ladrão e host, em Play, no componente `PlayerStun` do seu Player use o menu "Testar nocaute (host)".
 
+## Loja (P1)
+
+Entre uma noite e outra, depois do placar, há 60 s de loja. Cada lado tem um caixa próprio (não mexe no saque), que zera a cada partida. Tecla **1** compra.
+
+| Lado | Item | R$ | Efeito |
+|---|---|---|---|
+| Ladrões | Colher de sopa | 250 | Vale a noite seguinte; o primeiro preso que cavar cava 2× mais rápido |
+| Dono | Cadeado reforçado | 250 | Vale a partida; o resgate pela porta leva 7 s em vez de 4 |
+
+Renda por noite: ladrões 200 + 35% do roubado; dono 300 + 15% do que sobrou + 5% do roubado + 50 por ladrão preso. Quem está atrás do ritmo da meta ganha +150. Código em `MatchManager.Shop.cs`; números em `MatchSettings`.
+
 ## Fuga de Kombi
 Entregar **todo** o saque da noite na zona libera a Kombi (no jogo livre, sem Enter, ela não abre). A saída é o portão do muro norte; a pé ninguém passa.
 - **E** entra (só ladrão, de mãos vazias) e desce (parada). O primeiro vai ao volante.
@@ -82,7 +93,7 @@ Configuração única, por quem é dono do projeto na Unity:
 | Forma da vareta e do gancho (a origem é o ponto que encaixa, +Z é a ponta) | prefab `Prison/FishingPole` |
 | Forma da chave e onde o gancho pega (filho `Ring`) | prefab `Prison/Key` |
 | Posição e tamanho da cela | cena > `Cell`; prefab `Prison/Cell` |
-| Noites, durações, meta e tempo de depósito | `ScriptableObjects/MatchSettings` |
+| Noites, durações, meta, tempo de depósito e loja | `ScriptableObjects/MatchSettings` |
 | Valor, classe e canto de cada saque | prefabs em `Prefabs/Loot` > `Value`, `Size`, `Crow Seconds` |
 | Velocidade carregando médio e grande | `ScriptableObjects/PlayerSettings` > Velocidade carregando |
 | Posição e raio da zona da Kombi | cena > `Kombi` |

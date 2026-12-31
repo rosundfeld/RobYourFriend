@@ -28,6 +28,7 @@ namespace RobYourFriend.Tests
             settings.preparationSeconds = 1.5f;
             settings.nightSeconds = 3f;
             settings.resultsSeconds = 1f;
+            settings.shopSeconds = 0.5f;
             floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
             floor.transform.position = new Vector3(0f, -0.5f, 0f);
             floor.transform.localScale = new Vector3(40f, 1f, 40f);

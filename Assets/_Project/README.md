@@ -3,7 +3,7 @@
 ## Como jogar
 1. Abrir `Scenes/Game.unity` e apertar Play.
 2. Segundo jogador: `Window > Multiplayer > Play Mode`, ativar um Virtual Player.
-3. Em uma janela "Criar partida (Host)", na outra cole o código da sala e clique em "Entrar" (o código é copiado sozinho ao criar e aparece no alto do texto do HUD). Precisa de internet.
+3. Em uma janela "Criar partida (Host)", na outra cole o código da sala e clique em "Entrar" (o código é copiado sozinho ao criar e aparece no canto superior esquerdo). Precisa de internet.
 
 Marque "Jogar como Dono" antes de criar ou entrar (um dono por partida).
 
@@ -17,15 +17,31 @@ Combate: **um golpe válido nocauteia** (3 s caído, 1 s levantando, 1 s de imun
 Ladrão carregado: alterne A e D para escapar.
 Cela (canto noroeste): o dono larga o ladrão dentro, sai e segura E na porta para trancar. Um ladrão livre, de mãos vazias, segura E na porta para soltar todos.
 Fuga solo (preso): **E** no buraco pega a colher e cada clique no ritmo (0,8 s) cava; 60 s de trabalho, somados até amanhecer. Com o buraco aberto, E nele sai. **E** no cabo de rodo pesca a chave: leve o gancho até a argola com o mouse e puxe devagar para baixo; puxão brusco derruba a chave por 5 s. E de novo larga a atividade. O dono segura E no monte de terra para desfazer metade do buraco.
-Partida: o host aperta **Enter**. São 3 noites com preparação (ladrões parados) e 7 min cada. A meta é conferida **no fim da noite** (fuga ou amanhecer): os ladrões vencem se o saque acumulado a alcançou; o dono, se a 3ª noite acabar antes. Sem apertar Enter o jogo fica livre.
+Partida: o host aperta **Enter**. São 3 noites com preparação (20 s, ladrões parados) e 7 min cada. A meta é conferida **no fim da noite** (fuga ou amanhecer): os ladrões vencem se o saque acumulado a alcançou; o dono, se a 3ª noite acabar antes. Sem apertar Enter o jogo fica livre.
 Kombi (canto sudeste): saque solto inteiro na zona por 1 s é depositado e some. Arremesso cujo **primeiro toque** é dentro da zona é cesta: fica preso na zona e ganha bônus pela distância (>3 m 5%, >8 m 10%, >15 m 20%). Meta: R$ 5.000. O dono não entra na zona.
 Saque: 10 objetos somando R$ 3.000. **Pequeno** (caixa, 150) não atrasa; **médio** (barril, 350) deixa a 80%; **grande** (cofre, 600) arrasta a 30% sozinho e, com um segundo ladrão segurando E, levanta a 60%. Na última noite nasce o **Galo de Ouro** (2.000, grande), que canta a cada 20 s.
 
 Testar o Ragdoll sozinho: como ladrão e host, em Play, no componente `PlayerStun` do seu Player use o menu "Testar nocaute (host)".
 
+## HUD
+Prefab `Prefabs/UI/HUD` (na cena, sob o nome `HUD`). Cada widget é um objeto com um filho `Panel` desligado: ligue o `Panel` para editar posição, cor e fonte no prefab; o código só liga, desliga e escreve o texto. `HudRoot` segue o jogador local e atualiza os widgets 20× por segundo.
+
+| Widget | Onde | Mostra |
+|---|---|---|
+| Objective | topo | papel, noite, relógio, objetivo, saque (ladrão), presos |
+| Room | topo esquerdo | sala, voz e quem entrou (só antes e depois da partida) |
+| Notifications | topo direito | entregas, acertos, fuga, motor |
+| Alert | acima da mira | nocaute, carregado, preso, polícia, preparação |
+| Prompt | abaixo da mira | a ação disponível e seu progresso |
+| Charge | abaixo da mira | força do arremesso e da pá |
+| HeldItem | embaixo | valor, peso e controles do objeto |
+| Equipment | inferior direito (dono) | pá, Shotgun, sinos, munição, recarga |
+| Vehicle | inferior direito | motor, marcha, velocidade, portão |
+| Results | topo, entre noites | resultado, loja, tempo até a próxima etapa |
+
 ## Loja (P1)
 
-Entre uma noite e outra, depois do placar, há 60 s de loja. Cada lado tem um caixa próprio (não mexe no saque), que zera a cada partida. Tecla **1** compra (o dono compra o sino com **2**).
+Entre uma noite e outra, depois do placar, há 35 s de loja. Cada lado tem um caixa próprio (não mexe no saque), que zera a cada partida. Tecla **1** compra (o dono compra o sino com **2**).
 
 | Lado | Item | R$ | Efeito |
 |---|---|---|---|
@@ -48,7 +64,7 @@ Entregar **todo** o saque da noite na zona libera a Kombi (no jogo livre, sem En
 - Atravessar a saída encerra a noite e soma R$ 200 por ocupante ao saque. Quem ficou não ganha.
 - Testar sem entregar tudo: como host, na noite, menu "Liberar fuga (host)" no componente `MatchManager`.
 
-Limitações: mapa plano (sem WheelCollider, altura travada); a Kombi ignora o corpo dos personagens e só empurra o dono acima de 2 m/s; sons gerados por código; sem interface gráfica (só texto); não testado com ping (o motorista cliente sente o atraso de ida e volta).
+Limitações: mapa plano (sem WheelCollider, altura travada); a Kombi ignora o corpo dos personagens e só empurra o dono acima de 2 m/s; sons gerados por código; sons e HUD provisórios; não testado com ping (o motorista cliente sente o atraso de ida e volta).
 
 ## Atropelamento e polícia
 - Kombi a partir de 3 m/s (velocidade relativa) contra o dono nocauteia, um nocaute por contato; devagar só empurra. Parada não faz nada. Ajustes em `VanSettings` > Atropelamento.
@@ -63,7 +79,7 @@ Configuração única, por quem é dono do projeto na Unity:
 
 - A sala usa Lobby + Relay (`MultiplayerService`, sessões): não há mais conexão por IP. Os testes PlayMode continuam em 127.0.0.1, sem os serviços.
 - A voz é um canal posicional do Vivox por sala (`VoiceChat`): microfone sempre aberto, sem abafamento por parede, sem grito e sem walkie-talkie.
-- Se a voz falhar, o jogo continua e o HUD mostra "Voz: indisponível".
+- Se a voz falhar, o jogo continua e a HUD mostra "Voz: indisponível".
 
 ## Manipulação física
 - O objeto continua com física no servidor. `PhysicsHold` é um controlador PD (mola e amortecimento) com teto de força e torque; o dono do personagem só envia direção, distância e rotação (`PlayerGrabber`).
@@ -128,7 +144,7 @@ Scripts/
   Managers/     ConnectionManager, VoiceChat, LootSpawner, MatchManager (noites e vencedor)
   Network/      OwnerNetworkTransform
   Settings/     PlayerSettingsSO
-  UI/           ConnectionUI, PlayerHUD
+  UI/           ConnectionUI, Hud/ (um script por widget)
 ```
 
 ## Regras

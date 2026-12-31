@@ -74,9 +74,17 @@ namespace RobYourFriend
         /// <summary>Servidor, no começo da noite: -20% na meta por ladrão ausente (GDD 15).</summary>
         public void ServerScaleGoal(int thieves)
         {
-            if (!IsServer) return;
-            goal.Value = Mathf.RoundToInt(settings.lootGoal * (1f - 0.2f * Mathf.Clamp(4 - thieves, 0, 3)));
+            if (IsServer) goal.Value = GoalFor(thieves);
         }
+
+        /// <summary>Quem volta no meio da noite traz a meta de volta; ela nunca baixa até a próxima.</summary>
+        public void ServerRaiseGoal(int thieves)
+        {
+            if (IsServer && GoalFor(thieves) > goal.Value) goal.Value = GoalFor(thieves);
+        }
+
+        private int GoalFor(int thieves) =>
+            Mathf.RoundToInt(settings.lootGoal * (1f - 0.2f * Mathf.Clamp(4 - thieves, 0, 3)));
 
         public void ServerAddBonus(int amount)
         {

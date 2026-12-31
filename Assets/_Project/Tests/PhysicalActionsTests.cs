@@ -61,21 +61,25 @@ namespace RobYourFriend.Tests
 
             // Tapa: o dono vira ladrão para dar o tapa num colega caído.
             owner.ServerSetRole(PlayerRole.Thief);
-            thief.Stun.ServerKnockOut(Vector3.zero, duration: 6f);
+            thief.Stun.ServerReset(); // Sem os 10 s de imunidade de quem saiu da cela.
+            Assert.IsTrue(thief.Stun.ServerKnockOut(Vector3.zero, duration: 6f), "colega não caiu");
             yield return new WaitForSeconds(0.3f);
             Teleport(owner, new Vector3(thief.transform.position.x, 0f, thief.transform.position.z - 1.2f));
+            int limp = 0; // A mira no corpo mole tem de achar o dono dele.
+            foreach (PlayerRagdoll body in Object.FindObjectsByType<PlayerRagdoll>(FindObjectsSortMode.None))
+            {
+                Collider part = body.GetComponentInChildren<Collider>();
+                if (part == null || body.Player == null) continue;
+                Assert.AreEqual(body.Player, PlayerInteraction.PlayerOf(part));
+                limp++;
+            }
+            Assert.Greater(limp, 0, "nenhum corpo mole para mirar");
             for (int i = 0; i < 4 && thief.Stun.Condition == PlayerCondition.KnockedOut; i++)
             {
                 owner.Stun.RequestShove(thief);
                 yield return new WaitForSeconds(0.7f);
             }
             Assert.AreNotEqual(PlayerCondition.KnockedOut, thief.Stun.Condition, "tapas não acordaram");
-            PlayerRagdoll[] bodies = Object.FindObjectsByType<PlayerRagdoll>(FindObjectsSortMode.None);
-            foreach (PlayerRagdoll body in bodies) // A mira no corpo mole tem de achar o dono dele.
-            {
-                Collider part = body.GetComponentInChildren<Collider>();
-                if (part != null && body.Player != null) Assert.AreEqual(body.Player, PlayerInteraction.PlayerOf(part));
-            }
 
             // Agachado: a cabeça desce junto, também na cópia do servidor.
             yield return WaitFor(() => thief.Stun.IsNormal, "em pé");

@@ -128,6 +128,8 @@ namespace RobYourFriend
                 return;
             }
 
+            if (Phase is MatchPhase.Preparation or MatchPhase.Night) kombi.ServerRaiseGoal(ThiefCount());
+
             if (Phase == MatchPhase.Night)
             {
                 ServerTrackCaptures();

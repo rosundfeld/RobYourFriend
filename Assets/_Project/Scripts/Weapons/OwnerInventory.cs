@@ -45,7 +45,10 @@ namespace RobYourFriend
 
             if (!IsOwner || player.Role != PlayerRole.Owner || GameInput.Instance == null) return;
             int pressed = GameInput.Instance.GetPressedSlot();
-            if (pressed > 0) Equip((OwnerTool)(pressed - 1));
+            // Na loja os números só compram: trocar de ferramenta largaria o que está na mão.
+            bool shopping = MatchManager.Instance != null && MatchManager.Instance.IsSpawned
+                            && MatchManager.Instance.Phase == MatchPhase.Shop;
+            if (pressed > 0 && !shopping) Equip((OwnerTool)(pressed - 1));
         }
 
         [Rpc(SendTo.Server)]

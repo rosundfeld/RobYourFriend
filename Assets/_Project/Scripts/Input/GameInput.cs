@@ -68,8 +68,10 @@ namespace RobYourFriend
         public bool WasReloadPressed() => Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame;
         /// <summary>Tecla 1 ou 2 apertada neste quadro; 0 se nenhuma.</summary>
         public int GetPressedSlot() => Keyboard.current == null ? 0
-            : Keyboard.current.digit1Key.wasPressedThisFrame ? 1 : Keyboard.current.digit2Key.wasPressedThisFrame ? 2 : 0;
+            : Keyboard.current.digit1Key.wasPressedThisFrame ? 1 : Keyboard.current.digit2Key.wasPressedThisFrame ? 2
+            : Keyboard.current.digit3Key.wasPressedThisFrame ? 3 : 0;
         public bool WasPlacePressed() => Keyboard.current != null && Keyboard.current.digit3Key.wasPressedThisFrame;
+        public bool WasPlaceSoapPressed() => Keyboard.current != null && Keyboard.current.digit4Key.wasPressedThisFrame;
         public bool IsKeyTurnHeld() => Keyboard.current != null && Keyboard.current.fKey.isPressed;
         public bool WasKeyTurnPressed() => Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame;
         /// <summary>Marcha da Kombi apertada neste quadro: 1, N ou R.</summary>

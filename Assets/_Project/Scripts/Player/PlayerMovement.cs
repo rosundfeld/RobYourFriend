@@ -71,7 +71,9 @@ namespace RobYourFriend
             if (characterController.isGrounded && verticalVelocity < 0f) verticalVelocity = GroundedVerticalVelocity;
             verticalVelocity += settings.gravity * Time.deltaTime;
 
-            characterController.Move((direction * speed + pushVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
+            // Só andando: parado, a galinha esperneia mas não arrasta ninguém.
+            Vector3 drift = held != null && input != Vector2.zero ? held.Drift(player, settings.walkSpeed) : Vector3.zero;
+            characterController.Move((direction * speed + drift + pushVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
         }
 
         private void GameInput_OnJumpAction()

@@ -45,7 +45,7 @@ namespace RobYourFriend
             if (!TryGetSender(rpcParams, out Player player) || player.Role != PlayerRole.Owner) return;
             if (!player.Stun.IsNormal || Van.IsSeated(player)) return;
 
-            Transform owner = player.transform;
+            Transform owner = player.transform; // Mesma pose do balde.
             Vector3 position = owner.position + owner.forward * settings.bellPlaceDistance;
             bellStock.Value--;
             bells.Add(new Vector4(position.x, position.y, position.z, owner.eulerAngles.y));

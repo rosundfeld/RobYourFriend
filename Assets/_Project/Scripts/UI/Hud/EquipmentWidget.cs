@@ -42,8 +42,10 @@ namespace RobYourFriend
             Slot(shotgunSlot, shotgunText, isShotgun, shotgun.IsLoaded ? "2  SHOTGUN ●" : "2  SHOTGUN ○");
 
             int bells = Match != null ? Match.BellStock : 0;
-            bellSlot.gameObject.SetActive(bells > 0);
-            if (bells > 0) bellText.text = $"3  SINO ×{bells}";
+            int soaps = Match != null ? Match.SoapStock : 0;
+            bellSlot.gameObject.SetActive(bells + soaps > 0);
+            bellText.text = bells > 0 && soaps > 0 ? $"3 SINO ×{bells}\n4 BALDE ×{soaps}"
+                : bells > 0 ? $"3  SINO ×{bells}" : $"4  BALDE ×{soaps}";
 
             reloadBar.SetOrHide(inventory.IsReady && isShotgun && shotgun.IsReloading ? shotgun.ReloadProgress : -1f);
             stateText.text = !inventory.IsReady ? "Mãos ocupadas"

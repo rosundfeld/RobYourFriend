@@ -153,21 +153,41 @@ namespace RobYourFriend
                 float distance = toTarget.magnitude;
                 if (distance > settings.shovelRange || Mathf.Abs(offset.y) > 1.5f) continue;
 
-                float side = Vector3.SignedAngle(player.transform.forward, toTarget, Vector3.up);
-                float width = Mathf.Asin(Mathf.Min(1f, target.Controller.radius / Mathf.Max(distance, 0.01f))) * Mathf.Rad2Deg;
-                if (side + width < angle || side - width > sweptAngle) continue;
-                if (IsBlocked(target)) continue;
+                if (!InSweep(toTarget, target.Controller.radius, angle) || IsBlocked(target.transform.position + Vector3.up)) continue;
 
                 alreadyHit.Add(target);
                 ServerHit(target);
             }
+            ServerStrikeChickens(angle);
             sweptAngle = angle;
             if (progress >= 1f) swinging = false;
         }
 
+        // A galinha desmaia com qualquer pazada, carregada ou não.
+        private void ServerStrikeChickens(float angle)
+        {
+            foreach (Chicken chicken in Chicken.All)
+            {
+                Vector3 offset = chicken.transform.position - player.transform.position;
+                Vector3 toTarget = Vector3.ProjectOnPlane(offset, Vector3.up);
+                if (chicken.IsKnockedOut || toTarget.magnitude > settings.shovelRange || Mathf.Abs(offset.y) > 1.8f) continue;
+                if (!InSweep(toTarget, 0.25f, angle) || IsBlocked(chicken.transform.position)) continue;
+
+                chicken.ServerKnockOut(-player.transform.right * settings.shovelImpulse * 0.5f + Vector3.up * 2f);
+                ImpactRpc(chicken.transform.position);
+            }
+        }
+
+        private bool InSweep(Vector3 toTarget, float radius, float angle)
+        {
+            float side = Vector3.SignedAngle(player.transform.forward, toTarget, Vector3.up);
+            float width = Mathf.Asin(Mathf.Min(1f, radius / Mathf.Max(toTarget.magnitude, 0.01f))) * Mathf.Rad2Deg;
+            return side + width >= angle && side - width <= sweptAngle;
+        }
+
         // Só o cenário parado segura o golpe.
-        private bool IsBlocked(Player target) =>
-            Physics.Linecast(player.Interaction.ViewPoint.position, target.transform.position + Vector3.up,
+        private bool IsBlocked(Vector3 point) =>
+            Physics.Linecast(player.Interaction.ViewPoint.position, point,
                 out RaycastHit hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
             && hit.rigidbody == null && hit.collider.GetComponentInParent<Player>() == null;
 

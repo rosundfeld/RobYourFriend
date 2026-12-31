@@ -97,7 +97,51 @@ namespace RobYourFriend.Tests
             yield return new WaitForSeconds(0.3f);
             Teleport(walker, line);
             yield return WaitFor(() => view.Rings == 2, "tocar de novo");
+
+            // Balde: sai da loja para a mão, arremessado vira poça, e entrar nela escorrega.
+            typeof(MatchManager).GetMethod("ServerPayNight", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(match, null);
+            Cash(match, "ownerCash", 1000);
+            Invoke(match, "ServerBuySoap", owner);
+            Assert.AreEqual(1, match.SoapStock);
+            Vector3 aside = line + Vector3.forward * 5f;
+            Teleport(walker, aside);
+            yield return new WaitForSeconds(1f);
+            match.PlaceSoap(); // Vai para a mão do dono.
+            yield return WaitFor(() => owner.Interaction.HeldObject != null, "balde na mão");
+            Assert.AreEqual(0, match.SoapStock);
+            Assert.AreEqual(1, match.SoapsOwned);
+
+            // Arremessado no chão, vira poça.
+            // A cópia do cliente divide o mundo físico: sem isto, o balde bate nela na mão.
+            GrabbableObject bucket = owner.Interaction.HeldObject;
+            yield return WaitFor(() => client.SpawnManager.SpawnedObjects.ContainsKey(bucket.NetworkObjectId), "cópia do balde");
+            Physics.IgnoreCollision(bucket.GetComponent<Collider>(),
+                client.SpawnManager.SpawnedObjects[bucket.NetworkObjectId].GetComponent<Collider>());
+            yield return new WaitForSeconds(0.3f);
+            bucket.ServerThrow(owner, owner.transform.forward + Vector3.down * 0.6f, 0.2f);
+            yield return WaitFor(() => view.SoapsPlaced == 1, "derramar");
+            Assert.AreEqual(1, match.SoapsOwned);
+            GameObject puddle = GameObject.Find("SoapPuddle(Clone)");
+            Assert.Less(Mathf.Abs(puddle.transform.position.y), 0.05f, "fora do chão");
+            Assert.AreEqual(settings.soapRadius, puddle.transform.localScale.x, 0.01f);
+
+            // Entrando pela borda, andando devagar, escorrega.
+            thief.Stun.ServerReset();
+            Vector3 center = puddle.transform.position;
+            Vector3 outside = center + Vector3.right * (settings.soapRadius + 2f);
+            Teleport(walker, outside);
+            yield return new WaitForSeconds(1f);
+            Assert.IsTrue(thief.Stun.IsNormal, "caiu fora da poça");
+            Teleport(walker, center + Vector3.right * (settings.soapRadius - 0.3f));
+            yield return WaitFor(() => !thief.Stun.IsNormal, "escorregar");
         }
+
+        private static void Cash(MatchManager match, string field, int value) =>
+            ((NetworkVariable<int>)typeof(MatchManager).GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)
+                .GetValue(match)).Value = value;
+
+        private static void Invoke(MatchManager match, string method, params object[] args) =>
+            typeof(MatchManager).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(match, args);
 
         [TearDown]
         public void Restore()

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace RobYourFriend
 {
     /// <summary>
-    /// Loja entre as noites (GDD 11 e 12). Caixas separadas do saque, um item de ladrão e dois do dono.
+    /// Loja entre as noites (GDD 11 e 12). Caixas separadas do saque, um item de ladrão e três do dono.
     /// Só o servidor paga e vende.
     /// </summary>
     public partial class MatchManager
@@ -37,7 +37,7 @@ namespace RobYourFriend
             return spoonUser == digger.NetworkObjectId ? settings.spoonDigMultiplier : 1f;
         }
 
-        /// <summary>Compra um item do próprio lado, pela tecla na loja. O dono tem o 1 (cadeado) e o 2 (sino).</summary>
+        /// <summary>Compra um item do próprio lado, pela tecla na loja. Ladrão: 1 colher. Dono: 1 cadeado, 2 sino, 3 balde.</summary>
         public void Buy(int slot = 1) => BuyRpc(slot);
 
         private void UpdateShopInput()
@@ -46,6 +46,7 @@ namespace RobYourFriend
             int slot = Phase == MatchPhase.Shop ? GameInput.Instance.GetPressedSlot() : 0;
             if (slot > 0) Buy(slot);
             if (GameInput.Instance.WasPlacePressed()) PlaceBell();
+            if (GameInput.Instance.WasPlaceSoapPressed()) PlaceSoap();
         }
 
         [Rpc(SendTo.Server)]
@@ -53,6 +54,7 @@ namespace RobYourFriend
         {
             if (Phase != MatchPhase.Shop || !TryGetSender(rpcParams, out Player player)) return;
             if (slot == 2) ServerBuyBell(player);
+            if (slot == 3) ServerBuySoap(player);
             if (slot != 1) return;
 
             bool isOwner = player.Role == PlayerRole.Owner;
@@ -75,6 +77,7 @@ namespace RobYourFriend
         private void ServerResetShop()
         {
             ServerResetBells();
+            ServerResetSoaps();
             thiefCash.Value = ownerCash.Value = 0;
             spoon.Value = padlock.Value = false;
             spoonUser = NoPlayer;

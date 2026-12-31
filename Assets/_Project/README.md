@@ -160,3 +160,8 @@ Scripts/
 
 ## Testes
 `Window > General > Test Runner > PlayMode`: host e cliente disputando o mesmo objeto, nocaute, carregar e escapar, e a cela (trancar, resgatar, preso desconectando), a fuga solo, a Kombi (depósito único, dono fora) e a manipulação (peso, parede, escapar, impacto e cesta).
+
+## Galinheiro e balde ensaboado
+- **Galinhas:** nascem nos `ChickenPoint` do objeto `Coop` da cena (`LootSpawner`). Fuga e valor no prefab `Loot/Chicken`. Não contam para liberar a Kombi.
+- **Balde (dono):** **3** na loja compra, **4** põe na mão, arremessar derrama no chão. A poça (`Traps/SoapPuddle`, desenhada com raio 1) derruba quem entrar nela; raio, tempo caído, camada de chão, preço e limite em `MatchSettings` > Loja.
+- **Galinha acordada:** no colo do ladrão se debate (mais lento e puxando para os lados), voa pouco e bica quem arremessou. **Tiro ou pá do dono:** desmaia até a partida acabar. Ajustes no prefab `Loot/Chicken` (Chicken Resistance, Arremesso e bicada).

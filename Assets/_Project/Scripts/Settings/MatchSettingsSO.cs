@@ -44,6 +44,20 @@ namespace RobYourFriend
         [Min(0f)] public float padlockRescueSeconds = 7f;
         [Tooltip("Sino no barbante (dono): fica a partida inteira onde for posto.")]
         public Bell bellPrefab;
+        [Tooltip("Balde ensaboado (dono): a poça fica a partida inteira e derruba quem correr.")]
+        public Bell soapPrefab;
+        [Min(0)] public int soapCost = 150;
+        [Min(1)] public int maxSoaps = 2;
+        [Tooltip("Balde que o dono pega e arremessa.")]
+        public GrabbableObject bucketPrefab;
+        [Tooltip("Raio da área ensaboada; o desenho acompanha.")]
+        [Min(0.5f)] public float soapRadius = 2.5f;
+        [Tooltip("Quanto abaixo do impacto procurar chão.")]
+        [Min(0.1f)] public float groundDetectionDistance = 3f;
+        [Tooltip("Segundos caído ao escorregar.")]
+        [Min(0.1f)] public float slipDuration = 2f;
+        public LayerMask groundLayer = ~0;
+        [Min(0f)] public float soapSlipImpulse = 4f;
         [Min(0)] public int bellCost = 100;
         [Min(0)] public int maxBells = 4;
         [Tooltip("Metros à frente do dono onde o sino é posto.")]

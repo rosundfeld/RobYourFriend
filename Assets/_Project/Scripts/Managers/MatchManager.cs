@@ -65,6 +65,7 @@ namespace RobYourFriend
         {
             if (Instance == this) Instance = null;
             ClearBells();
+            ClearSoaps();
         }
 
         private void Update()
@@ -72,6 +73,7 @@ namespace RobYourFriend
             if (!IsSpawned) return;
             UpdateShopInput();
             SyncBells();
+            SyncSoaps();
             if (!IsServer) return;
 
             escapeOpen.Value = Phase == MatchPhase.Night && (forceEscape || (lootSpawner != null && lootSpawner.AllDelivered));
@@ -96,6 +98,7 @@ namespace RobYourFriend
             {
                 ServerTrackCaptures();
                 ServerCheckBells();
+                ServerCheckSoaps();
                 ServerUpdatePolice();
             }
 
@@ -213,7 +216,7 @@ namespace RobYourFriend
             allArrested.Value = false;
             policeArrival = 0d;
             Dawn();
-            if (lootSpawner != null) lootSpawner.ServerRespawn(night.Value >= settings.nights);
+            if (lootSpawner != null) lootSpawner.ServerRespawn(night.Value >= settings.nights, night.Value == 1);
 
             int index = 0;
             foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)

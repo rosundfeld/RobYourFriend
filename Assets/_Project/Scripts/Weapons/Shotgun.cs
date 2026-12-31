@@ -138,6 +138,8 @@ namespace RobYourFriend
                         out RaycastHit hit, settings.shotgunRange, Physics.DefaultRaycastLayers,
                         QueryTriggerInteraction.Ignore)) continue;
 
+                if (hit.collider.TryGetComponent(out Chicken chicken))
+                    chicken.ServerKnockOut(direction.normalized * settings.shotgunImpulse * 0.6f + Vector3.up);
                 Player target = hit.collider.GetComponentInParent<Player>();
                 if (target == null || target == player) continue;
                 hits.TryGetValue(target.Stun, out bool head);

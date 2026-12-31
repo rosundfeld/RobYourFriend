@@ -32,6 +32,17 @@ MonoBehaviour:
   padlockCost: 250
   padlockRescueSeconds: 7
   bellPrefab: {fileID: 7670873338957125135, guid: 382607647948ee1468945187c06b7023, type: 3}
+  soapPrefab: {fileID: 623926745309438558, guid: 3cfcb56895f25aa40bd6e54d6ae85244, type: 3}
+  soapCost: 150
+  maxSoaps: 2
+  bucketPrefab: {fileID: 7574306896400135042, guid: 8f606ccdc03483f48945542d214ed38e, type: 3}
+  soapRadius: 2.5
+  groundDetectionDistance: 3
+  slipDuration: 2
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  soapSlipImpulse: 4
   bellCost: 100
   maxBells: 4
   bellPlaceDistance: 1.2

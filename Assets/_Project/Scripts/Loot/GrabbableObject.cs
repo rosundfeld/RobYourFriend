@@ -42,6 +42,8 @@ namespace RobYourFriend
         [SerializeField] private LootSize size;
         [Tooltip("Segundos entre cantadas (Galo de Ouro). Zero: não faz barulho sozinho.")]
         [SerializeField, Min(0f)] private float crowSeconds;
+        [Tooltip("Galinha: cacareja alto ao ser pega e ao bater em algo.")]
+        [SerializeField] private bool squawks;
 
         private readonly NetworkVariable<ulong> holderId = new(NoHolder);
         private readonly NetworkVariable<ulong> helperId = new(NoHolder); // Segundo ladrão no objeto grande.
@@ -54,6 +56,7 @@ namespace RobYourFriend
         private bool isHeld;
         private bool isHelped;
         private readonly List<CharacterController> ignored = new();
+        private Chicken chicken; // Só as galinhas.
 
         // Servidor.
         private Vector3 grabOffset; // Do ponto agarrado ao centro de massa, no espaço do objeto.
@@ -78,6 +81,18 @@ namespace RobYourFriend
         /// <summary>Raio aproximado, para não encostar o objeto na câmera.</summary>
         public float Radius { get; private set; }
 
+        // Desmaiada não cacareja nunca mais.
+        private bool Squawks => squawks && (chicken == null || !chicken.IsKnockedOut);
+        private bool Resists(PlayerInteraction by) =>
+            chicken != null && !chicken.IsKnockedOut && by != null && by.GetComponent<Player>().Role == PlayerRole.Thief;
+
+        /// <summary>Servidor: quem arremessou.</summary>
+        public Player Thrower => thrower != null ? thrower.GetComponent<Player>() : null;
+
+        /// <summary>Puxão lateral em quem carrega algo que se debate.</summary>
+        public Vector3 Drift(Player carrier, float walkSpeed) =>
+            chicken != null && holder == carrier.Interaction ? chicken.Drift(carrier.transform, walkSpeed) : Vector3.zero;
+
         /// <summary>Servidor: quem arremessou por último, de onde e onde tocou primeiro.</summary>
         public bool WasThrown { get; private set; }
         public ulong ThrowerClientId { get; private set; }
@@ -87,6 +102,7 @@ namespace RobYourFriend
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
+            chicken = GetComponent<Chicken>();
             colliders = GetComponentsInChildren<Collider>();
             renderers = GetComponentsInChildren<Renderer>();
             foreach (Collider part in colliders) Radius = Mathf.Max(Radius, part.bounds.extents.magnitude);
@@ -116,7 +132,7 @@ namespace RobYourFriend
                 && player.Role == PlayerRole.Thief && holder.GetComponent<Player>().Role == PlayerRole.Thief);
 
         /// <summary>Fração da velocidade de quem está carregando.</summary>
-        public float SpeedMultiplier(PlayerSettingsSO settings) => size switch
+        public float SpeedMultiplier(PlayerSettingsSO settings) => Resists(holder) ? 1f - chicken.MovementPenalty : size switch
         {
             LootSize.Medium => settings.mediumCarrySpeed,
             LootSize.Large => IsHelped ? settings.duoCarrySpeed : settings.dragCarrySpeed,
@@ -161,6 +177,12 @@ namespace RobYourFriend
             return true;
         }
 
+        /// <summary>Servidor: cacarejo ouvido por todos.</summary>
+        public void ServerSquawk()
+        {
+            if (Squawks) SoundRpc(SfxKind.Squawk);
+        }
+
         /// <summary>Servidor: põe o objeto na mão, agarrado pelo centro.</summary>
         public void ServerGive(PlayerInteraction player) => ServerGive(player, body.worldCenterOfMass);
 
@@ -178,6 +200,7 @@ namespace RobYourFriend
                 return;
             }
 
+            ServerSquawk();
             holderId.Value = player.NetworkObjectId;
             grabOffset = offset;
             strain = 0f;
@@ -233,6 +256,8 @@ namespace RobYourFriend
             float speed = Mathf.Min(settings.throwMaxSpeed, impulse / body.mass);
             Vector3 velocity = direction.normalized * speed
                                + Vector3.ClampMagnitude(body.linearVelocity, settings.throwMaxInheritedSpeed);
+            // Galinha acordada se solta no meio do arremesso: não vai longe.
+            if (chicken != null && !chicken.IsKnockedOut) velocity = Vector3.ClampMagnitude(velocity, chicken.MaxThrowSpeed);
 
             ServerFree();
             body.linearVelocity = velocity;
@@ -437,7 +462,7 @@ namespace RobYourFriend
             if (speed >= SoundMinSpeed && Time.time >= nextSoundTime)
             {
                 nextSoundTime = Time.time + SoundInterval;
-                SoundRpc(SfxKind.Hit);
+                SoundRpc(Squawks ? SfxKind.Squawk : SfxKind.Hit);
             }
 
             if (!isThrown) return;

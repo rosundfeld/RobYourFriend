@@ -96,7 +96,7 @@ namespace RobYourFriend
         /// Servidor. Devolve se o golpe derrubou. Objeto arremessado na cabeça derruba sempre:
         /// ignora imunidade, grade e fase da partida.
         /// </summary>
-        public bool ServerKnockOut(Vector3 velocity, bool head = false, bool thrownAtHead = false)
+        public bool ServerKnockOut(Vector3 velocity, bool head = false, bool thrownAtHead = false, float duration = 0f)
         {
             if (!IsServer) return false;
             if (!thrownAtHead && MatchManager.Instance != null && !MatchManager.Instance.IsPlaying) return false;
@@ -108,7 +108,7 @@ namespace RobYourFriend
 
             impact.Value = velocity;
             headHit.Value = head;
-            timer = settings.knockOutDuration;
+            timer = duration > 0f ? duration : settings.knockOutDuration;
             condition.Value = PlayerCondition.KnockedOut;
             return true;
         }

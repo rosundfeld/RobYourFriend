@@ -3,7 +3,7 @@ using UnityEngine;
 namespace RobYourFriend
 {
     /// <summary>
-    /// Sino no barbante (GDD 12). Só a peça: quem decide se tocou é o servidor, no MatchManager.
+    /// Armadilha posta no chão: sino no barbante e poça de sabão (GDD 12). Só a peça: quem decide se tocou é o servidor, no MatchManager.
     /// O desenho é livre no prefab; a área que dispara é o tamanho do BoxCollider (desligado, sem física).
     /// </summary>
     public class Bell : MonoBehaviour
@@ -13,6 +13,7 @@ namespace RobYourFriend
         [SerializeField] private BoxCollider zone;
         [Tooltip("O alcance do som se ajusta aqui (Max Distance).")]
         [SerializeField] private AudioSource speaker;
+        [SerializeField] private SfxKind sound = SfxKind.Bell;
 
         public bool Contains(Vector3 point)
         {
@@ -21,6 +22,6 @@ namespace RobYourFriend
             return Mathf.Abs(local.x) < half.x && Mathf.Abs(local.y) < half.y && Mathf.Abs(local.z) < half.z;
         }
 
-        public void Ring() => speaker.PlayOneShot(Sfx.Clip(SfxKind.Bell));
+        public void Ring() => speaker.PlayOneShot(Sfx.Clip(sound));
     }
 }

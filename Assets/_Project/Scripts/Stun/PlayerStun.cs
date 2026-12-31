@@ -22,6 +22,8 @@ namespace RobYourFriend
         private readonly NetworkVariable<PlayerCondition> condition = new();
 
         private readonly NetworkVariable<bool> imprisoned = new();
+        private readonly NetworkVariable<double> policeArrival = new(); // Hora do servidor; zero: sem contagem.
+        private readonly NetworkVariable<bool> inPoliceCustody = new();
 
         private float timer; // Tempo restante de nocaute ou de levantar (servidor).
         private float lastHitTime;
@@ -34,6 +36,11 @@ namespace RobYourFriend
         public Vector3 Impact => impact.Value;
         public bool HeadHit => headHit.Value;
         public bool IsImprisoned => imprisoned.Value;
+        /// <summary>O prazo acabou: não há mais resgate nem fuga nesta noite.</summary>
+        public bool IsInPoliceCustody => inPoliceCustody.Value;
+        /// <summary>Segundos até a polícia chegar, em qualquer tela. Negativo: sem contagem.</summary>
+        public float PoliceSecondsLeft => policeArrival.Value <= 0d ? -1f
+            : Mathf.Max(0f, (float)(policeArrival.Value - NetworkManager.ServerTime.Time));
         /// <summary>Só no servidor.</summary>
         public float LastHitTime => lastHitTime;
 
@@ -63,6 +70,12 @@ namespace RobYourFriend
         {
             if (!IsSpawned || !IsServer) return;
 
+            if (policeArrival.Value > 0d && NetworkManager.ServerTime.Time >= policeArrival.Value)
+            {
+                policeArrival.Value = 0d;
+                inPoliceCustody.Value = true;
+            }
+
             switch (condition.Value)
             {
                 case PlayerCondition.KnockedOut:
@@ -79,19 +92,23 @@ namespace RobYourFriend
             }
         }
 
-        /// <summary>Servidor. Devolve se o golpe derrubou.</summary>
-        public bool ServerKnockOut(Vector3 velocity, bool head = false)
+        /// <summary>
+        /// Servidor. Devolve se o golpe derrubou. Objeto arremessado na cabeça derruba sempre:
+        /// ignora imunidade, grade e fase da partida.
+        /// </summary>
+        public bool ServerKnockOut(Vector3 velocity, bool head = false, bool thrownAtHead = false, float duration = 0f)
         {
             if (!IsServer) return false;
-            if (MatchManager.Instance != null && !MatchManager.Instance.IsPlaying) return false;
-            if (imprisoned.Value) return false; // Ninguém golpeia através da grade.
+            if (!thrownAtHead && MatchManager.Instance != null && !MatchManager.Instance.IsPlaying) return false;
+            if (!thrownAtHead && imprisoned.Value) return false; // Ninguém golpeia através da grade.
 
             lastHitTime = Time.time; // Mesmo imune, o golpe interrompe um resgate.
-            if (!IsNormal || Time.time < immuneUntil) return false;
+            if (condition.Value is PlayerCondition.KnockedOut or PlayerCondition.Carried) return false;
+            if (!thrownAtHead && (!IsNormal || Time.time < immuneUntil)) return false;
 
             impact.Value = velocity;
             headHit.Value = head;
-            timer = settings.knockOutDuration;
+            timer = duration > 0f ? duration : settings.knockOutDuration;
             condition.Value = PlayerCondition.KnockedOut;
             return true;
         }
@@ -104,11 +121,18 @@ namespace RobYourFriend
             ServerGetUp();
         }
 
+        /// <summary>Servidor: hora em que a polícia leva o preso; zero cancela.</summary>
+        public void ServerSetPoliceArrival(double serverTime)
+        {
+            if (IsServer && !inPoliceCustody.Value) policeArrival.Value = serverTime;
+        }
+
         public void ServerFree()
         {
-            if (!IsServer) return;
+            if (!IsServer || inPoliceCustody.Value) return;
 
             imprisoned.Value = false;
+            policeArrival.Value = 0d;
             immuneUntil = Time.time + settings.releaseImmunity;
         }
 
@@ -118,6 +142,8 @@ namespace RobYourFriend
             if (!IsServer) return;
 
             imprisoned.Value = false;
+            inPoliceCustody.Value = false;
+            policeArrival.Value = 0d;
             immuneUntil = 0f;
             condition.Value = PlayerCondition.Normal;
         }

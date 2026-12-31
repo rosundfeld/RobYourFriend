@@ -28,6 +28,8 @@ namespace RobYourFriend
         [SerializeField] private Button disconnectButton;
 
         private bool joinedMatch;
+        private string connecting; // Mensagem enquanto a conexão está em andamento.
+        private float connectingSince;
 
         private void Awake()
         {
@@ -56,6 +58,10 @@ namespace RobYourFriend
             NetworkManager network = NetworkManager.Singleton;
             bool visible = network != null && network.IsListening && Cursor.lockState != CursorLockMode.Locked;
             disconnectButton.gameObject.SetActive(visible);
+
+            // Relay e sessão levam segundos: o relógio mostra que não travou.
+            if (connecting != null)
+                statusText.text = $"{connecting} {Mathf.FloorToInt(Time.unscaledTime - connectingSince)} s  (Esc e Desconectar cancelam)";
         }
 
         private void OnHostClicked() => Connect(connectionManager.HostAsync, "Criando sala...");
@@ -70,7 +76,8 @@ namespace RobYourFriend
         private async void Connect(Func<Task> connect, string message)
         {
             connectionManager.WantsOwner = ownerToggle.isOn;
-            statusText.text = message;
+            connecting = message;
+            connectingSince = Time.unscaledTime;
             SetButtons(false);
             try
             {
@@ -78,6 +85,7 @@ namespace RobYourFriend
             }
             catch (Exception exception)
             {
+                connecting = null;
                 Debug.LogWarning($"Não conectou: {exception}");
                 if (statusText == null) return;
                 statusText.text = Describe(exception);
@@ -90,11 +98,12 @@ namespace RobYourFriend
             string reason = NetworkManager.Singleton.DisconnectReason;
             if (reason != null && reason.Contains(ConnectionManager.RoomFullReason)) return ConnectionManager.RoomFullReason;
             if (exception is SessionException { Error: SessionError.SessionNotFound }) return "Nenhuma sala com esse código.";
-            return "Não foi possível conectar (ver Console).";
+            return "Não foi possível conectar. Verifique a internet e tente de novo.";
         }
 
         private void NetworkManager_OnClientStopped(bool wasHost)
         {
+            connecting = null;
             string reason = NetworkManager.Singleton.DisconnectReason;
             // O Netcode preenche o motivo com texto técnico: só mostramos o que o nosso servidor mandou.
             if (reason != null && reason.Contains(ConnectionManager.RoomFullReason)) statusText.text = ConnectionManager.RoomFullReason;
@@ -106,6 +115,7 @@ namespace RobYourFriend
         private void Player_OnLocalPlayerSpawned(Player player)
         {
             joinedMatch = true;
+            connecting = null;
             ShowMenu(false);
         }
 

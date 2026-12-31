@@ -93,7 +93,8 @@ namespace RobYourFriend
             }
 
             bool locking = user.Role == PlayerRole.Owner;
-            progress.Value += Time.deltaTime / (locking ? settings.lockDuration : settings.rescueDuration);
+            float rescue = MatchManager.Instance != null ? MatchManager.Instance.RescueSeconds(settings.rescueDuration) : settings.rescueDuration;
+            progress.Value += Time.deltaTime / (locking ? settings.lockDuration : rescue);
             if (progress.Value < 1f) return;
 
             ServerStop();

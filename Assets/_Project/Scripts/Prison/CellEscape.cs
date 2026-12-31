@@ -73,15 +73,15 @@ namespace RobYourFriend
         private Vector2 mouseSinceSend;
         private float nextSendTime;
         private float localClickTime = -10f;
+        private bool ticked = true;
+        private bool wasHooked;
+        private bool wasKeyOnPeg = true;
         private bool localFilling;
 
         public float Dig => dig.Value;
         public float Fill => fill.Value;
         public float Pull => pull.Value;
         public bool IsHooked => hooked.Value;
-        /// <summary>Hora certa de clicar, para o feedback na tela.</summary>
-        public bool IsBeatNow => Mathf.Abs(Time.time - localClickTime - settings.digBeat) <= settings.digBeatTolerance;
-
         public EscapeActivity ActivityOf(Player player)
         {
             ulong id = player.NetworkObjectId;
@@ -128,12 +128,17 @@ namespace RobYourFriend
                 if (!CanFill(player)) return false;
                 localFilling = true;
             }
-            else if (!player.Stun.IsImprisoned) return false;
+            else if (!player.Stun.IsImprisoned || player.Stun.IsInPoliceCustody) return false;
 
             StartRpc(interactor.NetworkObjectId, target == poleSpot ? EscapeActivity.Fishing
                 : target == exitMound ? EscapeActivity.Filling : EscapeActivity.Digging);
             return true;
         }
+
+        /// <summary>Este ponto responde ao E deste jogador agora? Só para o "[E]" discreto na mira.</summary>
+        public bool CanTouch(Player player, Collider target) =>
+            (target == digSpot || target == poleSpot || (target == exitMound && dig.Value >= 1f))
+            && player.Stun.IsImprisoned && !player.Stun.IsInPoliceCustody && ActivityOf(player) == EscapeActivity.None;
 
         /// <summary>E de novo: larga a colher ou o cabo.</summary>
         public void Leave() => LeaveRpc();
@@ -143,7 +148,11 @@ namespace RobYourFriend
             Player local = LocalPlayer();
             if (local == null || ActivityOf(local) != EscapeActivity.Digging) return;
 
+            // Raspa sempre; só a batida no tempo soa funda. É assim que se descobre o ritmo.
+            bool onBeat = Mathf.Abs(Time.time - localClickTime - settings.digBeat) <= settings.digBeatTolerance;
+            Sfx.Play(onBeat ? SfxKind.Dig : SfxKind.Scrape, digSpot.bounds.center, onBeat ? 1f : 0.4f);
             localClickTime = Time.time;
+            ticked = false;
             ClickRpc();
         }
 
@@ -171,6 +180,12 @@ namespace RobYourFriend
 
         private void UpdateLocalInput()
         {
+            // Tique baixo na hora da próxima batida.
+            if (!ticked && Time.time >= localClickTime + settings.digBeat)
+            {
+                ticked = true;
+                Sfx.Play(SfxKind.Tick, digSpot.bounds.center, 0.25f);
+            }
             if (GameInput.Instance == null) return;
 
             if (localFilling && !GameInput.Instance.IsInteractHeld())
@@ -221,7 +236,8 @@ namespace RobYourFriend
         }
 
         private bool StillPrisoner(Player player, Collider spot) =>
-            player != null && player.Stun.IsImprisoned && player.Stun.IsNormal && IsNear(player, spot);
+            player != null && player.Stun.IsImprisoned && !player.Stun.IsInPoliceCustody && player.Stun.IsNormal
+            && IsNear(player, spot);
 
         private static bool IsNear(Player player, Collider spot) => player.Interaction.IsWithinReach(spot.bounds.center);
 
@@ -309,7 +325,8 @@ namespace RobYourFriend
             lastClickTime = Time.time;
             if (Mathf.Abs(gap - settings.digBeat) > settings.digBeatTolerance) return;
 
-            dig.Value = Mathf.Min(1f, dig.Value + settings.digBeat / settings.digSeconds);
+            float speed = MatchManager.Instance != null ? MatchManager.Instance.ServerDigSpeed(digger) : 1f;
+            dig.Value = Mathf.Min(1f, dig.Value + speed * settings.digBeat / settings.digSeconds);
             if (dig.Value < 1f) return;
 
             digger = null;
@@ -349,6 +366,12 @@ namespace RobYourFriend
 
         private void UpdateVisual()
         {
+            // O gancho pegando e a chave caindo se ouvem.
+            if (hooked.Value && !wasHooked) Sfx.Play(SfxKind.Clink, keyRing.position, 0.6f);
+            if (!keyOnPeg.Value && wasKeyOnPeg) Sfx.Play(SfxKind.Clink, keyPegPosition, 1f);
+            wasHooked = hooked.Value;
+            wasKeyOnPeg = keyOnPeg.Value;
+
             holeVisual.gameObject.SetActive(dig.Value > 0f);
             float grown = Mathf.Lerp(0.25f, 1f, dig.Value);
             holeVisual.localScale = Vector3.Scale(holeSize, new Vector3(grown, 1f, grown));

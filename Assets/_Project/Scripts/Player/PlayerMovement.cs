@@ -28,7 +28,7 @@ namespace RobYourFriend
         }
 
         // Na preparação os ladrões esperam a porteira; cavando ou pescando, ficam no lugar.
-        private bool IsFrozen => CellEscape.IsBusy(player) || (player.Role == PlayerRole.Thief
+        private bool IsFrozen => player.Stun.IsInPoliceCustody || CellEscape.IsBusy(player) || (player.Role == PlayerRole.Thief
                                  && MatchManager.Instance != null && MatchManager.Instance.Phase == MatchPhase.Preparation);
 
         public void AddPush(Vector3 velocity)
@@ -50,22 +50,35 @@ namespace RobYourFriend
         private void Update()
         {
             if (GameInput.Instance == null || !characterController.enabled || !player.Stun.IsNormal) return;
+            if (Van.IsSeated(player))
+            {
+                pushVelocity = Vector3.zero;
+                verticalVelocity = 0f;
+                return;
+            }
+
+            Vector3 angles = transform.eulerAngles;
+            if (angles.x != 0f || angles.z != 0f) transform.rotation = Quaternion.Euler(0f, angles.y, 0f);
 
             Vector2 input = IsFrozen ? Vector2.zero : GameInput.Instance.GetMovementVector();
             Vector3 direction = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f);
             float speed = GameInput.Instance.IsSprinting() ? settings.sprintSpeed : settings.walkSpeed;
             speed *= player.Carry.SpeedMultiplier;
+            GrabbableObject held = player.Interaction.HeldObject;
+            if (held != null) speed *= held.SpeedMultiplier(settings);
             pushVelocity = Vector3.MoveTowards(pushVelocity, Vector3.zero, PushDamping * Time.deltaTime);
 
             if (characterController.isGrounded && verticalVelocity < 0f) verticalVelocity = GroundedVerticalVelocity;
             verticalVelocity += settings.gravity * Time.deltaTime;
 
-            characterController.Move((direction * speed + pushVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
+            // Só andando: parado, a galinha esperneia mas não arrasta ninguém.
+            Vector3 drift = held != null && input != Vector2.zero ? held.Drift(player, settings.walkSpeed) : Vector3.zero;
+            characterController.Move((direction * speed + drift + pushVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
         }
 
         private void GameInput_OnJumpAction()
         {
-            if (characterController.enabled && characterController.isGrounded && player.Stun.IsNormal && !IsFrozen)
+            if (characterController.enabled && characterController.isGrounded && player.Stun.IsNormal && !IsFrozen && !Van.IsSeated(player))
                 verticalVelocity = Mathf.Sqrt(-2f * settings.gravity * settings.jumpHeight);
         }
     }

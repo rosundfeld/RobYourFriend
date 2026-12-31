@@ -1,0 +1,25 @@
+# Decisões técnicas
+
+## HUD (31/12/2026)
+- uGUI com `Text` legado, o que o projeto já usa; sem migrar para TextMeshPro nem UI Toolkit nesta etapa.
+- Um prefab, um script por widget. O código não escreve posição, tamanho nem fonte.
+- Widgets consultam o estado 20×/s; só a notificação usa eventos (`OnDeposit`, `OnLostGrip`, `OnHit`).
+  Os sistemas de jogo não publicam eventos para o resto, e criá-los só para a HUD mexeria em regra de rede.
+- Canvas em modo `Expand` sobre 1280x720: nada é cortado em 16:9 nem ultrawide.
+- O dono passa a receber por escrito o alerta do motor que antes só ouvia.
+
+## Tempos (31/12/2026)
+| Espera | Antes | Depois | Tipo |
+|---|---|---|---|
+| Preparação | 30 s | 20 s | gameplay (o dono arma sinos) |
+| Resultados | 20 s | 10 s | interface |
+| Loja | 60 s | 35 s | interface/decisão |
+
+Diferem do GDD (30 e 60 s). Ajuste em `ScriptableObjects/MatchSettings`. Nocaute, recuperação, prisão de 30 s,
+recarga e carga da pá não mudaram. Carregamento técnico (Relay) não mudou; agora mostra o tempo passado.
+
+## Descoberta sem instruções (31/12/2026)
+- A HUD mostra controles (`[E]`, `[Segure E]`), nunca a solução. Pedido do usuário; vale sobre o texto de ajuda do GDD.
+- Cavar: toda batida raspa, a certa soa funda e um tique marca a próxima. Sons só locais: o dono não ouve.
+- Cabeçada ignora imunidade, cela e fase (`ServerKnockOut(..., thrownAtHead: true)`); pá, Shotgun e Kombi não.
+- Preso desmaiado não pode ser carregado, senão sairia pela grade no ombro de um colega.

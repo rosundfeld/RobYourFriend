@@ -12,11 +12,44 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c5eff18b630dac49b390519c3c6b829, type: 3}
   m_Name: CombatSettings
   m_EditorClassIdentifier: RobYourFriend::RobYourFriend.CombatSettingsSO
-  knockOutDuration: 3
+  knockOutDuration: 5
   gettingUpDuration: 1
   immunityDuration: 1
   minimumAfterDropped: 1
+  headHeight: 1.4
+  impactMinSpeed: 3
+  bodyKnockoutMass: 5
+  impactMassCap: 8
+  impactPushPerMomentum: 0.2
+  impactMaxPush: 6
+  headMinSpeed: 1.5
+  shovelChargeSeconds: 1.5
+  shovelPartialPush: 3
+  shovelWindup: 0.05
+  shovelActive: 0.2
+  shovelCooldown: 1.2
+  shovelRange: 2.2
+  shovelHalfAngle: 50
+  shovelImpulse: 6
+  shotgunReloadSeconds: 3
+  shotgunRange: 15
+  shotgunSpread: 4
+  shotgunPellets: 8
+  shotgunImpulse: 8
+  shotgunRecoilDegrees: 8
   ownerCarrySpeed: 0.75
   thiefCarrySpeed: 0.6
+  lockDuration: 1.5
+  rescueDuration: 4
+  releaseImmunity: 10
+  digSeconds: 60
+  digBeat: 0.8
+  digBeatTolerance: 0.2
+  fillSeconds: 4
+  fishAimSensitivity: 0.004
+  fishHookRadius: 0.15
+  fishPullPixels: 5000
+  fishJerkPixels: 60
+  keyReturnSeconds: 5
   struggleSeconds: 15
   strugglesPerSecond: 3

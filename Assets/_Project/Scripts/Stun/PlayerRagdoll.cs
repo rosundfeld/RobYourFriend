@@ -62,6 +62,9 @@ namespace RobYourFriend
 
         private void LateUpdate()
         {
+            // Tirado do banco: o aviso do assento pode chegar depois do da condição.
+            if (!IsActive && player != null && player.IsSpawned && IsLimp(player.Stun.Condition) && !Van.IsSeated(player))
+                Activate();
             if (!IsActive) return;
 
             // Solto do Player, o corpo não é destruído junto quando alguém sai da partida.
@@ -87,10 +90,13 @@ namespace RobYourFriend
 
         private void Stun_OnConditionChanged(PlayerCondition condition)
         {
-            bool limp = condition is PlayerCondition.KnockedOut or PlayerCondition.Carried;
-            if (limp && !IsActive) Activate();
+            bool limp = IsLimp(condition);
+            if (limp && !IsActive && !Van.IsSeated(player)) Activate(); // No banco da Kombi desmaia sentado.
             else if (!limp && IsActive) Deactivate();
         }
+
+        private static bool IsLimp(PlayerCondition condition) =>
+            condition is PlayerCondition.KnockedOut or PlayerCondition.Carried;
 
         private void Activate()
         {

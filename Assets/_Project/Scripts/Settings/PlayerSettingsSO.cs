@@ -19,6 +19,13 @@ namespace RobYourFriend
         [Tooltip("Aceleração vertical (negativa). Mais negativa = queda mais seca.")]
         [Range(-50f, -5f)] public float gravity = -20f;
 
+        [Header("Velocidade carregando objeto (fração)")]
+        [Range(0.1f, 1f)] public float mediumCarrySpeed = 0.8f;
+        [Tooltip("Objeto grande sozinho: só arrasta.")]
+        [Range(0.1f, 1f)] public float dragCarrySpeed = 0.3f;
+        [Tooltip("Objeto grande em dupla.")]
+        [Range(0.1f, 1f)] public float duoCarrySpeed = 0.6f;
+
         [Header("Câmera")]
         [Range(0.01f, 1f)] public float lookSensitivity = 0.1f;
         [Tooltip("Limite, em graus, para olhar para cima e para baixo.")]

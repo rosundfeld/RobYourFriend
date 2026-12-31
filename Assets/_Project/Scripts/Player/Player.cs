@@ -78,7 +78,7 @@ namespace RobYourFriend
         // Se o corpo ainda está mole quando o pedido chega, espera levantar.
         private void LateUpdate()
         {
-            if (pendingTeleport is not { } position || !characterController.enabled) return;
+            if (pendingTeleport is not { } position || !characterController.enabled || Van.IsSeated(this)) return;
 
             pendingTeleport = null;
             characterController.enabled = false;

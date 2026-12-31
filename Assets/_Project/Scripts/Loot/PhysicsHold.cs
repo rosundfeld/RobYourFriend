@@ -8,14 +8,14 @@ namespace RobYourFriend
     /// </summary>
     public static class PhysicsHold
     {
-        public static void Drive(Rigidbody body, Vector3 centerTarget, Quaternion rotationTarget, PlayerSettingsSO settings)
+        public static void Drive(Rigidbody body, Vector3 centerTarget, Quaternion rotationTarget, PlayerSettingsSO settings, int hands = 1)
         {
-            float frequency = Mathf.Min(settings.holdMaxFrequency, Mathf.Sqrt(settings.holdStiffness / body.mass));
+            float frequency = Mathf.Min(settings.holdMaxFrequency, Mathf.Sqrt(settings.holdStiffness * hands / body.mass));
             Vector3 acceleration = (centerTarget - body.worldCenterOfMass) * (frequency * frequency)
                                    - body.linearVelocity * (2f * settings.holdDamping * frequency);
             // A gravidade entra antes do teto: objeto pesado demais não sai do chão.
             if (body.useGravity) acceleration -= Physics.gravity;
-            body.AddForce(Vector3.ClampMagnitude(acceleration, settings.holdMaxForce / body.mass), ForceMode.Acceleration);
+            body.AddForce(Vector3.ClampMagnitude(acceleration, settings.holdMaxForce * hands / body.mass), ForceMode.Acceleration);
             body.linearVelocity = Vector3.ClampMagnitude(body.linearVelocity, settings.holdMaxSpeed);
 
             Quaternion delta = rotationTarget * Quaternion.Inverse(body.rotation);

@@ -3,7 +3,7 @@
 ## Como jogar
 1. Abrir `Scenes/Game.unity` e apertar Play.
 2. Segundo jogador: `Window > Multiplayer > Play Mode`, ativar um Virtual Player.
-3. Em uma janela "Criar partida (Host)", na outra cole o código da sala e clique em "Entrar" (o código é copiado sozinho ao criar e aparece no alto do texto do HUD). Precisa de internet.
+3. Em uma janela "Criar partida (Host)", na outra cole o código da sala e clique em "Entrar" (o código é copiado sozinho ao criar e aparece no canto superior esquerdo). Precisa de internet.
 
 Marque "Jogar como Dono" antes de criar ou entrar (um dono por partida).
 
@@ -12,15 +12,66 @@ Combate: **um golpe válido nocauteia** (3 s caído, 1 s levantando, 1 s de imun
 - **Ferramentas do dono:** **1** pá, **2** Shotgun. São permanentes: ninguém rouba, larga ou deposita. Somem da mão enquanto ele está nocauteado, carregando alguém ou segurando um objeto (trocar de slot solta o objeto).
 - **Pá:** segure o esquerdo para carregar (1,5 s) e solte para golpear na horizontal. Só a carga completa nocauteia; incompleta só empurra.
 - **Shotgun:** esquerdo atira, **R** recarrega (3 s). Um tiro por recarga; trocar de ferramenta ou cair no meio perde a recarga e não devolve munição. Recomeça carregada a cada noite.
-- **Objeto arremessado:** na cabeça sempre nocauteia; no corpo só se pesar 5 kg ou mais (os leves empurram). Só o primeiro toque depois do arremesso conta.
+- **Objeto arremessado:** na cabeça **sempre** nocauteia: qualquer um, inclusive quem jogou (ricochete ou para cima), mesmo imune, preso ou levantando, até o objeto parar. No corpo só o primeiro toque conta, e só com 5 kg ou mais (os leves empurram).
+- **Descoberta:** a tela não explica soluções. Nada de texto novo dizendo como fugir ou carregar; a pista vai no cenário (`Clues` no prefab `Prison/Cell`, `TireTracks` na cena) e a resposta vem em som e movimento.
 - Para agarrar um ladrão caído, o dono só precisa estar sem objeto na mão.
 Ladrão carregado: alterne A e D para escapar.
 Cela (canto noroeste): o dono larga o ladrão dentro, sai e segura E na porta para trancar. Um ladrão livre, de mãos vazias, segura E na porta para soltar todos.
 Fuga solo (preso): **E** no buraco pega a colher e cada clique no ritmo (0,8 s) cava; 60 s de trabalho, somados até amanhecer. Com o buraco aberto, E nele sai. **E** no cabo de rodo pesca a chave: leve o gancho até a argola com o mouse e puxe devagar para baixo; puxão brusco derruba a chave por 5 s. E de novo larga a atividade. O dono segura E no monte de terra para desfazer metade do buraco.
-Partida: o host aperta **Enter**. São 3 noites com preparação (ladrões parados) e 7 min cada. Os ladrões vencem ao bater a meta; o dono, se as 3 noites acabarem antes. Sem apertar Enter o jogo fica livre.
+Partida: o host aperta **Enter**. São 3 noites com preparação (20 s, ladrões parados) e 7 min cada. A meta é conferida **no fim da noite** (fuga ou amanhecer): os ladrões vencem se o saque acumulado a alcançou; o dono, se a 3ª noite acabar antes. Sem apertar Enter o jogo fica livre.
 Kombi (canto sudeste): saque solto inteiro na zona por 1 s é depositado e some. Arremesso cujo **primeiro toque** é dentro da zona é cesta: fica preso na zona e ganha bônus pela distância (>3 m 5%, >8 m 10%, >15 m 20%). Meta: R$ 5.000. O dono não entra na zona.
+Saque: 10 objetos somando R$ 3.000. **Pequeno** (caixa, 150) não atrasa; **médio** (barril, 350) deixa a 80%; **grande** (cofre, 600) arrasta a 30% sozinho e, com um segundo ladrão segurando E, levanta a 60%. Na última noite nasce o **Galo de Ouro** (2.000, grande), que canta a cada 20 s.
 
 Testar o Ragdoll sozinho: como ladrão e host, em Play, no componente `PlayerStun` do seu Player use o menu "Testar nocaute (host)".
+
+## HUD
+Prefab `Prefabs/UI/HUD` (na cena, sob o nome `HUD`). Cada widget é um objeto com um filho `Panel` desligado: ligue o `Panel` para editar posição, cor e fonte no prefab; o código só liga, desliga e escreve o texto. `HudRoot` segue o jogador local e atualiza os widgets 20× por segundo.
+
+| Widget | Onde | Mostra |
+|---|---|---|
+| Objective | topo | papel, noite, relógio, objetivo, saque (ladrão), presos |
+| Room | topo esquerdo | sala, voz e quem entrou (só antes e depois da partida) |
+| Notifications | topo direito | entregas, acertos, fuga, motor |
+| Alert | acima da mira | nocaute, carregado, preso, polícia, preparação |
+| Prompt | abaixo da mira | a ação disponível e seu progresso |
+| Charge | abaixo da mira | força do arremesso e da pá |
+| HeldItem | embaixo | valor, peso e controles do objeto |
+| Equipment | inferior direito (dono) | pá, Shotgun, sinos, munição, recarga |
+| Vehicle | inferior direito | motor, marcha, velocidade, portão |
+| Results | topo, entre noites | resultado, loja, tempo até a próxima etapa |
+
+## Loja (P1)
+
+Entre uma noite e outra, depois do placar, há 35 s de loja. Cada lado tem um caixa próprio (não mexe no saque), que zera a cada partida. Tecla **1** compra (o dono compra o sino com **2**).
+
+| Lado | Item | R$ | Efeito |
+|---|---|---|---|
+| Ladrões | Colher de sopa | 250 | Vale a noite seguinte; o primeiro preso que cavar cava 2× mais rápido |
+| Dono | Cadeado reforçado | 250 | Vale a partida; o resgate pela porta leva 7 s em vez de 4 |
+| Dono | Sino no barbante (até 4) | 100 | **3** arma à frente; toca quando um ladrão passa em pé; fica a partida inteira |
+
+O desenho, a área que dispara (BoxCollider) e o alcance do som (AudioSource) se ajustam em `Prefabs/Traps/Bell`.
+
+Renda por noite: ladrões 200 + 35% do roubado; dono 300 + 15% do que sobrou + 5% do roubado + 50 por ladrão preso. Quem está atrás do ritmo da meta ganha +150. Código em `MatchManager.Shop.cs`; números em `MatchSettings`.
+
+## Fuga de Kombi
+Entregar **todo** o saque da noite na zona libera a Kombi (no jogo livre, sem Enter, ela não abre). A saída é o portão do muro norte; a pé ninguém passa.
+- **E** entra (só ladrão, de mãos vazias) e desce (parada). O primeiro vai ao volante.
+- Motorista: segure **F** por 2,5 s para ligar; **1** primeira, **N** ponto morto, **R** ré; **W** acelera, **S** freia, **A/D** vira.
+- Passageiro: **F** assume o volante se estiver vago ou com o motorista desmaiado (os dois trocam de banco).
+- Nocauteado desmaia no banco, sem comandos; a Kombi perde velocidade sozinha. O motor e a marcha continuam.
+- **E** no desmaiado (o dono também pode mirar na lataria) tira do banco e põe no ombro, como um corpo no chão: dá para levar à cela.
+- O motor é o alerta do dono: som 3D, ouvido até 60 m. Com a fuga aberta o dono pode entrar na zona de entrega.
+- Atravessar a saída encerra a noite e soma R$ 200 por ocupante ao saque. Quem ficou não ganha.
+- Testar sem entregar tudo: como host, na noite, menu "Liberar fuga (host)" no componente `MatchManager`.
+
+Limitações: mapa plano (sem WheelCollider, altura travada); a Kombi ignora o corpo dos personagens e só empurra o dono acima de 2 m/s; sons gerados por código; sons e HUD provisórios; não testado com ping (o motorista cliente sente o atraso de ida e volta).
+
+## Atropelamento e polícia
+- Kombi a partir de 3 m/s (velocidade relativa) contra o dono nocauteia, um nocaute por contato; devagar só empurra. Parada não faz nada. Ajustes em `VanSettings` > Atropelamento.
+- Quando **todos** os ladrões estão presos na noite, começa uma contagem única de 30 s. Se um escapar (chave ou buraco), ela é cancelada. Se acabar, a polícia leva todos. Com alguém solto não há prazo. Ajustes em `CombatSettings` > Polícia.
+- Todos os ladrões sob custódia da polícia encerram a noite. A meta continua valendo: se o saque já a alcançou, os ladrões vencem.
+- Cavar leva 60 s: dentro da contagem a colher só resolve com progresso feito antes (vale a noite toda).
 
 ## Sala e voz (M3)
 Configuração única, por quem é dono do projeto na Unity:
@@ -29,7 +80,7 @@ Configuração única, por quem é dono do projeto na Unity:
 
 - A sala usa Lobby + Relay (`MultiplayerService`, sessões): não há mais conexão por IP. Os testes PlayMode continuam em 127.0.0.1, sem os serviços.
 - A voz é um canal posicional do Vivox por sala (`VoiceChat`): microfone sempre aberto, sem abafamento por parede, sem grito e sem walkie-talkie.
-- Se a voz falhar, o jogo continua e o HUD mostra "Voz: indisponível".
+- Se a voz falhar, o jogo continua e a HUD mostra "Voz: indisponível".
 
 ## Manipulação física
 - O objeto continua com física no servidor. `PhysicsHold` é um controlador PD (mola e amortecimento) com teto de força e torque; o dono do personagem só envia direção, distância e rotação (`PlayerGrabber`).
@@ -40,7 +91,8 @@ Configuração única, por quem é dono do projeto na Unity:
 ### Limitações
 - Cliente vê o próprio objeto com atraso de ida e volta (sem predição). Não testado com ping.
 - Cliente não colide direito com objetos em movimento (cópia cinemática) e não empurra objetos soltos.
-- Sem carga em dupla; sem classe "média" (hoje caixa 2 kg e barril 18 kg); a Kombi não tem caçamba modelada, a "abertura" é a zona no chão.
+- Carga em dupla: o servidor puxa o ponto médio das duas miras, com o dobro da força; se as miras se afastam demais, o ajudante solta. Arrasto e dupla não testados jogando.
+- A Kombi não tem caçamba modelada, a "abertura" é a zona no chão.
 - Sem contorno (o objeto mirado clareia) e sem som por material.
 
 ## Combate
@@ -61,11 +113,16 @@ Configuração única, por quem é dono do projeto na Unity:
 | Forma da vareta e do gancho (a origem é o ponto que encaixa, +Z é a ponta) | prefab `Prison/FishingPole` |
 | Forma da chave e onde o gancho pega (filho `Ring`) | prefab `Prison/Key` |
 | Posição e tamanho da cela | cena > `Cell`; prefab `Prison/Cell` |
-| Noites, durações, meta e tempo de depósito | `ScriptableObjects/MatchSettings` |
-| Valor de cada saque (caixa 200, barril 400) | prefabs em `Prefabs/Loot` > `Value` |
+| Noites, durações, meta, tempo de depósito e loja | `ScriptableObjects/MatchSettings` |
+| Valor, classe e canto de cada saque | prefabs em `Prefabs/Loot` > `Value`, `Size`, `Crow Seconds` |
+| Velocidade carregando médio e grande | `ScriptableObjects/PlayerSettings` > Velocidade carregando |
 | Posição e raio da zona da Kombi | cena > `Kombi` |
 | Peso de cada objeto | prefabs em `Prefabs/Loot` > Rigidbody `Mass` |
 | Força, mola, distância, rotação, arremesso e curva de carga | `ScriptableObjects/PlayerSettings` > Manipulação e Arremesso |
+| Ignição, velocidades, direção e som do motor | `ScriptableObjects/VanSettings` |
+| Bônus por fuga | `ScriptableObjects/MatchSettings` > Fuga |
+| Bancos e pontos de descida | prefab `Van/Van` |
+| Posição da Kombi e da saída | cena > `Van` e `EscapeExit` |
 | Faixas e bônus de cesta | `ScriptableObjects/MatchSettings` > Cesta na Kombi |
 | Cores dos jogadores | prefab `Player` > `PlayerVisual` |
 | Posição do corpo carregado no ombro | prefab `Player` > `CarryPoint` |
@@ -84,10 +141,11 @@ Scripts/
   Interaction/  IInteractable, ITool
   Loot/         GrabbableObject, PhysicsHold, Sfx, Kombi (depósito e cesta)
   Prison/       Cell (trancar e resgatar)
+  Van/          Van (assentos, ignição, marcha, direção), EscapeExit
   Managers/     ConnectionManager, VoiceChat, LootSpawner, MatchManager (noites e vencedor)
   Network/      OwnerNetworkTransform
   Settings/     PlayerSettingsSO
-  UI/           ConnectionUI, PlayerHUD
+  UI/           ConnectionUI, Hud/ (um script por widget)
 ```
 
 ## Regras
@@ -102,3 +160,8 @@ Scripts/
 
 ## Testes
 `Window > General > Test Runner > PlayMode`: host e cliente disputando o mesmo objeto, nocaute, carregar e escapar, e a cela (trancar, resgatar, preso desconectando), a fuga solo, a Kombi (depósito único, dono fora) e a manipulação (peso, parede, escapar, impacto e cesta).
+
+## Galinheiro e balde ensaboado
+- **Galinhas:** nascem nos `ChickenPoint` do objeto `Coop` da cena (`LootSpawner`). Fuga e valor no prefab `Loot/Chicken`. Não contam para liberar a Kombi.
+- **Balde (dono):** **3** na loja compra, **4** põe na mão, arremessar derrama no chão. A poça (`Traps/SoapPuddle`, desenhada com raio 1) derruba quem entrar nela; raio, tempo caído, camada de chão, preço e limite em `MatchSettings` > Loja.
+- **Galinha acordada:** no colo do ladrão se debate (mais lento e puxando para os lados), voa pouco e bica quem arremessou. **Tiro ou pá do dono:** desmaia até a partida acabar. Ajustes no prefab `Loot/Chicken` (Chicken Resistance, Arremesso e bicada).

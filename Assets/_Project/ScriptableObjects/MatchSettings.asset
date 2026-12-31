@@ -13,8 +13,46 @@ MonoBehaviour:
   m_Name: MatchSettings
   m_EditorClassIdentifier: RobYourFriend::RobYourFriend.MatchSettingsSO
   nights: 3
-  preparationSeconds: 30
+  preparationSeconds: 20
   nightSeconds: 420
-  resultsSeconds: 20
+  resultsSeconds: 10
   lootGoal: 5000
   depositSeconds: 1
+  escapeBonus: 200
+  shopSeconds: 35
+  thiefBaseIncome: 200
+  thiefStolenShare: 0.35
+  ownerBaseIncome: 300
+  ownerSavedShare: 0.15
+  ownerInsuranceShare: 0.05
+  captureReward: 50
+  catchUpBonus: 150
+  spoonCost: 250
+  spoonDigMultiplier: 2
+  padlockCost: 250
+  padlockRescueSeconds: 7
+  bellPrefab: {fileID: 7670873338957125135, guid: 382607647948ee1468945187c06b7023, type: 3}
+  soapPrefab: {fileID: 623926745309438558, guid: 3cfcb56895f25aa40bd6e54d6ae85244, type: 3}
+  soapCost: 150
+  maxSoaps: 2
+  bucketPrefab: {fileID: 7574306896400135042, guid: 8f606ccdc03483f48945542d214ed38e, type: 3}
+  soapRadius: 2.5
+  groundDetectionDistance: 3
+  slipDuration: 2
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  soapSlipImpulse: 4
+  bellCost: 100
+  maxBells: 4
+  bellPlaceDistance: 1.2
+  basketTiers:
+  - name: Bom arremesso
+    minDistance: 3
+    bonus: 0.05
+  - name: Grande arremesso
+    minDistance: 8
+    bonus: 0.1
+  - name: "Arremesso lend\xE1rio"
+    minDistance: 15
+    bonus: 0.2

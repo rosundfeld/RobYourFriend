@@ -67,6 +67,12 @@ namespace RobYourFriend
         [Tooltip("Tempo sem acumular Zonzeira depois de sair da cela.")]
         [Min(0f)] public float releaseImmunity = 10f;
 
+        [Header("Polícia")]
+        [Tooltip("Segundos que o preso tem para sair da cela antes de a polícia chegar.")]
+        [Min(1f)] public float policeSeconds = 30f;
+        [Tooltip("A partir daqui o aviso fica vermelho e apita.")]
+        [Min(0f)] public float policeWarningSeconds = 10f;
+
         [Header("Fuga solo: colher")]
         [Tooltip("Segundos de trabalho no ritmo para abrir o buraco.")]
         [Min(1f)] public float digSeconds = 60f;

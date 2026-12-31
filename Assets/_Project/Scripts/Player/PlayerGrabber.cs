@@ -145,11 +145,11 @@ namespace RobYourFriend
 
         private GrabbableObject FindAimed()
         {
-            if (!player.Stun.IsNormal || player.Carry.IsCarrying || interaction.HeldObject != null) return null;
+            if (!player.Stun.IsNormal || player.Carry.IsCarrying || interaction.HeldObject != null || Van.IsSeated(player)) return null;
             if (!interaction.TryAim(out RaycastHit hit)) return null;
 
             GrabbableObject found = hit.collider.GetComponentInParent<GrabbableObject>();
-            return found != null && !found.IsHeld ? found : null;
+            return found != null && found.CanBeGrabbedBy(player) ? found : null;
         }
 
         private void SetAimed(GrabbableObject next)

@@ -28,6 +28,7 @@ namespace RobYourFriend.Tests
             settings.preparationSeconds = 1.5f;
             settings.nightSeconds = 3f;
             settings.resultsSeconds = 1f;
+            settings.shopSeconds = 0.5f;
             floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
             floor.transform.position = new Vector3(0f, -0.5f, 0f);
             floor.transform.localScale = new Vector3(40f, 1f, 40f);
@@ -79,7 +80,14 @@ namespace RobYourFriend.Tests
             match.ServerStartMatch();
             Assert.AreEqual(0, kombi.Total);
             SpawnLoot();
-            yield return WaitFor(() => match.Phase == MatchPhase.Finished, "meta");
+            yield return WaitFor(() => match.Phase == MatchPhase.Night && kombi.Total > 0, "depósito");
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(MatchPhase.Night, match.Phase, "a meta encerrou antes do fim da noite");
+            int loot = kombi.Total;
+            match.ServerEscape(3);
+            match.ServerEscape(3);
+            Assert.AreEqual(loot + 3 * settings.escapeBonus, kombi.Total, "bônus errado ou duplicado");
+            Assert.AreEqual(MatchPhase.Finished, match.Phase);
             Assert.IsTrue(match.ThievesWon);
             MatchManager view = null;
             yield return WaitFor(() => client.SpawnManager.SpawnedObjects.TryGetValue(match.NetworkObjectId, out NetworkObject copy)
@@ -87,7 +95,46 @@ namespace RobYourFriend.Tests
             Assert.IsTrue(view.ThievesWon);
 
             settings.lootGoal = 100000;
+            // Todos os ladrões presos: a noite só acaba quando o prazo da polícia vence.
+            CombatSettingsSO combat = thief.Stun.Settings;
+            string originalCombat = EditorJsonUtility.ToJson(combat);
+            combat.policeSeconds = 1.5f;
             match.ServerStartMatch();
+            yield return WaitFor(() => match.Phase == MatchPhase.Night, "noite");
+            // Com outro ladrão solto não há contagem; ela começa com o último preso.
+            yield return ConnectExtra();
+            Player other = ExtraOnServer();
+            thief.Stun.ServerImprison();
+            yield return new WaitForSeconds(2f);
+            Assert.Less(thief.Stun.PoliceSecondsLeft, 0f, "contou com ladrão solto");
+            Assert.IsFalse(thief.Stun.IsInPoliceCustody);
+            other.Stun.ServerImprison();
+            yield return new WaitForSeconds(0.5f);
+            Assert.GreaterOrEqual(thief.Stun.PoliceSecondsLeft, 0f, "sem contagem com todos presos");
+            other.Stun.ServerFree();
+            yield return new WaitForSeconds(1.5f);
+            Assert.IsFalse(thief.Stun.IsInPoliceCustody, "outro escapou e a contagem continuou");
+            Assert.Less(thief.Stun.PoliceSecondsLeft, 0f);
+            thief.Stun.ServerFree();
+            yield return DisconnectExtra();
+
+            thief.Stun.ServerImprison();
+            yield return new WaitForSeconds(0.5f);
+            Assert.AreEqual(MatchPhase.Night, match.Phase, "preso há pouco já encerrou");
+            thief.Stun.ServerFree();
+            yield return new WaitForSeconds(1.5f);
+            Assert.IsFalse(thief.Stun.IsInPoliceCustody, "fugiu e a contagem continuou");
+            Assert.AreEqual(MatchPhase.Night, match.Phase);
+            thief.Stun.ServerImprison();
+            yield return new WaitForSeconds(1f);
+            thief.Stun.ServerImprison(); // Repetido: não reinicia o prazo.
+            yield return new WaitForSeconds(0.8f);
+            EditorJsonUtility.FromJsonOverwrite(originalCombat, combat);
+            Assert.AreEqual(MatchPhase.Results, match.Phase, "todos sob custódia");
+            Assert.IsTrue(match.AllArrested);
+            Assert.IsFalse(thief.Stun.IsImprisoned, "preso depois do fim da noite");
+
+            match.ServerStartMatch(); // Sem efeito no placar.
             owner.ServerSetRole(PlayerRole.Thief);
             yield return WaitFor(() => match.Phase == MatchPhase.Waiting, "sem dono, anula");
         }

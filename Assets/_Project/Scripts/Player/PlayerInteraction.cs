@@ -57,7 +57,13 @@ namespace RobYourFriend
 
         private void GameInput_OnInteractAction()
         {
-            if (!player.Stun.IsNormal) return;
+            if (!player.Stun.IsNormal || player.Stun.IsInPoliceCustody) return;
+
+            if (Van.IsSeated(player))
+            {
+                Van.Instance.RequestExit();
+                return;
+            }
 
             if (CellEscape.IsBusy(player))
             {
@@ -84,6 +90,13 @@ namespace RobYourFriend
 
             CellEscape escape = aimed ? hit.collider.GetComponentInParent<CellEscape>() : null;
             if (escape != null && escape.TryInteract(this, hit.collider)) return;
+
+            Player knocked = aimed && Van.Instance != null ? Van.Instance.KnockedTarget(player, hit.collider) : null;
+            if (knocked != null)
+            {
+                player.Carry.RequestPickUp(knocked);
+                return;
+            }
 
             if (HeldObject != null) HeldObject.RequestDrop();
             else if (aimed) hit.collider.GetComponentInParent<IInteractable>()?.Interact(this);

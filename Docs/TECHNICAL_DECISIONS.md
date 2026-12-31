@@ -28,3 +28,10 @@ recarga e carga da pá não mudaram. Carregamento técnico (Relay) não mudou; a
 Só a seed vai pela rede; cada máquina monta construções e cobertura (não são objetos de rede). Saque continua criado pelo servidor. Posições sorteadas com vão mínimo e conferidas numa grade de 1 m.
 Milho deita por código em cada tela (um componente por canteiro), sem rede. A carga da Kombi vem de uma lista de valores sincronizada pela área de entrega.
 O porão é parte do prefab da casa. O chão da cena é substituído em tempo de execução por pedaços que contornam os recortes; a cela continua sendo o objeto de rede da cena e cada máquina a posiciona pela seed.
+
+## POC (31/12/2026)
+- Meta fixada no início de cada noite, -20% por ladrão ausente: sair no fim da noite não baixa a meta já valendo.
+- Polícia com um só ladrão: 75 s, para dar tempo de cavar.
+- Walkie-talkie: canal Vivox extra, transmitindo nos dois canais enquanto V está apertado.
+- Carrinho como item de equipe da partida, sem física própria: objeto a mais na rede não mudaria a jogada.
+- Reconexão: identidade pelo PlayerId no payload de conexão; suficiente para jogo entre amigos, não é antitrapaça.

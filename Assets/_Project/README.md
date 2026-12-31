@@ -14,7 +14,11 @@ Combate: **um golpe válido nocauteia** (3 s caído, 1 s levantando, 1 s de imun
 - **Shotgun:** esquerdo atira, **R** recarrega (3 s). Um tiro por recarga; trocar de ferramenta ou cair no meio perde a recarga e não devolve munição. Recomeça carregada a cada noite.
 - **Objeto arremessado:** na cabeça **sempre** nocauteia: qualquer um, inclusive quem jogou (ricochete ou para cima), mesmo imune, preso ou levantando, até o objeto parar. No corpo só o primeiro toque conta, e só com 5 kg ou mais (os leves empurram).
 - **Descoberta:** a tela não explica soluções. Nada de texto novo dizendo como fugir ou carregar; a pista vai no cenário (`Clues` no prefab `Prison/Cell`, `TireTracks` na cena) e a resposta vem em som e movimento.
-- Para agarrar um ladrão caído, o dono só precisa estar sem objeto na mão.
+- Corpo (**F**): empurra quem está à frente; num colega caído, o tapa o acorda; preso, puxa o pé do dono pela grade e o derruba (recarga 20 s).
+**Ctrl** ou **C** agacha (sino não toca, cachorro só percebe a menos de 3 m). Ladrões têm fôlego para correr (6 s; barra na tela).
+Walkie-talkie (ladrões): segure **V** para falar com os colegas a qualquer distância; preso não tem.
+Barril é frágil: cada pancada forte tira 25% do valor (até sobrar 25%).
+Para agarrar um ladrão caído, o dono só precisa estar sem objeto na mão.
 Ladrão carregado: alterne A e D para escapar.
 Cela (canto noroeste): o dono larga o ladrão dentro, sai e segura E na porta para trancar. Um ladrão livre, de mãos vazias, segura E na porta para soltar todos.
 Fuga solo (preso): **E** no buraco pega a colher e cada clique no ritmo (0,8 s) cava; 60 s de trabalho, somados até amanhecer. Com o buraco aberto, E nele sai. **E** no cabo de rodo pesca a chave: leve o gancho até a argola com o mouse e puxe devagar para baixo; puxão brusco derruba a chave por 5 s. E de novo larga a atividade. O dono segura E no monte de terra para desfazer metade do buraco.
@@ -42,11 +46,13 @@ Prefab `Prefabs/UI/HUD` (na cena, sob o nome `HUD`). Cada widget é um objeto co
 
 ## Loja (P1)
 
-Entre uma noite e outra, depois do placar, há 35 s de loja. Cada lado tem um caixa próprio (não mexe no saque), que zera a cada partida. Tecla **1** compra (o dono compra o sino com **2**).
+Entre uma noite e outra, depois do placar, há 35 s de loja. Cada lado tem um caixa próprio (não mexe no saque), que zera a cada partida. Tecla **1** compra (o dono compra o sino com **2**). Os ladrões compram a galinha de borracha com **2** e o carrinho com **3**.
 
 | Lado | Item | R$ | Efeito |
 |---|---|---|---|
 | Ladrões | Colher de sopa | 250 | Vale a noite seguinte; o primeiro preso que cavar cava 2× mais rápido |
+| Ladrões | Galinha de borracha (máx. 2) | 100 | Entregue na noite seguinte; grita ao bater, serve de distração |
+| Ladrões | Carrinho de mão | 400 | Vale a partida; um ladrão sozinho leva objeto grande no ritmo da dupla, fazendo barulho |
 | Dono | Cadeado reforçado | 250 | Vale a partida; o resgate pela porta leva 7 s em vez de 4 |
 | Dono | Sino no barbante (até 4) | 100 | **3** arma à frente; toca quando um ladrão passa em pé; fica a partida inteira |
 | Dono | Cachorro de guarda (1) | 350 | **5** solta à frente; ali fica o posto, a partida inteira |
@@ -70,7 +76,7 @@ Limitações: mapa plano (sem WheelCollider, altura travada); a Kombi ignora o c
 
 ## Atropelamento e polícia
 - Kombi a partir de 3 m/s (velocidade relativa) contra o dono nocauteia, um nocaute por contato; devagar só empurra. Parada não faz nada. Ajustes em `VanSettings` > Atropelamento.
-- Quando **todos** os ladrões estão presos na noite, começa uma contagem única de 30 s. Se um escapar (chave ou buraco), ela é cancelada. Se acabar, a polícia leva todos. Com alguém solto não há prazo. Ajustes em `CombatSettings` > Polícia.
+- Quando **todos** os ladrões estão presos na noite, começa uma contagem única de 30 s (75 s quando há um só ladrão). Se um escapar (chave ou buraco), ela é cancelada. Se acabar, a polícia leva todos. Com alguém solto não há prazo. Ajustes em `CombatSettings` > Polícia.
 - Todos os ladrões sob custódia da polícia encerram a noite. A meta continua valendo: se o saque já a alcançou, os ladrões vencem.
 - Cavar leva 60 s: dentro da contagem a colher só resolve com progresso feito antes (vale a noite toda).
 
@@ -80,7 +86,7 @@ Configuração única, por quem é dono do projeto na Unity:
 2. No painel (cloud.unity.com), ativar o **Vivox** nesse projeto.
 
 - A sala usa Lobby + Relay (`MultiplayerService`, sessões): não há mais conexão por IP. Os testes PlayMode continuam em 127.0.0.1, sem os serviços.
-- A voz é um canal posicional do Vivox por sala (`VoiceChat`): microfone sempre aberto, sem abafamento por parede, sem grito e sem walkie-talkie.
+- A voz é um canal posicional do Vivox por sala (`VoiceChat`): microfone sempre aberto, sem abafamento por parede, sem grito. O walkie-talkie é um segundo canal não posicional, só dos ladrões (sem chiado no cenário).
 - Se a voz falhar, o jogo continua e a HUD mostra "Voz: indisponível".
 
 ## Manipulação física
@@ -174,3 +180,10 @@ Scripts/
 **Kombi** é o veículo (`Van`); a classe `Kombi` é o círculo de entrega.
 `ScriptableObjects/MapSettings`: seed (`fixedSeed`), tamanho e posições fixas, espaçamento, pátio, distâncias do saque, prefabs e pesos. Mudou tamanho ou posição: objeto `Map` > "Ajustar cena ao tamanho" e salvar a cena. Peças em `Prefabs/Map`; a carga visível é o `VanCargo` no prefab `Van/Van`.
 A cela fica no porão: o prefab `Prefabs/Map/House` tem o térreo, o porão, as duas escadas, `CellAnchor` (onde a cela vai) e `Ground Holes` (recortes do chão). Se mover parede ou escada, ajuste os dois. Anda-se na `Ramp`; os degraus são só visuais.
+
+## Regras de justiça (POC)
+- Partida exige dono e pelo menos um ladrão; se um dos lados sai, ela é cancelada.
+- A meta cai 20% por ladrão que falta (de 4) e é fixada no começo de cada noite.
+- Saque que passa o muro volta ao lugar de origem. O dono não entra a menos de 8 m da entrega (até a fuga abrir) e não põe armadilha ali.
+- Vigiar a cela sem ladrão livre por perto faz o preso cavar 2× mais rápido.
+- Quem sai preso e volta na mesma noite volta para a cela.

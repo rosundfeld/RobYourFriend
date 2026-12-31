@@ -16,3 +16,8 @@ Branch `feat/map-procedural`: mapa 100×100 sorteado por partida e saque visíve
 Cela movida para o porão da casa (31/12/2026); não validada jogando.
 
 Branch `feat/p1-guard-dog` (saída de `feat/map-procedural`): cachorro de guarda no lugar do ganso, testado só por testes automáticos.
+
+## POC (31/12/2026), branch `integration/full-game-POC`
+- **Implementado:** empurrão, tapa, puxar o pé, agachar, fôlego, objeto frágil, walkie-talkie, galinha de borracha, carrinho (simplificado), recaptura na reconexão, correções de justiça e softlock, Kombi low poly.
+- **Testado:** 26/26 PlayMode numa cópia do projeto. **Não jogado** por pessoas, sem ping, sem microfone; HUD nova não vista.
+- **Não implementado:** canecas, janela dos fundos, fuga pelo telhado, corda com gancho (ver KNOWN_ISSUES), P2.

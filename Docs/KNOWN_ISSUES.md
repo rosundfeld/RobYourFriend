@@ -45,3 +45,11 @@
 - Sem navegação: desvio simples, não sobe a escada do porão e pode empacar em construções (volta ao posto após 10 s).
 - Na loja, a tecla 4 compra o cachorro e também tira da loja um balde em estoque (a tecla 3 já faz o mesmo com o sino).
 - Raio, velocidade, descanso e preço são chutes iniciais, sem balanceamento.
+
+## POC (31/12/2026)
+- Canecas: paredes e porta da cela são colisores cheios, não há vão para arremessar pela grade. O preso só grita.
+- Janela dos fundos e telhado furado: a cela virou porão e não tem janela nem telhado; falta decidir a nova rota.
+- Corda com gancho (P1b) e voz com oclusão: não implementados.
+- Carrinho de mão é só um bônus de velocidade no objeto grande: não leva colega, não tomba.
+- Nocaute dura 5 s no CombatSettings; o GDD diz 3 s (mudado no M4, mantido).
+- Lado da Kombi aberto, sem vidro no para-brisa.

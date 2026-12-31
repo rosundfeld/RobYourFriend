@@ -40,3 +40,9 @@ Pistas conferidas em renders do editor. Sons, textos novos e ricochete **não te
 
 ## Cachorro de guarda (31/12/2026, `feat/p1-guard-dog`)
 23/23 PlayMode numa cópia do projeto: persegue e derruba o ladrão, descansa, fica no colo, morde o dono se arremessado perto, volta ao posto; compra só do dono, uma vez. **Não testado jogando** nem com ping; painel da loja com 4 itens não conferido visualmente; sem teste para latido, mudança de posto e contorno de construções.
+
+## POC (31/12/2026, `integration/full-game-POC`)
+26/26 PlayMode em modo batch numa cópia do projeto (host e cliente no mesmo processo).
+Novos: empurrão, puxar o pé, tapa, agachar, objeto frágil, recaptura na reconexão.
+**Sem teste:** rádio (precisa de microfone), carrinho e galinha de borracha em jogo, ping, 3 ou mais jogadores, desempenho.
+**Não jogado** por pessoas: diversão, sensação e balanceamento não validados.

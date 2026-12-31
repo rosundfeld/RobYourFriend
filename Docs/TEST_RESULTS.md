@@ -27,3 +27,5 @@ Pistas conferidas em renders do editor. Sons, textos novos e ricochete **não te
 4,5 m, bica, desmaia sem resistência nem contra-ataque, continua desmaiada na noite seguinte e volta na partida nova.
 **Sem teste automático:** poça em rampa e contra parede, tiro e pá na galinha, puxão lateral no movimento, animação.
 **Não testado jogando** nem com ping.
+
+**Validação (31/12/2026):** galinheiro, balde e galinha testados e validados jogando, segundo o usuário.

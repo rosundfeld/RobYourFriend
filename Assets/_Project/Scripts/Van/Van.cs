@@ -82,16 +82,20 @@ namespace RobYourFriend
             body.constraints = RigidbodyConstraints.FreezePositionY
                                | RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
             body.isKinematic = true;
+            parkPosition = transform.position;
+            parkRotation = transform.rotation;
         }
 
         public override void OnNetworkSpawn()
         {
             Instance = this;
-            parkPosition = transform.position;
-            parkRotation = transform.rotation;
-            previousPosition = parkPosition;
             if (IsServer)
+            {
+                occupants.Clear();
                 foreach (Transform _ in seats) occupants.Add(Empty);
+                ServerReset(); // A sessão anterior pode ter deixado a Kombi longe e ligada.
+            }
+            previousPosition = parkPosition;
 
             engine = CreateSource("Engine", SfxKind.Engine);
             starter = CreateSource("Starter", SfxKind.Starter);

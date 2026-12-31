@@ -30,11 +30,11 @@ namespace RobYourFriend
         /// <summary>Servidor: quanto o saque desta noite vale ao todo.</summary>
         public int SpawnedValue { get; private set; }
 
-        private void Start() => NetworkManager.Singleton.OnServerStarted += SpawnLoot;
+        private void Start() => NetworkManager.Singleton.OnServerStarted += SpawnFirstLoot;
 
         private void OnDestroy()
         {
-            if (NetworkManager.Singleton != null) NetworkManager.Singleton.OnServerStarted -= SpawnLoot;
+            if (NetworkManager.Singleton != null) NetworkManager.Singleton.OnServerStarted -= SpawnFirstLoot;
         }
 
         /// <summary>Servidor: repõe o saque no começo da noite.</summary>
@@ -72,6 +72,15 @@ namespace RobYourFriend
                     if (loot != null && loot.IsSpawned) return false;
                 return spawned.Count > 0;
             }
+        }
+
+        // Sala nova no mesmo processo: as referências da anterior já foram destruídas.
+        private void SpawnFirstLoot()
+        {
+            spawned.Clear();
+            chickens.Clear();
+            SpawnedValue = 0;
+            SpawnLoot();
         }
 
         private void SpawnLoot()

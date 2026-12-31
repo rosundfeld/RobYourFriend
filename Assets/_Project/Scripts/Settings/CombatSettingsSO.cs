@@ -12,7 +12,7 @@ namespace RobYourFriend
         [Tooltip("Tempo sem poder ser nocauteado depois de levantar.")]
         [Min(0f)] public float immunityDuration = 1f;
         [Tooltip("Nocaute que ainda resta, no mínimo, ao ser largado.")]
-        [Min(0f)] public float minimumAfterDropped = 1f;
+        [Min(0f)] public float minimumAfterDropped = 3f;
 
         [Header("Objetos arremessados")]
         [Tooltip("Altura, a partir do pé, acima da qual é cabeça.")]
@@ -70,6 +70,8 @@ namespace RobYourFriend
         [Header("Polícia")]
         [Tooltip("Segundos que o preso tem para sair da cela antes de a polícia chegar.")]
         [Min(1f)] public float policeSeconds = 30f;
+        [Tooltip("Prazo quando há um único ladrão na partida: precisa caber a colher.")]
+        [Min(1f)] public float soloPoliceSeconds = 75f;
         [Tooltip("A partir daqui o aviso fica vermelho e apita.")]
         [Min(0f)] public float policeWarningSeconds = 10f;
 
@@ -81,6 +83,12 @@ namespace RobYourFriend
         [Min(0.05f)] public float digBeatTolerance = 0.2f;
         [Tooltip("Segundos segurando E para o dono desfazer metade do buraco.")]
         [Min(0.1f)] public float fillSeconds = 4f;
+
+        [Header("Vigília (dono plantado na cela)")]
+        [Tooltip("Dono a esta distância da cela, sem ladrão solto por perto: a colher anda mais rápido.")]
+        [Min(0f)] public float guardOwnerRadius = 8f;
+        [Min(0f)] public float guardThiefRadius = 15f;
+        [Min(1f)] public float guardDigMultiplier = 2f;
 
         [Header("Fuga solo: chave")]
         [Tooltip("Quanto o gancho anda por pixel do mouse.")]

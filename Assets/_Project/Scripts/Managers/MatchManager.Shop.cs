@@ -107,7 +107,7 @@ namespace RobYourFriend
                 + Mathf.RoundToInt(settings.ownerSavedShare * saved + settings.ownerInsuranceShare * stolen);
 
             // Ritmo da meta: 1/3 depois da noite 1, 2/3 depois da 2. O lado atrás ganha o reforço.
-            bool thievesBehind = kombi.Total * settings.nights < settings.lootGoal * night.Value;
+            bool thievesBehind = kombi.Total * settings.nights < kombi.Goal * night.Value;
             (thievesBehind ? thiefCash : ownerCash).Value += settings.catchUpBonus;
         }
     }

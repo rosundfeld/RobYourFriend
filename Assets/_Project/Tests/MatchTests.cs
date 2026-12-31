@@ -57,6 +57,7 @@ namespace RobYourFriend.Tests
             yield return WaitFor(() => thiefView.Stun.IsNormal, "levantou");
             yield return WaitFor(() => Vector3.Distance(thiefView.transform.position, new Vector3(5f, 0f, 5f)) < 0.5f, "teleporte");
             Assert.AreEqual(1, match.Night);
+            Assert.AreEqual(settings.lootGoal * 2 / 5, kombi.Goal, "meta com um ladrão só");
 
             thief.Stun.ServerKnockOut(Vector3.zero);
             Assert.IsTrue(thief.Stun.IsNormal, "golpe na preparação");
@@ -99,6 +100,7 @@ namespace RobYourFriend.Tests
             CombatSettingsSO combat = thief.Stun.Settings;
             string originalCombat = EditorJsonUtility.ToJson(combat);
             combat.policeSeconds = 1.5f;
+            combat.soloPoliceSeconds = 1.5f;
             match.ServerStartMatch();
             yield return WaitFor(() => match.Phase == MatchPhase.Night, "noite");
             // Com outro ladrão solto não há contagem; ela começa com o último preso.

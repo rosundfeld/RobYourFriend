@@ -20,10 +20,13 @@ namespace RobYourFriend
         [Header("Ajuste")]
         [Tooltip("Raio da zona, em metros, a partir deste objeto.")]
         [SerializeField] private float radius = 2.5f;
+        [Tooltip("Distância mínima do dono até a zona. Some quando a fuga abre.")]
+        [SerializeField] private float ownerKeepOut = 8f;
         [Tooltip("Onde o saque entregue aparece arrumado. Vazio: não aparece.")]
         [SerializeField] private VanCargo cargo;
 
         private readonly NetworkVariable<int> total = new();
+        private readonly NetworkVariable<int> goal = new(); // Zero: a meta cheia.
         private readonly NetworkList<int> delivered = new(); // Valor de cada saque entregue na partida.
         private readonly Collider[] found = new Collider[64];
         // Tempo de cada saque dentro da zona; o segundo é o rascunho do quadro atual.
@@ -34,9 +37,13 @@ namespace RobYourFriend
         public int Delivered => delivered.Count;
         /// <summary>Servidor: valor do saque entregue nesta noite, sem bônus.</summary>
         public int StolenTonight { get; private set; }
-        public int Goal => settings.lootGoal;
-        public bool IsGoalReached => total.Value >= settings.lootGoal;
+        public int Goal => goal.Value > 0 ? goal.Value : settings.lootGoal;
+        public bool IsGoalReached => total.Value >= Goal;
+        /// <summary>Raio em que o dono não entra nem arma nada.</summary>
+        public float OwnerKeepOut => ownerKeepOut;
         public string TierName(int tier) => settings.basketTiers[tier].name;
+
+        public override void OnNetworkSpawn() => ServerReset();
 
         private void Update()
         {
@@ -56,12 +63,21 @@ namespace RobYourFriend
             if (!IsServer) return;
 
             total.Value = 0;
+            goal.Value = 0;
             delivered.Clear();
             StolenTonight = 0;
             inside.Clear();
         }
 
         public void ServerStartNight() => StolenTonight = 0;
+
+        /// <summary>Servidor: menos ladrões, meta menor (GDD 15: -20% por ausente). Nunca sobe no meio da partida.</summary>
+        public void ServerScaleGoal(int thieves)
+        {
+            if (!IsServer) return;
+            int scaled = Mathf.RoundToInt(settings.lootGoal * (1f - 0.2f * Mathf.Clamp(4 - thieves, 0, 3)));
+            if (goal.Value == 0 || scaled < goal.Value) goal.Value = scaled;
+        }
 
         public void ServerAddBonus(int amount)
         {
@@ -141,7 +157,7 @@ namespace RobYourFriend
             if (player.Role != PlayerRole.Owner || !player.Controller.enabled) return;
 
             Vector3 offset = Vector3.ProjectOnPlane(player.transform.position - transform.position, Vector3.up);
-            float overlap = radius + player.Controller.radius - offset.magnitude;
+            float overlap = ownerKeepOut + player.Controller.radius - offset.magnitude;
             if (overlap <= 0f) return;
 
             Vector3 outward = offset.sqrMagnitude > 0.01f ? offset.normalized : Vector3.forward;
@@ -152,6 +168,7 @@ namespace RobYourFriend
         {
             Gizmos.color = Color.yellow;
             Gizmos.DrawWireSphere(transform.position, radius);
+            Gizmos.DrawWireSphere(transform.position, ownerKeepOut);
         }
     }
 }

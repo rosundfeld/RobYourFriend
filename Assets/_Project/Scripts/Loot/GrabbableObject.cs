@@ -292,7 +292,9 @@ namespace RobYourFriend
             slowSeconds = body.linearVelocity.sqrMagnitude < 1f ? slowSeconds + Time.fixedDeltaTime : 0f;
             if (isThrown && slowSeconds > StoppedSeconds) isThrown = false;
 
-            if (body.position.y < LostHeight && !IsHeld)
+            // Caiu do mundo ou voou por cima do muro: sem isto a fuga nunca liberaria.
+            if (!IsHeld && (body.position.y < LostHeight
+                            || (MatchManager.Instance != null && MatchManager.Instance.IsOutsideMap(body.position))))
             {
                 ServerRelease(spawnPosition, Vector3.zero);
                 return;

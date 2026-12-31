@@ -328,11 +328,26 @@ namespace RobYourFriend
             if (Mathf.Abs(gap - settings.digBeat) > settings.digBeatTolerance) return;
 
             float speed = MatchManager.Instance != null ? MatchManager.Instance.ServerDigSpeed(digger) : 1f;
+            if (IsOwnerGuarding()) speed *= settings.guardDigMultiplier;
             dig.Value = Mathf.Min(1f, dig.Value + speed * settings.digBeat / settings.digSeconds);
             if (dig.Value < 1f) return;
 
             digger = null;
             diggerId.Value = Nobody;
+        }
+
+        // "O cadeado está dando sopa" (GDD 10): vigiar a cela ajuda quem está dentro.
+        private bool IsOwnerGuarding()
+        {
+            bool ownerNear = false;
+            foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
+            {
+                if (!playerObject.TryGetComponent(out Player player)) continue;
+                float distance = Vector3.Distance(player.transform.position, transform.position);
+                if (player.Role == PlayerRole.Owner) ownerNear |= distance <= settings.guardOwnerRadius;
+                else if (!player.Stun.IsImprisoned && distance <= settings.guardThiefRadius) return false;
+            }
+            return ownerNear;
         }
 
         // shortcut: confia no tamanho de cada pacote, sem limitar a frequência; rever se houver trapaça.

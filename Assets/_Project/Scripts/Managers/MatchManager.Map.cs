@@ -13,6 +13,14 @@ namespace RobYourFriend
 
         public int MapSeed => mapSeed.Value;
 
+        /// <summary>Do lado de fora do muro. Sem mapa sorteado, nada está fora.</summary>
+        public bool IsOutsideMap(Vector3 point)
+        {
+            if (map == null || map.Layout == null) return false;
+            float half = map.Settings.size * 0.5f;
+            return Mathf.Abs(point.x) > half || Mathf.Abs(point.z) > half;
+        }
+
         private void SpawnMap()
         {
             mapSeed.OnValueChanged += OnMapSeed;

@@ -62,6 +62,7 @@ namespace RobYourFriend
         public override void OnNetworkSpawn()
         {
             Instance = this;
+            if (IsServer) ServerResetSession();
             SpawnMap();
         }
 
@@ -71,6 +72,29 @@ namespace RobYourFriend
             mapSeed.OnValueChanged -= OnMapSeed;
             ClearBells();
             ClearSoaps();
+        }
+
+        // A cena não recarrega entre uma sala e outra: os valores da sessão anterior continuam aqui.
+        private void ServerResetSession()
+        {
+            phase.Value = MatchPhase.Waiting;
+            night.Value = secondsLeft.Value = escaped.Value = 0;
+            escapeOpen.Value = thievesWon.Value = allArrested.Value = false;
+            timer = 0f;
+            forceEscape = false;
+            policeArrival = 0d;
+            dog = null;
+            buckets.Clear();
+            captured.Clear();
+            thiefCash.Value = ownerCash.Value = bellStock.Value = soapStock.Value = bucketsOut.Value = 0;
+            spoon.Value = padlock.Value = dogBought.Value = dogPosted.Value = false;
+            spoonUser = NoPlayer;
+            bells.Clear();
+            soaps.Clear();
+            soapTilts.Clear();
+            onBell.Clear();
+            onSoap.Clear();
+            lastPositions.Clear();
         }
 
         private void Update()
@@ -89,8 +113,8 @@ namespace RobYourFriend
                 return;
             }
 
-            // Sem dono a partida é anulada.
-            if (!HasRole(PlayerRole.Owner))
+            // Sem dono ou sem ladrão a partida é anulada.
+            if (!HasRole(PlayerRole.Owner) || !HasRole(PlayerRole.Thief))
             {
                 phase.Value = MatchPhase.Waiting;
                 escapeOpen.Value = false;
@@ -98,6 +122,8 @@ namespace RobYourFriend
                 Dawn(); // Ninguém fica preso numa partida anulada.
                 return;
             }
+
+            kombi.ServerScaleGoal(ThiefCount()); // Quem saiu baixa a meta.
 
             if (Phase == MatchPhase.Night)
             {
@@ -147,6 +173,7 @@ namespace RobYourFriend
             ServerNewMap();
             kombi.ServerReset();
             ServerResetShop();
+            kombi.ServerScaleGoal(ThiefCount());
             night.Value = 1;
             escaped.Value = 0;
             StartNight();
@@ -189,7 +216,8 @@ namespace RobYourFriend
             foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
             {
                 if (!playerObject.TryGetComponent(out Player player) || player.Role != PlayerRole.Thief) continue;
-                seconds = player.Stun.Settings.policeSeconds;
+                // Sozinho não há quem resgate: dá tempo de cavar.
+                seconds = ThiefCount() == 1 ? player.Stun.Settings.soloPoliceSeconds : player.Stun.Settings.policeSeconds;
                 allArrestedNow &= player.Stun.IsImprisoned;
             }
 
@@ -264,6 +292,14 @@ namespace RobYourFriend
             timer = seconds;
             secondsLeft.Value = Mathf.CeilToInt(seconds);
             phase.Value = next;
+        }
+
+        private int ThiefCount()
+        {
+            int count = 0;
+            foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
+                if (playerObject.TryGetComponent(out Player player) && player.Role == PlayerRole.Thief) count++;
+            return count;
         }
 
         private bool HasRole(PlayerRole role)

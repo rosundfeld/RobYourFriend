@@ -20,6 +20,11 @@ namespace RobYourFriend
         private float verticalVelocity;
         private Vector3 pushVelocity;
         private Player player;
+        private bool exhausted;
+
+        /// <summary>Fôlego de 0 a 1, só na tela do próprio jogador.</summary>
+        public float Stamina { get; private set; } = 1f;
+        public bool IsExhausted => exhausted;
 
         private void Awake()
         {
@@ -62,7 +67,11 @@ namespace RobYourFriend
 
             Vector2 input = IsFrozen ? Vector2.zero : GameInput.Instance.GetMovementVector();
             Vector3 direction = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f);
-            float speed = GameInput.Instance.IsSprinting() ? settings.sprintSpeed : settings.walkSpeed;
+            bool isOwner = player.Role == PlayerRole.Owner;
+            bool sprinting = GameInput.Instance.IsSprinting() && input != Vector2.zero && (isOwner || !exhausted);
+            float speed = sprinting ? (isOwner ? settings.ownerSprintSpeed : settings.sprintSpeed)
+                : isOwner ? settings.ownerWalkSpeed : settings.walkSpeed;
+            UpdateStamina(sprinting && !isOwner);
             speed *= player.Carry.SpeedMultiplier;
             GrabbableObject held = player.Interaction.HeldObject;
             if (held != null) speed *= held.SpeedMultiplier(settings);
@@ -74,6 +83,14 @@ namespace RobYourFriend
             // Só andando: parado, a galinha esperneia mas não arrasta ninguém.
             Vector3 drift = held != null && input != Vector2.zero ? held.Drift(player, settings.walkSpeed) : Vector3.zero;
             characterController.Move((direction * speed + drift + pushVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
+        }
+
+        private void UpdateStamina(bool spending)
+        {
+            float rate = spending ? -1f / settings.staminaSeconds : 1f / settings.staminaRecoverSeconds;
+            Stamina = Mathf.Clamp01(Stamina + rate * Time.deltaTime);
+            if (Stamina <= 0f) exhausted = true;
+            else if (Stamina >= settings.staminaResume) exhausted = false;
         }
 
         private void GameInput_OnJumpAction()

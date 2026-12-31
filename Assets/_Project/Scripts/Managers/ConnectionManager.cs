@@ -27,6 +27,7 @@ namespace RobYourFriend
         [SerializeField] private Transform[] spawnPoints;
 
         private readonly HashSet<ulong> ownerRequests = new();
+        private readonly Dictionary<ulong, string> playerKeys = new();
         private ulong? ownerClientId;
         private ISession session;
 
@@ -119,12 +120,19 @@ namespace RobYourFriend
         // O host caiu ou o servidor nos tirou: sai também da sala e da voz.
         private void NetworkManager_OnClientStopped(bool wasHost) => _ = LeaveAsync();
 
-        private void SetConnectionData() =>
-            NetworkManager.Singleton.NetworkConfig.ConnectionData = new[] { (byte)(WantsOwner ? PlayerRole.Owner : PlayerRole.Thief) };
+        // Primeiro byte: o papel pedido. O resto identifica a pessoa, para reconhecer quem volta.
+        private void SetConnectionData()
+        {
+            var data = new List<byte> { (byte)(WantsOwner ? PlayerRole.Owner : PlayerRole.Thief) };
+            data.AddRange(System.Text.Encoding.ASCII.GetBytes(AuthenticationService.Instance.PlayerId ?? string.Empty));
+            NetworkManager.Singleton.NetworkConfig.ConnectionData = data.ToArray();
+        }
 
         private void NetworkManager_OnClientConnected(ulong clientId)
         {
-            if (!NetworkManager.Singleton.IsServer || ownerClientId != null || !ownerRequests.Contains(clientId)) return;
+            if (!NetworkManager.Singleton.IsServer) return;
+            ServerRestore(clientId);
+            if (ownerClientId != null || !ownerRequests.Contains(clientId)) return;
 
             NetworkObject playerObject = NetworkManager.Singleton.ConnectedClients[clientId].PlayerObject;
             if (playerObject == null || !playerObject.TryGetComponent(out Player player)) return;
@@ -133,8 +141,19 @@ namespace RobYourFriend
             player.ServerSetRole(PlayerRole.Owner);
         }
 
+        private void ServerRestore(ulong clientId)
+        {
+            if (!playerKeys.TryGetValue(clientId, out string key)) return;
+            NetworkObject playerObject = NetworkManager.Singleton.ConnectedClients[clientId].PlayerObject;
+            if (playerObject == null || !playerObject.TryGetComponent(out Player player)) return;
+
+            player.PersistentKey = key;
+            if (MatchManager.Instance != null) MatchManager.Instance.ServerRejoin(player);
+        }
+
         private void NetworkManager_OnClientDisconnect(ulong clientId)
         {
+            playerKeys.Remove(clientId);
             ownerRequests.Remove(clientId);
             if (ownerClientId == clientId) ownerClientId = null;
         }
@@ -154,6 +173,10 @@ namespace RobYourFriend
             // O pedido vem do cliente: o servidor aceita no máximo um dono.
             if (request.Payload.Length > 0 && request.Payload[0] == (byte)PlayerRole.Owner)
                 ownerRequests.Add(request.ClientNetworkId);
+
+            if (request.Payload.Length > 1)
+                playerKeys[request.ClientNetworkId] =
+                    System.Text.Encoding.ASCII.GetString(request.Payload, 1, request.Payload.Length - 1);
 
             if (spawnPoints.Length == 0) return;
             Transform spawnPoint = spawnPoints[slot % spawnPoints.Length];

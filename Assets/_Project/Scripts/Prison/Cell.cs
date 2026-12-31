@@ -132,6 +132,16 @@ namespace RobYourFriend
             locked.Value = false;
         }
 
+        /// <summary>Servidor: põe de volta quem saiu do jogo preso.</summary>
+        public void ServerRejail(Player player)
+        {
+            if (!IsServer) return;
+
+            player.TeleportRpc(transform.position + Vector3.up * 0.05f);
+            player.Stun.ServerImprison();
+            locked.Value = true;
+        }
+
         // Preso que foi parar fora (levantou contra a grade) volta; sem presos, a porta abre.
         private void ServerKeepPrisoners()
         {

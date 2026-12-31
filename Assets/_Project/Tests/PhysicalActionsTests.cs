@@ -89,7 +89,10 @@ namespace RobYourFriend.Tests
             floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
             floor.transform.position = new Vector3(0f, -0.5f, 0f);
             floor.transform.localScale = new Vector3(40f, 1f, 40f);
+            // Só o host: a cópia do cliente dividiria o mundo físico e empurraria o barril.
             yield return Connect();
+            client.Shutdown();
+            yield return WaitFor(() => !client.IsListening && !client.ShutdownInProgress, "cliente sair");
 
             GameObject instance = Object.Instantiate(LoadPrefab("Loot/LootBarrel"), new Vector3(3f, 6f, 3f), Quaternion.identity);
             instance.GetComponent<NetworkObject>().Spawn(true);

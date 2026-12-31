@@ -63,6 +63,7 @@ namespace RobYourFriend
         private bool isHelped;
         private readonly List<CharacterController> ignored = new();
         private Chicken chicken; // Só as galinhas.
+        private GameObject cartView;
 
         // Servidor.
         private Vector3 grabOffset; // Do ponto agarrado ao centro de massa, no espaço do objeto.
@@ -129,6 +130,7 @@ namespace RobYourFriend
 
         public override void OnNetworkDespawn()
         {
+            if (cartView != null) Destroy(cartView);
             if (holder != null) holder.ClearHeldObject(this);
             if (helper != null) helper.ClearHeldObject(this);
         }
@@ -139,10 +141,14 @@ namespace RobYourFriend
                 && player.Role == PlayerRole.Thief && holder.GetComponent<Player>().Role == PlayerRole.Thief);
 
         /// <summary>Fração da velocidade de quem está carregando.</summary>
+        private bool OnCart => size == LootSize.Large && IsHeld && !IsHelped && holder != null
+            && MatchManager.Instance != null && MatchManager.Instance.IsSpawned && MatchManager.Instance.HasCart
+            && holder.GetComponent<Player>().Role == PlayerRole.Thief;
+
         public float SpeedMultiplier(PlayerSettingsSO settings) => Resists(holder) ? 1f - chicken.MovementPenalty : size switch
         {
             LootSize.Medium => settings.mediumCarrySpeed,
-            LootSize.Large => IsHelped ? settings.duoCarrySpeed : settings.dragCarrySpeed,
+            LootSize.Large => IsHelped || OnCart ? settings.duoCarrySpeed : settings.dragCarrySpeed,
             _ => 1f,
         };
 
@@ -359,11 +365,12 @@ namespace RobYourFriend
                 return;
             }
             // Arrasto: só na horizontal, com a velocidade limitada; a gravidade mantém no chão.
-            Vector3 velocity = Vector3.ClampMagnitude(error * DragResponse, settings.walkSpeed * settings.dragCarrySpeed);
+            Vector3 velocity = Vector3.ClampMagnitude(error * DragResponse,
+                settings.walkSpeed * (OnCart ? settings.duoCarrySpeed : settings.dragCarrySpeed));
             if (velocity.sqrMagnitude > 0.25f && Time.time >= nextSoundTime)
             {
-                nextSoundTime = Time.time + ScrapeInterval;
-                SoundRpc(SfxKind.Scrape);
+                nextSoundTime = Time.time + ScrapeInterval * (OnCart ? 0.5f : 1f);
+                SoundRpc(OnCart ? SfxKind.Hit : SfxKind.Scrape); // O carrinho chacoalha: dá para ouvir.
             }
             velocity.y = body.linearVelocity.y;
             body.linearVelocity = velocity;
@@ -374,10 +381,26 @@ namespace RobYourFriend
             if (!IsSpawned) return;
 
             RefreshHolder();
+            ShowCart();
             if (!IsServer) return;
             // Nocauteado não segura nada.
             if (helper != null && !helper.GetComponent<Player>().Stun.IsNormal) ServerLetGo(helper);
             if (holder != null && !holder.GetComponent<Player>().Stun.IsNormal) ServerLetGo(holder);
+        }
+
+        // O desenho do carrinho é o prefab; aqui só liga embaixo do objeto, em cada tela.
+        private void ShowCart()
+        {
+            bool visible = OnCart && MatchManager.Instance.CartPrefab != null;
+            if (visible && cartView == null) cartView = Instantiate(MatchManager.Instance.CartPrefab);
+            if (cartView == null) return;
+
+            cartView.SetActive(visible);
+            if (!visible) return;
+            Vector3 away = Vector3.ProjectOnPlane(transform.position - holder.transform.position, Vector3.up);
+            cartView.transform.SetPositionAndRotation(
+                new Vector3(body.position.x, holder.transform.position.y, body.position.z),
+                away.sqrMagnitude > 0.01f ? Quaternion.LookRotation(away) : Quaternion.identity);
         }
 
         private void RefreshHolder()

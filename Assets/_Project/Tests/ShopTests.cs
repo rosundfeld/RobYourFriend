@@ -63,10 +63,12 @@ namespace RobYourFriend.Tests
             view.Buy();
             match.Buy();
             match.Buy(2);
-            view.Buy(2); // Ladrão não compra sino.
+            view.Buy(2); // Para o ladrão, 2 é a galinha de borracha, nunca o sino.
             yield return WaitFor(() => view.HasSpoon && view.HasPadlock && view.BellStock == 1, "compras");
             yield return new WaitForSeconds(0.3f);
-            Assert.AreEqual(100, view.CashFor(PlayerRole.Thief), "cobrou duas vezes");
+            Assert.AreEqual(0, view.CashFor(PlayerRole.Thief), "colher 250 + galinha de borracha 100");
+            Assert.AreEqual(1, view.RubberChickensOrdered);
+            Assert.AreEqual(1, view.BellStock);
             Assert.AreEqual(0, view.CashFor(PlayerRole.Owner));
             Assert.AreEqual(settings.padlockRescueSeconds, match.RescueSeconds(4f));
 
@@ -77,6 +79,8 @@ namespace RobYourFriend.Tests
 
             yield return WaitFor(() => match.Night == 2 && match.Phase == MatchPhase.Night, "segunda noite");
             Assert.IsTrue(match.HasPadlock, "o cadeado vale a partida");
+            Assert.IsNotNull(GameObject.Find("RubberChicken(Clone)"), "a encomenda não chegou");
+            Assert.AreEqual(0, match.RubberChickensOrdered);
 
             // Sino: armado pelo dono, toca uma vez a cada passagem do ladrão, nas duas telas.
             view.PlaceBell(); // Ladrão não arma.

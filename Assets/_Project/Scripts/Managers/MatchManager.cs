@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -89,6 +90,10 @@ namespace RobYourFriend
             thiefCash.Value = ownerCash.Value = bellStock.Value = soapStock.Value = bucketsOut.Value = 0;
             spoon.Value = padlock.Value = dogBought.Value = dogPosted.Value = false;
             spoonUser = NoPlayer;
+            rubberOrdered.Value = 0;
+            cart.Value = false;
+            rubbers.Clear();
+            jailed.Clear();
             bells.Clear();
             soaps.Clear();
             soapTilts.Clear();
@@ -128,6 +133,7 @@ namespace RobYourFriend
             if (Phase == MatchPhase.Night)
             {
                 ServerTrackCaptures();
+                ServerTrackJailed();
                 ServerCheckBells();
                 ServerCheckSoaps();
                 ServerUpdatePolice();
@@ -251,6 +257,8 @@ namespace RobYourFriend
             policeArrival = 0d;
             Dawn();
             ServerDogGoHome();
+            ServerDeliverRubberChickens();
+            jailed.Clear();
             if (lootSpawner != null) lootSpawner.ServerRespawn(night.Value >= settings.nights, night.Value == 1);
 
             int index = 0;
@@ -292,6 +300,25 @@ namespace RobYourFriend
             timer = seconds;
             secondsLeft.Value = Mathf.CeilToInt(seconds);
             phase.Value = next;
+        }
+
+        private readonly HashSet<string> jailed = new(); // Servidor: quem está preso, para quem cair e voltar.
+
+        /// <summary>Servidor: alguém entrou. Sair do jogo não é jeito de sair da cela.</summary>
+        public void ServerRejoin(Player player)
+        {
+            if (!IsServer || Phase != MatchPhase.Night || cell == null) return;
+            if (!string.IsNullOrEmpty(player.PersistentKey) && jailed.Contains(player.PersistentKey)) cell.ServerRejail(player);
+        }
+
+        private void ServerTrackJailed()
+        {
+            foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
+            {
+                if (!playerObject.TryGetComponent(out Player player) || string.IsNullOrEmpty(player.PersistentKey)) continue;
+                if (player.Stun.IsImprisoned) jailed.Add(player.PersistentKey);
+                else jailed.Remove(player.PersistentKey);
+            }
         }
 
         private int ThiefCount()

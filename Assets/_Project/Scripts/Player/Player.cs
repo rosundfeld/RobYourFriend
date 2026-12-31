@@ -25,6 +25,8 @@ namespace RobYourFriend
 
         private readonly NetworkVariable<PlayerRole> role = new();
         private Vector3? pendingTeleport;
+        /// <summary>Servidor: identifica a pessoa entre uma conexão e outra. Vazio: não identificado.</summary>
+        public string PersistentKey { get; set; }
         /// <summary>Altura do corpo agachado.</summary>
         public const float CrouchHeight = 1.15f;
         private const float StandHeight = 1.8f;
@@ -37,10 +39,7 @@ namespace RobYourFriend
         public void SetCrouching(bool down)
         {
             if (!IsOwner || crouching.Value == down) return;
-            if (!down && Physics.CheckCapsule(transform.position + Vector3.up * CrouchHeight,
-                    transform.position + Vector3.up * (StandHeight - characterController.radius),
-                    characterController.radius * 0.9f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                && IsUnderCeiling()) return;
+            if (!down && IsUnderCeiling()) return;
             crouching.Value = down;
         }
 
@@ -49,7 +48,7 @@ namespace RobYourFriend
             foreach (RaycastHit hit in Physics.SphereCastAll(transform.position + Vector3.up * 0.6f,
                          characterController.radius * 0.9f, Vector3.up, StandHeight - 0.6f - characterController.radius,
                          Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                if (hit.collider.GetComponentInParent<Player>() != this) return true;
+                if (hit.collider.GetComponentInParent<Player>() == null) return true; // Gente não é teto.
             return false;
         }
 

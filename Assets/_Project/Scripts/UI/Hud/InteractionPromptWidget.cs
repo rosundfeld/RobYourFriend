@@ -35,19 +35,17 @@ namespace RobYourFriend
             switch (escape.ActivityOf(player))
             {
                 case EscapeActivity.Digging:
-                    progress = escape.Dig;
-                    return $"CAVANDO: clique no ritmo  {(escape.IsBeatNow ? "● AGORA" : "○ espere")}\n[E] parar";
+                    return "[E] parar";
                 case EscapeActivity.Fishing:
-                    if (!escape.IsHooked) return "Leve o gancho até a argola da chave\n[E] parar";
-                    progress = escape.Pull;
-                    return "Puxe devagar para baixo\n[E] parar";
+                    if (escape.IsHooked) progress = escape.Pull;
+                    return "[E] parar";
                 case EscapeActivity.Filling:
                     progress = escape.Fill;
-                    return "Tapando o buraco";
+                    return string.Empty;
             }
 
-            if (player.Stun.IsImprisoned && escape.Dig >= 1f) return "Buraco aberto!\n[E] no buraco para sair";
-            return escape.CanFill(player) ? "[Segure E] no monte de terra: tapar o buraco" : null;
+            if (player.Interaction.TryAim(out RaycastHit hit) && escape.CanTouch(player, hit.collider)) return "[E]";
+            return escape.CanFill(player) ? "[Segure E]" : null;
         }
 
         private string CellPrompt(Player player, out float progress)
@@ -63,7 +61,7 @@ namespace RobYourFriend
                 return owner ? "Trancando..." : "Resgatando...";
             }
             if (!cell.CanUse(player)) return null;
-            return owner ? "[Segure E] na porta: trancar" : "[Segure E] na porta: resgatar";
+            return "[Segure E]";
         }
 
         private string World(Player player)
@@ -78,17 +76,12 @@ namespace RobYourFriend
                 if (aimed && van.KnockedTarget(player, hit.collider) != null) return "[E] Tirar o ladrão da Kombi";
                 if (aimed && van.CanEnter(player) && hit.collider.GetComponentInParent<Van>() != null)
                     return "[E] Entrar na Kombi";
-                if (player.Role == PlayerRole.Thief && EscapeExit.Instance != null
-                    && EscapeExit.Instance.IsAtBarrier(player.transform.position))
-                    return "A pé ninguém passa: fujam de Kombi";
             }
 
             GrabbableObject found = grabber != null && player.Interaction.HeldObject == null ? grabber.Aimed : null;
             if (found == null) return null;
             if (found.Value <= 0) return "[E] Pegar";
-
-            string weight = found.Size == LootSize.Large ? " · GRANDE (melhor em dupla)" : string.Empty;
-            return $"[E] Pegar  ·  R$ {found.Value}{weight}";
+            return $"[E] Pegar  ·  R$ {found.Value}";
         }
     }
 }

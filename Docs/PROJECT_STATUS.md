@@ -1,6 +1,7 @@
 # Estado do projeto (31/12/2026)
 
 Branch `feat/ui-ux-overhaul`, saída de `feat/multiplayer-p1` (`f6fc532`, no remote).
+Branch `feat/discovery-ux`: descoberta sem instruções e cabeçada sem exceção; não validada jogando.
 
 - **Implementado:** HUD em widgets (`Prefabs/UI/HUD`), menu reorganizado, contador de conexão, esperas menores,
   contratos da loja física.

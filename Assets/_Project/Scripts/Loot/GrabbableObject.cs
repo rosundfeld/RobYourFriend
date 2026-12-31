@@ -30,6 +30,10 @@ namespace RobYourFriend
         private const float SoundInterval = 0.15f;
         private const float SweepSpacing = 0.1f;
         private const float DragResponse = 4f;
+        private const float StoppedSeconds = 0.4f;
+        private const float ScrapeInterval = 0.35f;
+        // O arremesso sai de perto da própria cabeça: só vale contra quem jogou depois de se afastar.
+        private const float ThrowerArmDistance = 1f;
 
         [Header("Saque")]
         [Tooltip("Valor em reais ao depositar na Kombi. Zero: não é saque.")]
@@ -57,10 +61,11 @@ namespace RobYourFriend
         private float nextCrowTime;
         private float strain;
         private Vector3 spawnPosition;
-        private bool isThrown; // Voando desde o arremesso, até o primeiro toque.
+        private bool isThrown; // Desde o arremesso até parar ou acertar uma cabeça, contando ricochetes.
+        private bool hasTouched; // Depois do primeiro toque o corpo já não sofre; a cabeça continua valendo.
+        private float slowSeconds;
         private float nextSoundTime;
         private PlayerStun thrower;
-        private float throwTime;
         private bool basketStopped;
 
         public bool IsHeld => holderId.Value != NoHolder;
@@ -177,6 +182,7 @@ namespace RobYourFriend
             grabOffset = offset;
             strain = 0f;
             isThrown = false;
+            hasTouched = false;
             WasThrown = false;
             thrower = null;
             RefreshHolder();
@@ -232,7 +238,8 @@ namespace RobYourFriend
             body.linearVelocity = velocity;
 
             isThrown = true;
-            throwTime = Time.time;
+            hasTouched = false;
+            slowSeconds = 0f;
             WasThrown = true;
             thrower = player.Stun;
             ThrowerClientId = player.OwnerClientId;
@@ -253,8 +260,9 @@ namespace RobYourFriend
         {
             if (!IsSpawned || !IsServer) return;
 
-            // Parou sem tocar em nada novo: deixa de ser um arremesso perigoso.
-            if (isThrown && Time.time > throwTime + 0.2f && body.linearVelocity.sqrMagnitude < 1f) isThrown = false;
+            // Parou: deixa de ser perigoso. Com folga, para o topo de um arremesso para cima não contar.
+            slowSeconds = body.linearVelocity.sqrMagnitude < 1f ? slowSeconds + Time.fixedDeltaTime : 0f;
+            if (isThrown && slowSeconds > StoppedSeconds) isThrown = false;
 
             if (body.position.y < LostHeight && !IsHeld)
             {
@@ -315,6 +323,11 @@ namespace RobYourFriend
             }
             // Arrasto: só na horizontal, com a velocidade limitada; a gravidade mantém no chão.
             Vector3 velocity = Vector3.ClampMagnitude(error * DragResponse, settings.walkSpeed * settings.dragCarrySpeed);
+            if (velocity.sqrMagnitude > 0.25f && Time.time >= nextSoundTime)
+            {
+                nextSoundTime = Time.time + ScrapeInterval;
+                SoundRpc(SfxKind.Scrape);
+            }
             velocity.y = body.linearVelocity.y;
             body.linearVelocity = velocity;
         }
@@ -428,15 +441,18 @@ namespace RobYourFriend
             }
 
             if (!isThrown) return;
-            isThrown = false; // Só o primeiro toque conta: nada de acerto repetido quicando.
-            LandingPoint = body.position;
+            bool first = !hasTouched;
+            hasTouched = true;
+            if (first) LandingPoint = body.position;
 
             PlayerStun target = collision.collider.GetComponentInParent<PlayerStun>();
-            if (target == null) return;
+            if (target == null || (first && target == thrower)) return;
 
             bool head = false;
             for (int i = 0; i < collision.contactCount; i++) head |= target.IsHead(collision.GetContact(i).point);
-            ServerHit(target, speed, head);
+            // No corpo só o primeiro toque conta: nada de acerto repetido quicando.
+            if (head) isThrown = false;
+            if (head || first) ServerHit(target, speed, head);
         }
 
         // Cabeça: testa o trajeto do próximo passo de física, sem depender de qual ponto de contato a
@@ -446,15 +462,20 @@ namespace RobYourFriend
             float speed = body.linearVelocity.magnitude;
             if (thrower == null || speed < thrower.Settings.headMinSpeed) return;
 
+            bool throwerArmed = hasTouched
+                || Vector3.Distance(body.worldCenterOfMass, thrower.HeadCenter) > Radius + ThrowerArmDistance;
+
             Vector3 step = body.linearVelocity * Time.fixedDeltaTime;
             int samples = Mathf.Max(1, Mathf.CeilToInt(step.magnitude / SweepSpacing));
             foreach (NetworkClient client in NetworkManager.ConnectedClientsList)
             {
                 if (client.PlayerObject == null || !client.PlayerObject.TryGetComponent(out PlayerStun target)) continue;
-                if (target == thrower || !target.IsNormal || !SweepTouches(target, step, samples)) continue;
+                if (target == thrower && !throwerArmed) continue;
+                if (target.Condition is PlayerCondition.KnockedOut or PlayerCondition.Carried) continue;
+                if (!SweepTouches(target, step, samples)) continue;
 
                 isThrown = false;
-                LandingPoint = body.position;
+                if (!hasTouched) LandingPoint = body.position;
                 ServerHit(target, speed, true);
                 return;
             }
@@ -482,7 +503,7 @@ namespace RobYourFriend
         // Cabeça: qualquer objeto arremessado derruba, sem olhar a massa. Corpo: só os pesados; os leves empurram.
         private void ServerHit(PlayerStun target, float speed, bool head)
         {
-            if (thrower == null || target == thrower) return;
+            if (thrower == null) return;
 
             CombatSettingsSO settings = thrower.Settings;
             if (speed < (head ? settings.headMinSpeed : settings.impactMinSpeed)) return;
@@ -497,10 +518,10 @@ namespace RobYourFriend
                 player.PushRpc(push);
                 return;
             }
-            if (!target.ServerKnockOut(push + Vector3.up * 2f, head)) return;
+            if (!target.ServerKnockOut(push + Vector3.up * 2f, head, thrownAtHead: head)) return;
 
             if (head) SoundRpc(SfxKind.Head);
-            thrower.GetComponent<PlayerGrabber>().HitRpc(head);
+            if (target != thrower) thrower.GetComponent<PlayerGrabber>().HitRpc(head);
         }
 
         [Rpc(SendTo.Everyone, Delivery = RpcDelivery.Unreliable)]

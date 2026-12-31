@@ -19,6 +19,10 @@ namespace RobYourFriend
         Engine,
         Starter,
         Bell,
+        Scrape,
+        Dig,
+        Tick,
+        Clink,
     }
 
     /// <summary>
@@ -28,7 +32,7 @@ namespace RobYourFriend
     public static class Sfx
     {
         private const int SampleRate = 22050;
-        private static readonly AudioClip[] Clips = new AudioClip[15];
+        private static readonly AudioClip[] Clips = new AudioClip[System.Enum.GetValues(typeof(SfxKind)).Length];
 
         public static AudioClip Clip(SfxKind kind)
         {
@@ -56,6 +60,10 @@ namespace RobYourFriend
             SfxKind.Engine => Loop("Engine", 55f, 1f),
             SfxKind.Starter => Loop("Starter", 110f, 9f),
             SfxKind.Bell => Tone("Bell", 0.8f, 1600f, 1580f),
+            SfxKind.Scrape => Noise("Scrape", 0.12f),
+            SfxKind.Dig => Tone("Dig", 0.15f, 220f, 90f),
+            SfxKind.Tick => Tone("Tick", 0.03f, 1800f, 1800f),
+            SfxKind.Clink => Tone("Clink", 0.2f, 2400f, 1900f),
             _ => Tone("Head", 0.25f, 700f, 180f),
         };
 

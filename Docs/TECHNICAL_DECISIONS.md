@@ -17,3 +17,9 @@
 
 Diferem do GDD (30 e 60 s). Ajuste em `ScriptableObjects/MatchSettings`. Nocaute, recuperação, prisão de 30 s,
 recarga e carga da pá não mudaram. Carregamento técnico (Relay) não mudou; agora mostra o tempo passado.
+
+## Descoberta sem instruções (31/12/2026)
+- A HUD mostra controles (`[E]`, `[Segure E]`), nunca a solução. Pedido do usuário; vale sobre o texto de ajuda do GDD.
+- Cavar: toda batida raspa, a certa soa funda e um tique marca a próxima. Sons só locais: o dono não ouve.
+- Cabeçada ignora imunidade, cela e fase (`ServerKnockOut(..., thrownAtHead: true)`); pá, Shotgun e Kombi não.
+- Preso desmaiado não pode ser carregado, senão sairia pela grade no ombro de um colega.

@@ -92,15 +92,19 @@ namespace RobYourFriend
             }
         }
 
-        /// <summary>Servidor. Devolve se o golpe derrubou.</summary>
-        public bool ServerKnockOut(Vector3 velocity, bool head = false)
+        /// <summary>
+        /// Servidor. Devolve se o golpe derrubou. Objeto arremessado na cabeça derruba sempre:
+        /// ignora imunidade, grade e fase da partida.
+        /// </summary>
+        public bool ServerKnockOut(Vector3 velocity, bool head = false, bool thrownAtHead = false)
         {
             if (!IsServer) return false;
-            if (MatchManager.Instance != null && !MatchManager.Instance.IsPlaying) return false;
-            if (imprisoned.Value) return false; // Ninguém golpeia através da grade.
+            if (!thrownAtHead && MatchManager.Instance != null && !MatchManager.Instance.IsPlaying) return false;
+            if (!thrownAtHead && imprisoned.Value) return false; // Ninguém golpeia através da grade.
 
             lastHitTime = Time.time; // Mesmo imune, o golpe interrompe um resgate.
-            if (!IsNormal || Time.time < immuneUntil) return false;
+            if (condition.Value is PlayerCondition.KnockedOut or PlayerCondition.Carried) return false;
+            if (!thrownAtHead && (!IsNormal || Time.time < immuneUntil)) return false;
 
             impact.Value = velocity;
             headHit.Value = head;

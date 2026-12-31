@@ -11,3 +11,9 @@
 
 ## Anteriores (ver `Assets/_Project/README.md`)
 - M3 sem teste com 5 pessoas; ping alto não testado.
+
+## Descoberta e cabeçada (31/12/2026)
+- Cabeçada ignora imunidade: dá para manter alguém no chão arremessando em sequência.
+- Sentado na Kombi, a área de cabeça continua na altura de quem está em pé.
+- Cavar no ritmo sem texto pode ser difícil de descobrir; observar no teste jogado.
+- Sons são tons gerados por código.

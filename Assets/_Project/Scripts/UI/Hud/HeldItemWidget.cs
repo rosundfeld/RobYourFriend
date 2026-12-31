@@ -22,8 +22,7 @@ namespace RobYourFriend
             string value = held.Value > 0 ? $"R$ {held.Value}" : "OBJETO";
             titleText.text = heavy ? $"{value}  ·  PESADO" : value;
             controlsText.text = !large ? "[Segure clique] arremessar   [R] girar   [Roda] distância   [E] soltar"
-                : held.IsHelped ? "Em dupla! Andem juntos   [E] soltar"
-                : "Arrastando: chame outro ladrão   [E] soltar";
+                : "[E] soltar";
         }
     }
 }

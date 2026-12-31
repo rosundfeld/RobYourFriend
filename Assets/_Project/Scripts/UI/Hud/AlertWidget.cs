@@ -39,18 +39,17 @@ namespace RobYourFriend
 
         private void Prison(Player player)
         {
-            const string escape = "Espere um resgate ou fuja:\n[E] no buraco cava  ·  [E] no cabo pesca a chave";
             float left = player.Stun.PoliceSecondsLeft;
             if (left < 0f)
             {
-                Present("PRESO", escape);
+                Present("PRESO", string.Empty);
                 return;
             }
 
             CombatSettingsSO combat = player.Stun.Settings;
             int seconds = Mathf.CeilToInt(left);
             bool warning = left <= combat.policeWarningSeconds;
-            Present(warning ? "! A POLÍCIA ESTÁ CHEGANDO !" : "PRESO · POLÍCIA A CAMINHO", escape, Clock(seconds), danger: warning);
+            Present(warning ? "! A POLÍCIA ESTÁ CHEGANDO !" : "PRESO · POLÍCIA A CAMINHO", string.Empty, Clock(seconds), danger: warning);
             if (!warning || seconds == lastBeep) return;
 
             lastBeep = seconds;

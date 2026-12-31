@@ -151,12 +151,49 @@ namespace RobYourFriend.Tests
                 thrown.NetworkObject.Despawn();
             }
 
+            // Imune por ter saído da cela, e depois preso: a cabeçada vale do mesmo jeito.
+            foreach (bool imprisoned in new[] { false, true })
+            {
+                target.Stun.ServerReset();
+                Teleport(target, new Vector3(0f, 0f, 4f));
+                target.Stun.ServerImprison();
+                if (!imprisoned) target.Stun.ServerFree();
+                Assert.IsFalse(target.Stun.ServerKnockOut(Vector3.zero), "golpe comum passou");
+                yield return ThrowAt(thrower, new Vector3(0f, 1.45f, 1.5f), new Vector3(0f, 1.2f, 8f));
+                Assert.IsFalse(target.Stun.IsNormal, imprisoned ? "preso" : "imune");
+            }
+
+            // Para cima: cai na cabeça de quem jogou.
+            target.Stun.ServerReset();
+            Teleport(target, new Vector3(10f, 0f, -10f));
+            Vector3 above = thrower.transform.position + Vector3.up * 2.2f;
+            yield return ThrowAt(thrower, above, Vector3.up * 5f, 2f);
+            Assert.IsFalse(thrower.Stun.IsNormal, "a própria cabeça");
+            Assert.IsTrue(thrower.Stun.HeadHit);
+            thrower.Stun.ServerReset();
+
             target.Stun.ServerReset();
             Teleport(target, new Vector3(0f, 0f, 4f));
             GrabbableObject resting = Spawn("Loot/LootBox", new Vector3(0f, 2.05f, 4f));
             yield return new WaitForSeconds(1f);
             Assert.IsTrue(target.Stun.IsNormal, "objeto não arremessado nocauteou");
             resting.NetworkObject.Despawn();
+        }
+
+        private IEnumerator ThrowAt(Player thrower, Vector3 from, Vector3 velocity, float wait = 0.6f)
+        {
+            GrabbableObject thrown = Spawn("Loot/LootBox", from);
+            yield return Separate(thrown);
+            thrown.ServerGive(thrower.Interaction);
+            yield return new WaitForSeconds(0.3f);
+            thrown.ServerThrow(thrower, Vector3.forward, 1f);
+            Rigidbody body = thrown.GetComponent<Rigidbody>();
+            body.position = thrown.transform.position = from;
+            body.rotation = thrown.transform.rotation = Quaternion.identity;
+            body.linearVelocity = velocity;
+            body.angularVelocity = Vector3.zero;
+            yield return new WaitForSeconds(wait);
+            thrown.NetworkObject.Despawn();
         }
 
         [TearDown]

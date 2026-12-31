@@ -14,3 +14,7 @@
 
 ## Capturas
 `Screenshots/`: `NOME_LARGURAxALTURA.jpg`; `antes_*` é a interface anterior.
+
+## Descoberta e cabeçada (31/12/2026)
+17/17 PlayMode numa cópia do projeto, com cabeçada em imune, em preso e na própria cabeça.
+Pistas conferidas em renders do editor. Sons, textos novos e ricochete **não testados jogando**.

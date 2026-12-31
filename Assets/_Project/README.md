@@ -12,7 +12,8 @@ Combate: **um golpe válido nocauteia** (3 s caído, 1 s levantando, 1 s de imun
 - **Ferramentas do dono:** **1** pá, **2** Shotgun. São permanentes: ninguém rouba, larga ou deposita. Somem da mão enquanto ele está nocauteado, carregando alguém ou segurando um objeto (trocar de slot solta o objeto).
 - **Pá:** segure o esquerdo para carregar (1,5 s) e solte para golpear na horizontal. Só a carga completa nocauteia; incompleta só empurra.
 - **Shotgun:** esquerdo atira, **R** recarrega (3 s). Um tiro por recarga; trocar de ferramenta ou cair no meio perde a recarga e não devolve munição. Recomeça carregada a cada noite.
-- **Objeto arremessado:** na cabeça sempre nocauteia; no corpo só se pesar 5 kg ou mais (os leves empurram). Só o primeiro toque depois do arremesso conta.
+- **Objeto arremessado:** na cabeça **sempre** nocauteia: qualquer um, inclusive quem jogou (ricochete ou para cima), mesmo imune, preso ou levantando, até o objeto parar. No corpo só o primeiro toque conta, e só com 5 kg ou mais (os leves empurram).
+- **Descoberta:** a tela não explica soluções. Nada de texto novo dizendo como fugir ou carregar; a pista vai no cenário (`Clues` no prefab `Prison/Cell`, `TireTracks` na cena) e a resposta vem em som e movimento.
 - Para agarrar um ladrão caído, o dono só precisa estar sem objeto na mão.
 Ladrão carregado: alterne A e D para escapar.
 Cela (canto noroeste): o dono larga o ladrão dentro, sai e segura E na porta para trancar. Um ladrão livre, de mãos vazias, segura E na porta para soltar todos.

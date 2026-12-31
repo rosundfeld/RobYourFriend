@@ -85,10 +85,10 @@ namespace RobYourFriend
         {
             if (waiting) return "Explore o sítio enquanto a partida não começa";
             if (match.Phase == MatchPhase.Preparation)
-                return owner ? "Arme os sinos e escolha onde vigiar" : "Planejem a invasão";
+                return owner ? "Prepare a vigia" : "Planejem a invasão";
             if (owner) return PoliceCountdown() ?? "Proteja o sítio e prenda os ladrões";
-            if (player.Stun.IsImprisoned) return "Saia da cela";
-            return match.EscapeOpen ? "TUDO ENTREGUE! Fujam de Kombi pelo portão" : "Leve o saque até a zona da Kombi";
+            if (player.Stun.IsImprisoned) return "Você está preso";
+            return match.EscapeOpen ? "TUDO ENTREGUE! Hora de fugir" : "Encham a Kombi";
         }
     }
 }

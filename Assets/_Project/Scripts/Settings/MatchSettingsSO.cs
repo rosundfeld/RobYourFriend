@@ -42,6 +42,12 @@ namespace RobYourFriend
         [Tooltip("Cadeado reforçado (dono): vale a partida.")]
         [Min(0)] public int padlockCost = 250;
         [Min(0f)] public float padlockRescueSeconds = 7f;
+        [Tooltip("Sino no barbante (dono): fica a partida inteira onde for posto.")]
+        public Bell bellPrefab;
+        [Min(0)] public int bellCost = 100;
+        [Min(0)] public int maxBells = 4;
+        [Tooltip("Metros à frente do dono onde o sino é posto.")]
+        [Min(0f)] public float bellPlaceDistance = 1.2f;
 
         [Header("Cesta na Kombi")]
         [Tooltip("Em ordem crescente de distância. Vale a maior distância ultrapassada.")]

@@ -49,6 +49,8 @@ namespace RobYourFriend
             if (cell != null && cell.IsSpawned) statusText.text += CellText();
             if (kombi != null && kombi.IsSpawned) statusText.text += LootText();
             statusText.text += VanText();
+            if (localPlayer.Role == PlayerRole.Owner && MatchManager.Instance != null && MatchManager.Instance.BellStock > 0)
+                statusText.text += $"\n3 arma um sino à sua frente ({MatchManager.Instance.BellStock})";
             if (MatchManager.Instance != null) statusText.text += MatchText(MatchManager.Instance);
         }
 
@@ -121,7 +123,9 @@ namespace RobYourFriend
             bool owned = isOwner ? match.HasPadlock : match.HasSpoon;
             string item = isOwner ? "Cadeado reforçado (resgate mais lento)" : "Colher de sopa (cava mais rápido)";
             string state = owned ? "COMPRADO" : $"R$ {match.PriceFor(localPlayer.Role)}, tecla 1";
-            return $"\nCaixa R$ {match.CashFor(localPlayer.Role)}\n{item}: {state}";
+            string text = $"\nCaixa R$ {match.CashFor(localPlayer.Role)}\n{item}: {state}";
+            if (isOwner) text += $"\nSino no barbante: R$ {match.BellPrice}, tecla 2 ({match.BellsOwned}/{match.MaxBells})";
+            return text;
         }
 
         private static string EscapedText(MatchManager match) =>

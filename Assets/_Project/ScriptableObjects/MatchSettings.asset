@@ -31,6 +31,10 @@ MonoBehaviour:
   spoonDigMultiplier: 2
   padlockCost: 250
   padlockRescueSeconds: 7
+  bellPrefab: {fileID: 7670873338957125135, guid: 382607647948ee1468945187c06b7023, type: 3}
+  bellCost: 100
+  maxBells: 4
+  bellPlaceDistance: 1.2
   basketTiers:
   - name: Bom arremesso
     minDistance: 3

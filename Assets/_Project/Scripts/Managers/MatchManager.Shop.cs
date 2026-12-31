@@ -5,7 +5,7 @@ using UnityEngine;
 namespace RobYourFriend
 {
     /// <summary>
-    /// Loja entre as noites (GDD 11 e 12). Caixas separadas do saque, um item por lado.
+    /// Loja entre as noites (GDD 11 e 12). Caixas separadas do saque, um item de ladrão e dois do dono.
     /// Só o servidor paga e vende.
     /// </summary>
     public partial class MatchManager
@@ -37,20 +37,23 @@ namespace RobYourFriend
             return spoonUser == digger.NetworkObjectId ? settings.spoonDigMultiplier : 1f;
         }
 
-        /// <summary>Compra o item do próprio lado.</summary>
-        public void Buy() => BuyRpc();
+        /// <summary>Compra um item do próprio lado, pela tecla na loja. O dono tem o 1 (cadeado) e o 2 (sino).</summary>
+        public void Buy(int slot = 1) => BuyRpc(slot);
 
         private void UpdateShopInput()
         {
-            if (Phase == MatchPhase.Shop && GameInput.Instance != null && GameInput.Instance.GetPressedSlot() == 1) Buy();
+            if (GameInput.Instance == null) return;
+            int slot = Phase == MatchPhase.Shop ? GameInput.Instance.GetPressedSlot() : 0;
+            if (slot > 0) Buy(slot);
+            if (GameInput.Instance.WasPlacePressed()) PlaceBell();
         }
 
         [Rpc(SendTo.Server)]
-        private void BuyRpc(RpcParams rpcParams = default)
+        private void BuyRpc(int slot, RpcParams rpcParams = default)
         {
-            if (Phase != MatchPhase.Shop) return;
-            if (!NetworkManager.ConnectedClients.TryGetValue(rpcParams.Receive.SenderClientId, out NetworkClient buyer)) return;
-            if (buyer.PlayerObject == null || !buyer.PlayerObject.TryGetComponent(out Player player)) return;
+            if (Phase != MatchPhase.Shop || !TryGetSender(rpcParams, out Player player)) return;
+            if (slot == 2) ServerBuyBell(player);
+            if (slot != 1) return;
 
             bool isOwner = player.Role == PlayerRole.Owner;
             NetworkVariable<int> cash = isOwner ? ownerCash : thiefCash;
@@ -62,8 +65,16 @@ namespace RobYourFriend
             item.Value = true;
         }
 
+        private bool TryGetSender(RpcParams rpcParams, out Player player)
+        {
+            player = null;
+            return NetworkManager.ConnectedClients.TryGetValue(rpcParams.Receive.SenderClientId, out NetworkClient sender)
+                   && sender.PlayerObject != null && sender.PlayerObject.TryGetComponent(out player);
+        }
+
         private void ServerResetShop()
         {
+            ServerResetBells();
             thiefCash.Value = ownerCash.Value = 0;
             spoon.Value = padlock.Value = false;
             spoonUser = NoPlayer;

@@ -64,12 +64,14 @@ namespace RobYourFriend
         public override void OnNetworkDespawn()
         {
             if (Instance == this) Instance = null;
+            ClearBells();
         }
 
         private void Update()
         {
             if (!IsSpawned) return;
             UpdateShopInput();
+            SyncBells();
             if (!IsServer) return;
 
             escapeOpen.Value = Phase == MatchPhase.Night && (forceEscape || (lootSpawner != null && lootSpawner.AllDelivered));
@@ -93,6 +95,7 @@ namespace RobYourFriend
             if (Phase == MatchPhase.Night)
             {
                 ServerTrackCaptures();
+                ServerCheckBells();
                 ServerUpdatePolice();
             }
 

@@ -18,6 +18,7 @@ namespace RobYourFriend
         Rooster,
         Engine,
         Starter,
+        Bell,
     }
 
     /// <summary>
@@ -27,7 +28,7 @@ namespace RobYourFriend
     public static class Sfx
     {
         private const int SampleRate = 22050;
-        private static readonly AudioClip[] Clips = new AudioClip[14];
+        private static readonly AudioClip[] Clips = new AudioClip[15];
 
         public static AudioClip Clip(SfxKind kind)
         {
@@ -54,6 +55,7 @@ namespace RobYourFriend
             SfxKind.Rooster => Tone("Rooster", 0.9f, 500f, 1100f),
             SfxKind.Engine => Loop("Engine", 55f, 1f),
             SfxKind.Starter => Loop("Starter", 110f, 9f),
+            SfxKind.Bell => Tone("Bell", 0.8f, 1600f, 1580f),
             _ => Tone("Head", 0.25f, 700f, 180f),
         };
 

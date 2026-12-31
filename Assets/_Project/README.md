@@ -25,12 +25,15 @@ Testar o Ragdoll sozinho: como ladrão e host, em Play, no componente `PlayerStu
 
 ## Loja (P1)
 
-Entre uma noite e outra, depois do placar, há 60 s de loja. Cada lado tem um caixa próprio (não mexe no saque), que zera a cada partida. Tecla **1** compra.
+Entre uma noite e outra, depois do placar, há 60 s de loja. Cada lado tem um caixa próprio (não mexe no saque), que zera a cada partida. Tecla **1** compra (o dono compra o sino com **2**).
 
 | Lado | Item | R$ | Efeito |
 |---|---|---|---|
 | Ladrões | Colher de sopa | 250 | Vale a noite seguinte; o primeiro preso que cavar cava 2× mais rápido |
 | Dono | Cadeado reforçado | 250 | Vale a partida; o resgate pela porta leva 7 s em vez de 4 |
+| Dono | Sino no barbante (até 4) | 100 | **3** arma à frente; toca quando um ladrão passa em pé; fica a partida inteira |
+
+O desenho, a área que dispara (BoxCollider) e o alcance do som (AudioSource) se ajustam em `Prefabs/Traps/Bell`.
 
 Renda por noite: ladrões 200 + 35% do roubado; dono 300 + 15% do que sobrou + 5% do roubado + 50 por ladrão preso. Quem está atrás do ritmo da meta ganha +150. Código em `MatchManager.Shop.cs`; números em `MatchSettings`.
 

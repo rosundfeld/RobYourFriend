@@ -14,6 +14,7 @@ namespace RobYourFriend.Tests
     {
         private MatchSettingsSO settings;
         private string originalSettings;
+        private GameObject floor;
 
         [UnityTest]
         public IEnumerator PaysAndSells()
@@ -24,6 +25,9 @@ namespace RobYourFriend.Tests
             settings.nightSeconds = 30f;
             settings.resultsSeconds = 0.3f;
             settings.shopSeconds = 3f;
+            floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floor.transform.position = new Vector3(0f, -0.5f, 0f);
+            floor.transform.localScale = new Vector3(40f, 1f, 40f);
 
             yield return Connect();
             Player owner = host.LocalClient.PlayerObject.GetComponent<Player>();
@@ -58,10 +62,12 @@ namespace RobYourFriend.Tests
             view.Buy();
             view.Buy();
             match.Buy();
-            yield return WaitFor(() => view.HasSpoon && view.HasPadlock, "compras");
+            match.Buy(2);
+            view.Buy(2); // Ladrão não compra sino.
+            yield return WaitFor(() => view.HasSpoon && view.HasPadlock && view.BellStock == 1, "compras");
             yield return new WaitForSeconds(0.3f);
             Assert.AreEqual(100, view.CashFor(PlayerRole.Thief), "cobrou duas vezes");
-            Assert.AreEqual(100, view.CashFor(PlayerRole.Owner));
+            Assert.AreEqual(0, view.CashFor(PlayerRole.Owner));
             Assert.AreEqual(settings.padlockRescueSeconds, match.RescueSeconds(4f));
 
             Assert.AreEqual(settings.spoonDigMultiplier, match.ServerDigSpeed(thief));
@@ -71,12 +77,40 @@ namespace RobYourFriend.Tests
 
             yield return WaitFor(() => match.Night == 2 && match.Phase == MatchPhase.Night, "segunda noite");
             Assert.IsTrue(match.HasPadlock, "o cadeado vale a partida");
+
+            // Sino: armado pelo dono, toca uma vez a cada passagem do ladrão, nas duas telas.
+            view.PlaceBell(); // Ladrão não arma.
+            match.PlaceBell();
+            match.PlaceBell(); // Sem estoque.
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(1, view.BellsPlaced);
+            Assert.AreEqual(0, view.BellStock);
+            Assert.AreEqual(0, view.Rings, "tocou sozinho");
+
+            Player walker = client.LocalClient.PlayerObject.GetComponent<Player>();
+            Vector3 line = owner.transform.position + owner.transform.forward * settings.bellPlaceDistance;
+            Teleport(walker, line);
+            yield return WaitFor(() => view.Rings == 1, "tocar");
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(1, view.Rings, "parado em cima não repete");
+            Teleport(walker, line + Vector3.right * 5f);
+            yield return new WaitForSeconds(0.3f);
+            Teleport(walker, line);
+            yield return WaitFor(() => view.Rings == 2, "tocar de novo");
         }
 
         [TearDown]
         public void Restore()
         {
             if (settings != null) EditorJsonUtility.FromJsonOverwrite(originalSettings, settings);
+            Object.DestroyImmediate(floor);
+        }
+
+        private static void Teleport(Player player, Vector3 position)
+        {
+            player.Controller.enabled = false;
+            player.transform.position = position;
+            player.Controller.enabled = true;
         }
     }
 }

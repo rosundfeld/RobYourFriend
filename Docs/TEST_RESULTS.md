@@ -29,3 +29,11 @@ Pistas conferidas em renders do editor. Sons, textos novos e ricochete **não te
 **Não testado jogando** nem com ping.
 
 **Validação (31/12/2026):** galinheiro, balde e galinha testados e validados jogando, segundo o usuário.
+
+## Mapa 100×100 e carga da Kombi (31/12/2026)
+21/21 PlayMode numa cópia: mesma seed repete o mapa; 300 seeds com rota a pé até as portas, rota para o veículo até pátio e portão, espaçamento mínimo, saque longe da entrega e perto da cela; milho sem colisor, deita e levanta; carga sincroniza no cliente. Conferido em render.
+**Não testado jogando:** dirigir, desempenho, tempo de transporte, defesa do dono, segundo jogador montando o mapa.
+
+## Porão com a cela (31/12/2026)
+22/22 PlayMode numa cópia: um CharacterController igual ao do jogador desce pelo alçapão e sai pela entrada externa, e volta, nas quatro rotações da casa; a cela acompanha a casa; o térreo não conta como cela; 300 seeds com cela dentro da casa e recorte do chão correto.
+**Sem teste automático:** prender, resgatar, cavar e pescar com a cela no porão em jogo; dono carregando alguém na escada; dois jogadores.

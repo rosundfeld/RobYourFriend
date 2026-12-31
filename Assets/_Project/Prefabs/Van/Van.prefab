@@ -220,6 +220,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2596826592275815627}
+  - component: {fileID: 7932665110432002441}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -249,6 +250,29 @@ Transform:
   - {fileID: 6659079543667768219}
   m_Father: {fileID: 6608699692561119656}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7932665110432002441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2143897067211950462}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a6b7d6bade850f4a8323ce05ae88041, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RobYourFriend::RobYourFriend.VanCargo
+  sources:
+  - {fileID: 8160614329271990643, guid: 4a4bbe7af9389654aa731ba65d5ff651, type: 3}
+  - {fileID: 8531296758292235224, guid: b034e86ec55c51d4f934f87db078de31, type: 3}
+  - {fileID: 8160614329271990643, guid: 099c41ff542f6f94abd2bd0997a6b818, type: 3}
+  - {fileID: 8160614329271990643, guid: e34668d8514c9554aba46cf4c6be9686, type: 3}
+  - {fileID: 2381242767386548502, guid: ad281ae1f774a5046bbd0bfe9a697f70, type: 3}
+  origin: {x: -0.63, y: 1.06, z: -1.5}
+  spacing: {x: 0.42, y: 0.32, z: 0.35}
+  grid: {x: 4, y: 2}
+  layers: 5
+  itemSize: 0.32
 --- !u!1 &2486321736370892054
 GameObject:
   m_ObjectHideFlags: 0

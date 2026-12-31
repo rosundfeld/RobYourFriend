@@ -47,6 +47,8 @@ namespace RobYourFriend.Tests
             Assert.IsTrue(held.IsHeld);
             yield return WaitFor(() => client.SpawnManager.SpawnedObjects.TryGetValue(kombi.NetworkObjectId,
                 out NetworkObject copy) && copy.GetComponent<Kombi>().Total == value, "total no cliente");
+            yield return WaitFor(() => client.SpawnManager.SpawnedObjects[kombi.NetworkObjectId]
+                .GetComponent<Kombi>().Delivered == 1, "carga no cliente");
 
             owner.ServerSetRole(PlayerRole.Owner);
             owner.Controller.enabled = false;

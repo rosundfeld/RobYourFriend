@@ -23,3 +23,8 @@ recarga e carga da pá não mudaram. Carregamento técnico (Relay) não mudou; a
 - Cavar: toda batida raspa, a certa soa funda e um tique marca a próxima. Sons só locais: o dono não ouve.
 - Cabeçada ignora imunidade, cela e fase (`ServerKnockOut(..., thrownAtHead: true)`); pá, Shotgun e Kombi não.
 - Preso desmaiado não pode ser carregado, senão sairia pela grade no ombro de um colega.
+
+## Mapa sorteado (31/12/2026)
+Só a seed vai pela rede; cada máquina monta construções e cobertura (não são objetos de rede). Saque continua criado pelo servidor. Posições sorteadas com vão mínimo e conferidas numa grade de 1 m.
+Milho deita por código em cada tela (um componente por canteiro), sem rede. A carga da Kombi vem de uma lista de valores sincronizada pela área de entrega.
+O porão é parte do prefab da casa. O chão da cena é substituído em tempo de execução por pedaços que contornam os recortes; a cela continua sendo o objeto de rede da cena e cada máquina a posiciona pela seed.

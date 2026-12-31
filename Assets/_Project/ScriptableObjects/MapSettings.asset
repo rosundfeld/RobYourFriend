@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e8419da7b6f19148a919ef5335730bb, type: 3}
+  m_Name: MapSettings
+  m_EditorClassIdentifier: RobYourFriend::RobYourFriend.MapSettingsSO
+  fixedSeed: 0
+  size: 100
+  center: {x: 0, y: 0, z: 0}
+  thiefStart: {x: 30, y: 0, z: -44}
+  vanStart: {x: 38, y: 0, z: -42}
+  dropZone: {x: 38, y: 0, z: -38}
+  gateX: 38
+  buildingGap: 12
+  houseRing: 6
+  ringFromCenter: {x: 16, y: 37}
+  maxFromHouse: 40
+  yardSize: 20
+  roadWidth: 8
+  minLootDistance: 32
+  minValuableDistance: 48
+  house: {fileID: 5666164982021412435, guid: b5b1754946329f046946cef25c6f1c46, type: 3}
+  garage: {fileID: 4733798112144967511, guid: 81ec6707d466c9440a8a185a1f6a954f, type: 3}
+  barn: {fileID: 3162903020326645932, guid: 4873cdb063e17494d88f0da6e9ea5152, type: 3}
+  crates: {fileID: 1665744187819401299, guid: be125e0ab6d000d4796313bffcf6fc79, type: 3}
+  crateCount: 30
+  tree: {fileID: 5495049101045340147, guid: 4df5b9a6e8d9b6044a429336d02b2777, type: 3}
+  treeCount: 30
+  cornPatch: {fileID: 3571364280126217903, guid: 30b85b3b7d835424cb34d75bc03f4336, type: 3}
+  cornCount: 45
+  path: {fileID: 8052672158707693346, guid: 8b5d3fd1d68ba094fbf730d823916ff9, type: 3}
+  small:
+    house: 4
+    garage: 2
+    barn: 2
+    yard: 2
+  medium:
+    house: 3
+    garage: 3
+    barn: 3
+    yard: 1
+  large:
+    house: 3
+    garage: 6
+    barn: 1
+    yard: 0

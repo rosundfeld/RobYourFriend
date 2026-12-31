@@ -361,7 +361,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 120356024
+  GlobalObjectIdHash: 3385988759
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -493,8 +493,8 @@ MonoBehaviour:
   fleeDistance: 3
   fleeSpeed: 4.5
   lookAhead: 0.6
-  movementPenalty: 0.3
-  struggleIntensity: 0.35
+  movementPenalty: 0.445
+  struggleIntensity: 0.542
   struggleFrequency: 2
   cackleSeconds: 1.5
   maxThrowSpeed: 5

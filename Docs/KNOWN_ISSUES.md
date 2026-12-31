@@ -29,3 +29,14 @@
 - A poça de 5 m pode passar por baixo de uma parede fina; do outro lado também escorrega.
 - Arremessada ou derramada já encostada no chão: a galinha pousa após 0,8 s e o balde após 1,5 s.
 - O mapa não tem rampas; o alinhamento à inclinação nunca foi visto em jogo.
+
+## Mapa sorteado
+- Muro fechado e uma só saída: não há vários pontos de invasão. Construções sem teto, tranca ou janelas.
+- A validação de rota é numa grade de 1 m; não mede o raio de curva da Kombi nem a largura para carga em dupla.
+- Distâncias, contagens e raio das construções são chutes iniciais, sem teste de balanceamento.
+- Milharal é um objeto por pé (cerca de 1.100): medir o FPS; se pesar, trocar por shader.
+- Carga da Kombi mostra até 40 itens e identifica o item pelo valor.
+- Em jogo livre, quem estiver onde nasce uma construção fica preso até a noite começar.
+- Porão: o teste de escada usa um boneco sem carga; carregar um ladrão pela escada não foi conferido.
+- Porão: a casa não tem teto, então a luz do dia entra pelo alçapão. Caminhos de terra podem passar por cima da entrada externa.
+- Porão: a voz e os sons atravessam o piso (não há oclusão).

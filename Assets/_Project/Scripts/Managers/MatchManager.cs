@@ -59,11 +59,16 @@ namespace RobYourFriend
         /// <summary>Fora disso ninguém acumula Zonzeira nem deposita saque.</summary>
         public bool IsPlaying => Phase is MatchPhase.Waiting or MatchPhase.Night;
 
-        public override void OnNetworkSpawn() => Instance = this;
+        public override void OnNetworkSpawn()
+        {
+            Instance = this;
+            SpawnMap();
+        }
 
         public override void OnNetworkDespawn()
         {
             if (Instance == this) Instance = null;
+            mapSeed.OnValueChanged -= OnMapSeed;
             ClearBells();
             ClearSoaps();
         }
@@ -139,6 +144,7 @@ namespace RobYourFriend
             if (!IsServer || Phase is not (MatchPhase.Waiting or MatchPhase.Finished)) return;
             if (!HasRole(PlayerRole.Owner) || !HasRole(PlayerRole.Thief)) return;
 
+            ServerNewMap();
             kombi.ServerReset();
             ServerResetShop();
             night.Value = 1;
@@ -222,7 +228,10 @@ namespace RobYourFriend
             foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
             {
                 if (spawnPoints.Length == 0 || !playerObject.TryGetComponent(out Player player)) continue;
-                player.TeleportRpc(spawnPoints[index++ % spawnPoints.Length].position);
+                // O dono começa na porta de casa: a Kombi dos ladrões fica do outro lado do mapa.
+                player.TeleportRpc(player.Role == PlayerRole.Owner && map != null && map.Layout != null
+                    ? map.Layout.OwnerStart + Vector3.up * 0.1f
+                    : spawnPoints[index++ % spawnPoints.Length].position);
             }
 
             Enter(MatchPhase.Preparation, settings.preparationSeconds);

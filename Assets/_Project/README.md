@@ -165,3 +165,8 @@ Scripts/
 - **Galinhas:** nascem nos `ChickenPoint` do objeto `Coop` da cena (`LootSpawner`). Fuga e valor no prefab `Loot/Chicken`. Não contam para liberar a Kombi.
 - **Balde (dono):** **3** na loja compra, **4** põe na mão, arremessar derrama no chão. A poça (`Traps/SoapPuddle`, desenhada com raio 1) derruba quem entrar nela; raio, tempo caído, camada de chão, preço e limite em `MatchSettings` > Loja.
 - **Galinha acordada:** no colo do ladrão se debate (mais lento e puxando para os lados), voa pouco e bica quem arremessou. **Tiro ou pá do dono:** desmaia até a partida acabar. Ajustes no prefab `Loot/Chicken` (Chicken Resistance, Arremesso e bicada).
+
+## Mapa sorteado
+**Kombi** é o veículo (`Van`); a classe `Kombi` é o círculo de entrega.
+`ScriptableObjects/MapSettings`: seed (`fixedSeed`), tamanho e posições fixas, espaçamento, pátio, distâncias do saque, prefabs e pesos. Mudou tamanho ou posição: objeto `Map` > "Ajustar cena ao tamanho" e salvar a cena. Peças em `Prefabs/Map`; a carga visível é o `VanCargo` no prefab `Van/Van`.
+A cela fica no porão: o prefab `Prefabs/Map/House` tem o térreo, o porão, as duas escadas, `CellAnchor` (onde a cela vai) e `Ground Holes` (recortes do chão). Se mover parede ou escada, ajuste os dois. Anda-se na `Ramp`; os degraus são só visuais.

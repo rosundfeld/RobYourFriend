@@ -20,14 +20,18 @@ namespace RobYourFriend
         [Header("Ajuste")]
         [Tooltip("Raio da zona, em metros, a partir deste objeto.")]
         [SerializeField] private float radius = 2.5f;
+        [Tooltip("Onde o saque entregue aparece arrumado. Vazio: não aparece.")]
+        [SerializeField] private VanCargo cargo;
 
         private readonly NetworkVariable<int> total = new();
+        private readonly NetworkList<int> delivered = new(); // Valor de cada saque entregue na partida.
         private readonly Collider[] found = new Collider[64];
         // Tempo de cada saque dentro da zona; o segundo é o rascunho do quadro atual.
         private Dictionary<GrabbableObject, float> inside = new();
         private Dictionary<GrabbableObject, float> next = new();
 
         public int Total => total.Value;
+        public int Delivered => delivered.Count;
         /// <summary>Servidor: valor do saque entregue nesta noite, sem bônus.</summary>
         public int StolenTonight { get; private set; }
         public int Goal => settings.lootGoal;
@@ -37,6 +41,7 @@ namespace RobYourFriend
         private void Update()
         {
             if (!IsSpawned) return;
+            SyncCargo();
 
             // Na fuga o dono pode chegar até a Kombi.
             if (MatchManager.Instance == null || !MatchManager.Instance.EscapeOpen) KeepOwnerOut();
@@ -51,6 +56,7 @@ namespace RobYourFriend
             if (!IsServer) return;
 
             total.Value = 0;
+            delivered.Clear();
             StolenTonight = 0;
             inside.Clear();
         }
@@ -89,10 +95,19 @@ namespace RobYourFriend
                 int bonus = tier < 0 ? 0 : Mathf.RoundToInt(loot.Value * settings.basketTiers[tier].bonus);
                 total.Value += loot.Value + bonus;
                 StolenTonight += loot.Value;
+                delivered.Add(loot.Value);
                 DepositRpc(loot.Value, bonus, tier, loot.ThrowerClientId);
                 loot.NetworkObject.Despawn(); // Sumiu: não há como contar duas vezes nem recuperar.
             }
             (inside, next) = (next, inside);
+        }
+
+        // Vale também para quem entrou depois: a lista chega inteira.
+        private void SyncCargo()
+        {
+            if (cargo == null) return;
+            if (cargo.Count > delivered.Count) cargo.Clear();
+            while (cargo.Count < delivered.Count) cargo.Add(delivered[cargo.Count]);
         }
 
         // Cesta: foi arremessado e o primeiro toque já foi dentro da zona (bater fora e rolar não vale).

@@ -1,4 +1,7 @@
+using System;
+using System.Threading.Tasks;
 using Unity.Netcode;
+using Unity.Services.Multiplayer;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,6 +18,7 @@ namespace RobYourFriend
         [Header("Elementos")]
         [SerializeField] private GameObject menuPanel;
         [SerializeField] private GameObject crosshair;
+        [Tooltip("Código da sala, para Entrar.")]
         [SerializeField] private InputField addressField;
         [SerializeField] private Toggle ownerToggle;
         [SerializeField] private Button hostButton;
@@ -32,6 +36,9 @@ namespace RobYourFriend
             disconnectButton.onClick.AddListener(connectionManager.Disconnect);
             Player.OnLocalPlayerSpawned += Player_OnLocalPlayerSpawned;
             Player.OnLocalPlayerDespawned += Player_OnLocalPlayerDespawned;
+            // O campo veio da conexão por IP: a cena ainda traz o endereço preenchido.
+            addressField.text = string.Empty;
+            if (addressField.placeholder is Text placeholder) placeholder.text = "Código da sala";
             ShowMenu(true);
         }
 
@@ -51,22 +58,39 @@ namespace RobYourFriend
             disconnectButton.gameObject.SetActive(visible);
         }
 
-        private void OnHostClicked()
-        {
-            connectionManager.WantsOwner = ownerToggle.isOn;
-            ShowResult(connectionManager.StartHost(), "Criando partida...");
-        }
+        private void OnHostClicked() => Connect(connectionManager.HostAsync, "Criando sala...");
 
         private void OnJoinClicked()
         {
-            connectionManager.WantsOwner = ownerToggle.isOn;
-            ShowResult(connectionManager.StartClient(addressField.text), "Conectando...");
+            string code = addressField.text;
+            if (string.IsNullOrWhiteSpace(code)) statusText.text = "Digite o código da sala.";
+            else Connect(() => connectionManager.JoinAsync(code), "Entrando na sala...");
         }
 
-        private void ShowResult(bool started, string message)
+        private async void Connect(Func<Task> connect, string message)
         {
-            statusText.text = started ? message : "Não foi possível iniciar (porta em uso?).";
-            SetButtons(!started);
+            connectionManager.WantsOwner = ownerToggle.isOn;
+            statusText.text = message;
+            SetButtons(false);
+            try
+            {
+                await connect();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"Não conectou: {exception}");
+                if (statusText == null) return;
+                statusText.text = Describe(exception);
+                SetButtons(true);
+            }
+        }
+
+        private static string Describe(Exception exception)
+        {
+            string reason = NetworkManager.Singleton.DisconnectReason;
+            if (reason != null && reason.Contains(ConnectionManager.RoomFullReason)) return ConnectionManager.RoomFullReason;
+            if (exception is SessionException { Error: SessionError.SessionNotFound }) return "Nenhuma sala com esse código.";
+            return "Não foi possível conectar (ver Console).";
         }
 
         private void NetworkManager_OnClientStopped(bool wasHost)

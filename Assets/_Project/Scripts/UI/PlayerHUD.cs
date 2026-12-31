@@ -15,6 +15,7 @@ namespace RobYourFriend
 
         private Player localPlayer;
         private PlayerGrabber grabber;
+        private ConnectionManager connection;
         private OwnerInventory inventory;
         private string notice;
         private float noticeUntil;
@@ -24,6 +25,7 @@ namespace RobYourFriend
             Player.OnLocalPlayerSpawned += Player_OnLocalPlayerSpawned;
             Player.OnLocalPlayerDespawned += Player_OnLocalPlayerDespawned;
             statusText.text = string.Empty;
+            connection = FindAnyObjectByType<ConnectionManager>();
             Kombi.OnDeposit += Kombi_OnDeposit;
             // Com o corte padrão, a dica da cela empurrava a linha do vencedor para fora.
             statusText.verticalOverflow = VerticalWrapMode.Overflow;
@@ -41,12 +43,15 @@ namespace RobYourFriend
         {
             if (localPlayer == null) return;
 
-            statusText.text = Status();
+            statusText.text = RoomText() + Status();
             statusText.text += HandsText();
             if (cell != null && cell.IsSpawned) statusText.text += CellText();
             if (kombi != null && kombi.IsSpawned) statusText.text += LootText();
             if (MatchManager.Instance != null) statusText.text += MatchText(MatchManager.Instance);
         }
+
+        private string RoomText() => connection == null || connection.RoomCode.Length == 0
+            ? string.Empty : $"Sala {connection.RoomCode} · {connection.VoiceStatus}\n";
 
         private string Status()
         {

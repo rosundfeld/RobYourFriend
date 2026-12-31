@@ -3,7 +3,7 @@
 ## Como jogar
 1. Abrir `Scenes/Game.unity` e apertar Play.
 2. Segundo jogador: `Window > Multiplayer > Play Mode`, ativar um Virtual Player.
-3. Em uma janela "Criar partida (Host)", na outra "Entrar".
+3. Em uma janela "Criar partida (Host)", na outra cole o código da sala e clique em "Entrar" (o código é copiado sozinho ao criar e aparece no alto do texto do HUD). Precisa de internet.
 
 Marque "Jogar como Dono" antes de criar ou entrar (um dono por partida).
 
@@ -21,6 +21,15 @@ Partida: o host aperta **Enter**. São 3 noites com preparação (ladrões parad
 Kombi (canto sudeste): saque solto inteiro na zona por 1 s é depositado e some. Arremesso cujo **primeiro toque** é dentro da zona é cesta: fica preso na zona e ganha bônus pela distância (>3 m 5%, >8 m 10%, >15 m 20%). Meta: R$ 5.000. O dono não entra na zona.
 
 Testar o Ragdoll sozinho: como ladrão e host, em Play, no componente `PlayerStun` do seu Player use o menu "Testar nocaute (host)".
+
+## Sala e voz (M3)
+Configuração única, por quem é dono do projeto na Unity:
+1. `Edit > Project Settings > Services`: entrar na conta e ligar o projeto a um projeto da Unity Cloud.
+2. No painel (cloud.unity.com), ativar o **Vivox** nesse projeto.
+
+- A sala usa Lobby + Relay (`MultiplayerService`, sessões): não há mais conexão por IP. Os testes PlayMode continuam em 127.0.0.1, sem os serviços.
+- A voz é um canal posicional do Vivox por sala (`VoiceChat`): microfone sempre aberto, sem abafamento por parede, sem grito e sem walkie-talkie.
+- Se a voz falhar, o jogo continua e o HUD mostra "Voz: indisponível".
 
 ## Manipulação física
 - O objeto continua com física no servidor. `PhysicsHold` é um controlador PD (mola e amortecimento) com teto de força e torque; o dono do personagem só envia direção, distância e rotação (`PlayerGrabber`).
@@ -60,7 +69,8 @@ Testar o Ragdoll sozinho: como ladrão e host, em Play, no componente `PlayerStu
 | Faixas e bônus de cesta | `ScriptableObjects/MatchSettings` > Cesta na Kombi |
 | Cores dos jogadores | prefab `Player` > `PlayerVisual` |
 | Posição do corpo carregado no ombro | prefab `Player` > `CarryPoint` |
-| Máximo de jogadores, porta, tempo de busca ao entrar, pontos de nascimento | cena > `ConnectionManager` |
+| Máximo de jogadores, pontos de nascimento | cena > `ConnectionManager` |
+| Alcance e queda do volume da voz | cena > `ConnectionManager` > Voz |
 | Quais objetos nascem e onde | cena > `LootSpawner` |
 | Ping simulado | cena > `NetworkManager` > `Network Simulator` (valores pequenos, ~15 ms, já pesam) |
 
@@ -74,7 +84,7 @@ Scripts/
   Interaction/  IInteractable, ITool
   Loot/         GrabbableObject, PhysicsHold, Sfx, Kombi (depósito e cesta)
   Prison/       Cell (trancar e resgatar)
-  Managers/     ConnectionManager, LootSpawner, MatchManager (noites e vencedor)
+  Managers/     ConnectionManager, VoiceChat, LootSpawner, MatchManager (noites e vencedor)
   Network/      OwnerNetworkTransform
   Settings/     PlayerSettingsSO
   UI/           ConnectionUI, PlayerHUD

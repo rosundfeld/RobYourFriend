@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: MatchSettings
   m_EditorClassIdentifier: RobYourFriend::RobYourFriend.MatchSettingsSO
   nights: 3
-  preparationSeconds: 30
+  preparationSeconds: 20
   nightSeconds: 420
-  resultsSeconds: 20
+  resultsSeconds: 10
   lootGoal: 5000
   depositSeconds: 1
   escapeBonus: 200
-  shopSeconds: 60
+  shopSeconds: 35
   thiefBaseIncome: 200
   thiefStolenShare: 0.35
   ownerBaseIncome: 300

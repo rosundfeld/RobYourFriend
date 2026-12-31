@@ -9,10 +9,10 @@ namespace RobYourFriend
         [Header("Noites")]
         [Min(1)] public int nights = 3;
         [Tooltip("Antes de cada noite: ladrões parados no ponto de nascimento.")]
-        [Min(0f)] public float preparationSeconds = 30f;
+        [Min(0f)] public float preparationSeconds = 20f;
         [Min(1f)] public float nightSeconds = 420f;
         [Tooltip("Placar entre uma noite e outra.")]
-        [Min(0f)] public float resultsSeconds = 20f;
+        [Min(0f)] public float resultsSeconds = 10f;
 
         [Header("Saque")]
         [Tooltip("Total depositado na Kombi, em reais, para os ladrões vencerem.")]
@@ -25,7 +25,7 @@ namespace RobYourFriend
         [Min(0)] public int escapeBonus = 200;
 
         [Header("Loja")]
-        [Min(0f)] public float shopSeconds = 60f;
+        [Min(0f)] public float shopSeconds = 35f;
         [Tooltip("Caixa por noite (GDD 11). Ladrões: base + fração do roubado.")]
         [Min(0)] public int thiefBaseIncome = 200;
         [Range(0f, 1f)] public float thiefStolenShare = 0.35f;

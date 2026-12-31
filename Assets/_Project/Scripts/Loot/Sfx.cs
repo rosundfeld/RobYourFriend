@@ -25,6 +25,7 @@ namespace RobYourFriend
         Clink,
         Squawk,
         Slip,
+        Bark,
     }
 
     /// <summary>
@@ -68,6 +69,7 @@ namespace RobYourFriend
             SfxKind.Clink => Tone("Clink", 0.2f, 2400f, 1900f),
             SfxKind.Squawk => Tone("Squawk", 0.35f, 900f, 1500f),
             SfxKind.Slip => Tone("Slip", 0.3f, 900f, 200f),
+            SfxKind.Bark => Tone("Bark", 0.18f, 420f, 170f),
             _ => Tone("Head", 0.25f, 700f, 180f),
         };
 

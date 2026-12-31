@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -43,9 +44,13 @@ namespace RobYourFriend
 
             int bells = Match != null ? Match.BellStock : 0;
             int soaps = Match != null ? Match.SoapStock : 0;
-            bellSlot.gameObject.SetActive(bells + soaps > 0);
-            bellText.text = bells > 0 && soaps > 0 ? $"3 SINO ×{bells}\n4 BALDE ×{soaps}"
-                : bells > 0 ? $"3  SINO ×{bells}" : $"4  BALDE ×{soaps}";
+            bool dog = Match != null && Match.HasDogToPost;
+            bellSlot.gameObject.SetActive(bells + soaps > 0 || dog);
+            var traps = new List<string>(3);
+            if (bells > 0) traps.Add($"3 SINO ×{bells}");
+            if (soaps > 0) traps.Add($"4 BALDE ×{soaps}");
+            if (dog) traps.Add("5 CACHORRO");
+            bellText.text = string.Join("\n", traps);
 
             reloadBar.SetOrHide(inventory.IsReady && isShotgun && shotgun.IsReloading ? shotgun.ReloadProgress : -1f);
             stateText.text = !inventory.IsReady ? "Mãos ocupadas"

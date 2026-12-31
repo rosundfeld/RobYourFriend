@@ -40,3 +40,8 @@
 - Porão: o teste de escada usa um boneco sem carga; carregar um ladrão pela escada não foi conferido.
 - Porão: a casa não tem teto, então a luz do dia entra pelo alçapão. Caminhos de terra podem passar por cima da entrada externa.
 - Porão: a voz e os sons atravessam o piso (não há oclusão).
+
+## Cachorro de guarda
+- Sem navegação: desvio simples, não sobe a escada do porão e pode empacar em construções (volta ao posto após 10 s).
+- Na loja, a tecla 4 compra o cachorro e também tira da loja um balde em estoque (a tecla 3 já faz o mesmo com o sino).
+- Raio, velocidade, descanso e preço são chutes iniciais, sem balanceamento.

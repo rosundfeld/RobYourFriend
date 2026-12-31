@@ -125,6 +125,21 @@ namespace RobYourFriend.Tests
             Assert.Less(Mathf.Abs(puddle.transform.position.y), 0.05f, "fora do chão");
             Assert.AreEqual(settings.soapRadius, puddle.transform.localScale.x, 0.01f);
 
+            // Cachorro: um por partida, só do dono, solto uma vez.
+            thief.Stun.ServerReset();
+            Cash(match, "ownerCash", 1000);
+            Invoke(match, "ServerBuyDog", thief);
+            Assert.IsFalse(match.HasDog, "ladrão comprou");
+            Invoke(match, "ServerBuyDog", owner);
+            Invoke(match, "ServerBuyDog", owner);
+            Assert.AreEqual(1000 - settings.dogCost, match.CashFor(PlayerRole.Owner), "cobrou duas vezes");
+            match.PlaceDog();
+            match.PlaceDog();
+            yield return WaitFor(() => Object.FindObjectsByType<GuardDog>(FindObjectsSortMode.None).Length == 2, "cachorro nas duas telas");
+            Assert.IsFalse(match.HasDogToPost);
+            Invoke(match, "ServerResetDog");
+            yield return WaitFor(() => Object.FindObjectsByType<GuardDog>(FindObjectsSortMode.None).Length == 0, "sumir");
+
             // Entrando pela borda, andando devagar, escorrega.
             thief.Stun.ServerReset();
             Vector3 center = puddle.transform.position;

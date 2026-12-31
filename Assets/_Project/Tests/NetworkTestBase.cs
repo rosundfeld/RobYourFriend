@@ -97,6 +97,7 @@ namespace RobYourFriend.Tests
             manager.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = LoadPrefab("Match/MatchManager") });
             manager.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = LoadPrefab("Loot/Chicken") });
             manager.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = LoadPrefab("Loot/SoapBucket") });
+            manager.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = LoadPrefab("Traps/GuardDog") });
             return manager;
         }
     }

@@ -183,6 +183,9 @@ namespace RobYourFriend
             if (Squawks) SoundRpc(SfxKind.Squawk);
         }
 
+        /// <summary>Servidor: som que sai do objeto, ouvido por todos.</summary>
+        public void ServerSound(SfxKind kind) => SoundRpc(kind);
+
         /// <summary>Servidor: põe o objeto na mão, agarrado pelo centro.</summary>
         public void ServerGive(PlayerInteraction player) => ServerGive(player, body.worldCenterOfMass);
 

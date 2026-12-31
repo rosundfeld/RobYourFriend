@@ -222,6 +222,7 @@ namespace RobYourFriend
             allArrested.Value = false;
             policeArrival = 0d;
             Dawn();
+            ServerDogGoHome();
             if (lootSpawner != null) lootSpawner.ServerRespawn(night.Value >= settings.nights, night.Value == 1);
 
             int index = 0;

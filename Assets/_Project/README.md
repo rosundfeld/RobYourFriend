@@ -49,6 +49,7 @@ Entre uma noite e outra, depois do placar, há 35 s de loja. Cada lado tem um ca
 | Ladrões | Colher de sopa | 250 | Vale a noite seguinte; o primeiro preso que cavar cava 2× mais rápido |
 | Dono | Cadeado reforçado | 250 | Vale a partida; o resgate pela porta leva 7 s em vez de 4 |
 | Dono | Sino no barbante (até 4) | 100 | **3** arma à frente; toca quando um ladrão passa em pé; fica a partida inteira |
+| Dono | Cachorro de guarda (1) | 350 | **5** solta à frente; ali fica o posto, a partida inteira |
 
 O desenho, a área que dispara (BoxCollider) e o alcance do som (AudioSource) se ajustam em `Prefabs/Traps/Bell`.
 
@@ -165,6 +166,9 @@ Scripts/
 - **Galinhas:** nascem nos `ChickenPoint` do objeto `Coop` da cena (`LootSpawner`). Fuga e valor no prefab `Loot/Chicken`. Não contam para liberar a Kombi.
 - **Balde (dono):** **3** na loja compra, **4** põe na mão, arremessar derrama no chão. A poça (`Traps/SoapPuddle`, desenhada com raio 1) derruba quem entrar nela; raio, tempo caído, camada de chão, preço e limite em `MatchSettings` > Loja.
 - **Galinha acordada:** no colo do ladrão se debate (mais lento e puxando para os lados), voa pouco e bica quem arremessou. **Tiro ou pá do dono:** desmaia até a partida acabar. Ajustes no prefab `Loot/Chicken` (Chicken Resistance, Arremesso e bicada).
+
+## Cachorro de guarda
+`GuardDog` (prefab `Traps/GuardDog`, criado por `MatchManager.Dog.cs`): persegue ladrão em pé na área, derruba e descansa; no colo do ladrão late; arremessado, morde o dono se pousar perto. Levado pelo dono e solto, muda de posto. Raio, velocidades, descanso e desenho no prefab; preço em `MatchSettings` > Loja. Limitação: anda em linha reta com desvio simples, sem navegação: não sobe a escada do porão e pode demorar a contornar construções (volta ao posto sozinho após 10 s preso).
 
 ## Mapa sorteado
 **Kombi** é o veículo (`Van`); a classe `Kombi` é o círculo de entrega.

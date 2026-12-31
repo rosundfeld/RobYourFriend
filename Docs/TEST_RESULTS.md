@@ -37,3 +37,6 @@ Pistas conferidas em renders do editor. Sons, textos novos e ricochete **não te
 ## Porão com a cela (31/12/2026)
 22/22 PlayMode numa cópia: um CharacterController igual ao do jogador desce pelo alçapão e sai pela entrada externa, e volta, nas quatro rotações da casa; a cela acompanha a casa; o térreo não conta como cela; 300 seeds com cela dentro da casa e recorte do chão correto.
 **Sem teste automático:** prender, resgatar, cavar e pescar com a cela no porão em jogo; dono carregando alguém na escada; dois jogadores.
+
+## Cachorro de guarda (31/12/2026, `feat/p1-guard-dog`)
+23/23 PlayMode numa cópia do projeto: persegue e derruba o ladrão, descansa, fica no colo, morde o dono se arremessado perto, volta ao posto; compra só do dono, uma vez. **Não testado jogando** nem com ping; painel da loja com 4 itens não conferido visualmente; sem teste para latido, mudança de posto e contorno de construções.

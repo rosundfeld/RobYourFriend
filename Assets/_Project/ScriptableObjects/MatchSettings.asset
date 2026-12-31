@@ -46,6 +46,8 @@ MonoBehaviour:
   bellCost: 100
   maxBells: 4
   bellPlaceDistance: 1.2
+  dogPrefab: {fileID: 4178604403175287381, guid: 1c5f2dfe73ed500448c7f201194d95d9, type: 3}
+  dogCost: 350
   basketTiers:
   - name: Bom arremesso
     minDistance: 3

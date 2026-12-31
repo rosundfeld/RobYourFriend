@@ -63,6 +63,10 @@ namespace RobYourFriend
         [Tooltip("Metros à frente do dono onde o sino é posto.")]
         [Min(0f)] public float bellPlaceDistance = 1.2f;
 
+        [Tooltip("Cachorro de guarda (dono): um por partida. Comportamento ajustado no prefab.")]
+        public GuardDog dogPrefab;
+        [Min(0)] public int dogCost = 350;
+
         [Header("Cesta na Kombi")]
         [Tooltip("Em ordem crescente de distância. Vale a maior distância ultrapassada.")]
         public BasketTier[] basketTiers =

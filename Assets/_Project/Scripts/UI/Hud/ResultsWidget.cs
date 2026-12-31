@@ -17,6 +17,9 @@ namespace RobYourFriend
         [Tooltip("Só o dono.")]
         [SerializeField] private GameObject thirdItem;
         [SerializeField] private Text thirdItemText;
+        [Tooltip("Só o dono.")]
+        [SerializeField] private GameObject fourthItem;
+        [SerializeField] private Text fourthItemText;
         [SerializeField] private Text nextText;
 
         public override void Refresh(Player player)
@@ -76,6 +79,11 @@ namespace RobYourFriend
             if (owner)
                 thirdItemText.text = Item(3, $"Balde ensaboado ({match.SoapsOwned}/{match.MaxSoaps})", "depois, pegue com [4] e arremesse",
                     match.SoapPrice, cash, match.SoapsOwned >= match.MaxSoaps ? "NO LIMITE" : null);
+
+            fourthItem.SetActive(owner);
+            if (owner)
+                fourthItemText.text = Item(4, "Cachorro de guarda", "depois, solte com [5]",
+                    match.DogPrice, cash, match.HasDog ? "COMPRADO" : null);
         }
 
         private static string Item(int key, string name, string effect, int price, int cash, string state) =>

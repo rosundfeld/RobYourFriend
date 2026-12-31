@@ -14,3 +14,5 @@ Branch `feat/discovery-ux`: descoberta sem instruções e cabeçada sem exceçã
 Branch `feat/map-procedural`: mapa 100×100 sorteado por partida e saque visível na Kombi, não validados jogando.
 
 Cela movida para o porão da casa (31/12/2026); não validada jogando.
+
+Branch `feat/p1-guard-dog` (saída de `feat/map-procedural`): cachorro de guarda no lugar do ganso, testado só por testes automáticos.

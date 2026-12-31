@@ -25,6 +25,43 @@ namespace RobYourFriend
 
         private readonly NetworkVariable<PlayerRole> role = new();
         private Vector3? pendingTeleport;
+        /// <summary>Altura do corpo agachado.</summary>
+        public const float CrouchHeight = 1.15f;
+        private const float StandHeight = 1.8f;
+        private readonly NetworkVariable<bool> crouching = new(writePerm: NetworkVariableWritePermission.Owner);
+
+        /// <summary>Agachado passa por cima do sino sem tocar, e a cabeça fica mais baixa.</summary>
+        public bool IsCrouching => crouching.Value && playerStun.IsNormal;
+
+        /// <summary>Só o dono do personagem. Só levanta se houver espaço.</summary>
+        public void SetCrouching(bool down)
+        {
+            if (!IsOwner || crouching.Value == down) return;
+            if (!down && Physics.CheckCapsule(transform.position + Vector3.up * CrouchHeight,
+                    transform.position + Vector3.up * (StandHeight - characterController.radius),
+                    characterController.radius * 0.9f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                && IsUnderCeiling()) return;
+            crouching.Value = down;
+        }
+
+        private bool IsUnderCeiling()
+        {
+            foreach (RaycastHit hit in Physics.SphereCastAll(transform.position + Vector3.up * 0.6f,
+                         characterController.radius * 0.9f, Vector3.up, StandHeight - 0.6f - characterController.radius,
+                         Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                if (hit.collider.GetComponentInParent<Player>() != this) return true;
+            return false;
+        }
+
+        private void ApplyStance()
+        {
+            float height = IsCrouching ? CrouchHeight : StandHeight;
+            if (Mathf.Approximately(characterController.height, height)) return;
+
+            characterController.height = height;
+            characterController.center = Vector3.up * (height / 2f);
+            playerVisual.transform.localScale = new Vector3(1f, height / StandHeight, 1f);
+        }
 
         public PlayerRole Role => role.Value;
         public PlayerCamera Camera => playerCamera;
@@ -78,6 +115,7 @@ namespace RobYourFriend
         // Se o corpo ainda está mole quando o pedido chega, espera levantar.
         private void LateUpdate()
         {
+            if (IsSpawned) ApplyStance();
             if (pendingTeleport is not { } position || !characterController.enabled || Van.IsSeated(this)) return;
 
             pendingTeleport = null;

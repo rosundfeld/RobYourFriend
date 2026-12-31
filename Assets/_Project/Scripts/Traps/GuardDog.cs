@@ -186,7 +186,10 @@ namespace RobYourFriend
         // Só ladrão em pé, solto, dentro da área e com a partida correndo.
         private bool IsIntruder(Player player) =>
             player != null && player.Role == PlayerRole.Thief && player.Stun.IsNormal && !player.Stun.IsImprisoned
-            && !Van.IsSeated(player) && (MatchManager.Instance == null || MatchManager.Instance.IsPlaying)
+            && !Van.IsSeated(player)
+            // Agachado só é farejado de perto.
+            && (!player.IsCrouching || Vector3.Distance(player.transform.position, transform.position) < 3f)
+            && (MatchManager.Instance == null || MatchManager.Instance.IsPlaying)
             && Flat(player.transform.position - home) <= guardRadius;
 
         private void Bite(Player player)

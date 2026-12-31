@@ -73,6 +73,9 @@ namespace RobYourFriend
         public bool WasPlacePressed() => Keyboard.current != null && Keyboard.current.digit3Key.wasPressedThisFrame;
         public bool WasPlaceSoapPressed() => Keyboard.current != null && Keyboard.current.digit4Key.wasPressedThisFrame;
         public bool WasPlaceDogPressed() => Keyboard.current != null && Keyboard.current.digit5Key.wasPressedThisFrame;
+        public bool IsCrouchHeld() => Keyboard.current != null
+            && (Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.cKey.isPressed);
+        public bool IsRadioHeld() => Keyboard.current != null && Keyboard.current.vKey.isPressed;
         public bool IsKeyTurnHeld() => Keyboard.current != null && Keyboard.current.fKey.isPressed;
         public bool WasKeyTurnPressed() => Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame;
         /// <summary>Marcha da Kombi apertada neste quadro: 1, N ou R.</summary>

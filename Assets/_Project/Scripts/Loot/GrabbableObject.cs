@@ -44,6 +44,12 @@ namespace RobYourFriend
         [SerializeField, Min(0f)] private float crowSeconds;
         [Tooltip("Galinha: cacareja alto ao ser pega e ao bater em algo.")]
         [SerializeField] private bool squawks;
+        [Tooltip("Frágil: cada pancada forte tira 25% do valor, até sobrar 25%.")]
+        [SerializeField] private bool fragile;
+
+        private const float BreakSpeed = 6f;
+        private readonly NetworkVariable<int> cracks = new();
+        private float nextCrackTime; // Servidor.
 
         private readonly NetworkVariable<ulong> holderId = new(NoHolder);
         private readonly NetworkVariable<ulong> helperId = new(NoHolder); // Segundo ladrão no objeto grande.
@@ -77,7 +83,8 @@ namespace RobYourFriend
         public PlayerInteraction Helper => helper;
         public bool IsHelped => helperId.Value != NoHolder;
         public LootSize Size => size;
-        public int Value => value;
+        public int Value => fragile ? Mathf.RoundToInt(value * Mathf.Max(0.25f, 1f - 0.25f * cracks.Value)) : value;
+        public bool IsFragile => fragile;
         /// <summary>Raio aproximado, para não encostar o objeto na câmera.</summary>
         public float Radius { get; private set; }
 
@@ -464,6 +471,12 @@ namespace RobYourFriend
             if (!IsSpawned || !IsServer) return;
 
             float speed = collision.relativeVelocity.magnitude;
+            if (fragile && !IsHeld && speed >= BreakSpeed && cracks.Value < 3 && Time.time >= nextCrackTime)
+            {
+                nextCrackTime = Time.time + 0.5f;
+                cracks.Value++;
+                SoundRpc(SfxKind.Scrape);
+            }
             if (speed >= SoundMinSpeed && Time.time >= nextSoundTime)
             {
                 nextSoundTime = Time.time + SoundInterval;

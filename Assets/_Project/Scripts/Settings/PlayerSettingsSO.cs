@@ -18,6 +18,9 @@ namespace RobYourFriend
         [Min(0f)] public float ownerWalkSpeed = 4.5f;
         [Min(0f)] public float ownerSprintSpeed = 5.5f;
 
+        [Header("Agachar (Ctrl)")]
+        [Range(0.1f, 1f)] public float crouchSpeed = 0.5f;
+
         [Header("Fôlego (só ladrões)")]
         [Min(0.5f)] public float staminaSeconds = 5f;
         [Min(0.5f)] public float staminaRecoverSeconds = 6f;

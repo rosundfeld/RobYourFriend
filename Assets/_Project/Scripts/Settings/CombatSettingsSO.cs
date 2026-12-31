@@ -59,6 +59,17 @@ namespace RobYourFriend
         [Range(0.1f, 1f)] public float ownerCarrySpeed = 0.75f;
         [Range(0.1f, 1f)] public float thiefCarrySpeed = 0.6f;
 
+        [Header("Empurrão e tapa (F)")]
+        [Min(0f)] public float shoveSpeed = 6f;
+        [Min(0.1f)] public float shoveCooldown = 1.5f;
+        [Tooltip("Quanto cada tapa tira do nocaute de um colega.")]
+        [Min(0f)] public float slapSeconds = 1.5f;
+        [Min(0.1f)] public float slapCooldown = 0.6f;
+
+        [Header("Puxar o pé (preso, F no dono pela grade)")]
+        [Min(0.1f)] public float pullFootSeconds = 1.5f;
+        [Min(0f)] public float pullFootCooldown = 20f;
+
         [Header("Cela")]
         [Tooltip("Segundos segurando E para o dono trancar.")]
         [Min(0.1f)] public float lockDuration = 1.5f;

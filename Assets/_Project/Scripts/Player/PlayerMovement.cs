@@ -68,10 +68,13 @@ namespace RobYourFriend
             Vector2 input = IsFrozen ? Vector2.zero : GameInput.Instance.GetMovementVector();
             Vector3 direction = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f);
             bool isOwner = player.Role == PlayerRole.Owner;
-            bool sprinting = GameInput.Instance.IsSprinting() && input != Vector2.zero && (isOwner || !exhausted);
+            player.SetCrouching(GameInput.Instance.IsCrouchHeld());
+            bool sprinting = !player.IsCrouching && GameInput.Instance.IsSprinting() && input != Vector2.zero
+                             && (isOwner || !exhausted);
             float speed = sprinting ? (isOwner ? settings.ownerSprintSpeed : settings.sprintSpeed)
                 : isOwner ? settings.ownerWalkSpeed : settings.walkSpeed;
             UpdateStamina(sprinting && !isOwner);
+            if (player.IsCrouching) speed *= settings.crouchSpeed;
             speed *= player.Carry.SpeedMultiplier;
             GrabbableObject held = player.Interaction.HeldObject;
             if (held != null) speed *= held.SpeedMultiplier(settings);
@@ -95,7 +98,7 @@ namespace RobYourFriend
 
         private void GameInput_OnJumpAction()
         {
-            if (characterController.enabled && characterController.isGrounded && player.Stun.IsNormal && !IsFrozen && !Van.IsSeated(player))
+            if (characterController.enabled && characterController.isGrounded && player.Stun.IsNormal && !player.IsCrouching && !IsFrozen && !Van.IsSeated(player))
                 verticalVelocity = Mathf.Sqrt(-2f * settings.gravity * settings.jumpHeight);
         }
     }

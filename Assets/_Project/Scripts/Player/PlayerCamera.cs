@@ -26,6 +26,7 @@ namespace RobYourFriend
         private Vector3 lastFollowPosition;
         private Vector3 riseFrom;
         private float riseStart = -10f;
+        private Vector3 crouchBlend;
 
         private void Awake()
         {
@@ -61,7 +62,10 @@ namespace RobYourFriend
                 lastFollowPosition = transform.position = followTarget.position + Vector3.up * 0.25f;
                 return;
             }
-            transform.localPosition = Vector3.Lerp(riseFrom, standingLocalPosition, (Time.time - riseStart) / RiseSeconds);
+            Vector3 eyes = standingLocalPosition;
+            if (player.IsCrouching) eyes.y -= 0.6f;
+            crouchBlend = Vector3.Lerp(crouchBlend == Vector3.zero ? eyes : crouchBlend, eyes, 12f * Time.deltaTime);
+            transform.localPosition = Vector3.Lerp(riseFrom, crouchBlend, (Time.time - riseStart) / RiseSeconds);
         }
 
         public void Activate() => SetActive(true);

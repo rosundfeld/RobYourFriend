@@ -10,3 +10,7 @@ Branch `feat/discovery-ux`: descoberta sem instruções e cabeçada sem exceçã
 - **Validado visualmente:** capturas em `Docs/Screenshots`, com estados forçados e só o host.
 - **Falta:** jogar com duas ou mais pessoas e validar a HUD no uso real.
 - **Planejado, não implementado:** loja física (STORE_PLAN.md).
+
+Branch `feat/map-procedural`: mapa 100×100 sorteado por partida e saque visível na Kombi, não validados jogando.
+
+Cela movida para o porão da casa (31/12/2026); não validada jogando.

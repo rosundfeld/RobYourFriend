@@ -58,7 +58,7 @@ namespace RobYourFriend
         private readonly NetworkVariable<bool> keyOnPeg = new(true);
 
         private Cell cell;
-        private Vector3 keyPegPosition;
+        private Vector3 keyPegLocal; // Relativa à cela, que muda de lugar com o mapa.
         private Vector3 holeSize;
 
         // Servidor.
@@ -98,10 +98,12 @@ namespace RobYourFriend
             && !player.Carry.IsCarrying && !cell.Contains(player.transform.position + Vector3.up * 0.9f)
             && dig.Value > 0f && IsNear(player, exitMound);
 
+        private Vector3 KeyPeg => transform.TransformPoint(keyPegLocal);
+
         private void Awake()
         {
             cell = GetComponent<Cell>();
-            keyPegPosition = key.position;
+            keyPegLocal = transform.InverseTransformPoint(key.position);
             holeSize = holeVisual.localScale;
         }
 
@@ -368,7 +370,7 @@ namespace RobYourFriend
         {
             // O gancho pegando e a chave caindo se ouvem.
             if (hooked.Value && !wasHooked) Sfx.Play(SfxKind.Clink, keyRing.position, 0.6f);
-            if (!keyOnPeg.Value && wasKeyOnPeg) Sfx.Play(SfxKind.Clink, keyPegPosition, 1f);
+            if (!keyOnPeg.Value && wasKeyOnPeg) Sfx.Play(SfxKind.Clink, KeyPeg, 1f);
             wasHooked = hooked.Value;
             wasKeyOnPeg = keyOnPeg.Value;
 
@@ -377,7 +379,7 @@ namespace RobYourFriend
             holeVisual.localScale = Vector3.Scale(holeSize, new Vector3(grown, 1f, grown));
 
             key.gameObject.SetActive(keyOnPeg.Value);
-            key.position = Vector3.Lerp(keyPegPosition, keyHand.position, pull.Value);
+            key.position = Vector3.Lerp(KeyPeg, keyHand.position, pull.Value);
 
             bool fishing = fisherId.Value != Nobody;
             fishingPole.gameObject.SetActive(fishing);

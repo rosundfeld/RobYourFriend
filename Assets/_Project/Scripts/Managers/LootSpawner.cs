@@ -13,6 +13,8 @@ namespace RobYourFriend
         [Tooltip("Prefabs usados em rodízio. Todos precisam estar na lista de Network Prefabs.")]
         [SerializeField] private GrabbableObject[] lootPrefabs;
         [SerializeField] private Transform[] spawnPoints;
+        [Tooltip("Com mapa sorteado, os pontos acima só dizem quantos saques nascem.")]
+        [SerializeField] private MapGenerator map;
         [Tooltip("Galo de Ouro: nasce só na última noite.")]
         [SerializeField] private GrabbableObject finalNightPrefab;
         [SerializeField] private Transform finalNightPoint;
@@ -58,7 +60,7 @@ namespace RobYourFriend
                 chickens.RemoveAt(i);
             }
             SpawnLoot();
-            if (finalNight && finalNightPrefab != null) Spawn(finalNightPrefab, finalNightPoint);
+            if (finalNight && finalNightPrefab != null) Spawn(finalNightPrefab, RoosterPosition, finalNightPoint.rotation);
         }
 
         /// <summary>Servidor: tudo o que nasceu nesta noite já sumiu na Kombi.</summary>
@@ -76,17 +78,41 @@ namespace RobYourFriend
         {
             if (chickenPrefab != null)
                 for (int i = chickens.Count; i < chickenPoints.Length; i++)
-                    chickens.Add(Create(chickenPrefab, chickenPoints[i]));
+                    chickens.Add(Create(chickenPrefab, chickenPoints[i].position, chickenPoints[i].rotation));
             if (lootPrefabs.Length == 0) return;
 
-            for (int i = 0; i < spawnPoints.Length; i++) Spawn(lootPrefabs[i % lootPrefabs.Length], spawnPoints[i]);
+            Vector3[] drawn = null;
+            if (map != null && map.Layout != null)
+            {
+                var sizes = new LootSize[spawnPoints.Length];
+                for (int i = 0; i < sizes.Length; i++) sizes[i] = lootPrefabs[i % lootPrefabs.Length].Size;
+                drawn = map.Layout.LootPositions(sizes);
+            }
+
+            for (int i = 0; i < spawnPoints.Length; i++)
+                Spawn(lootPrefabs[i % lootPrefabs.Length], drawn != null ? drawn[i] : spawnPoints[i].position,
+                    spawnPoints[i].rotation);
         }
 
-        private void Spawn(GrabbableObject prefab, Transform point) => spawned.Add(Create(prefab, point));
-
-        private GrabbableObject Create(GrabbableObject prefab, Transform point)
+        // Galo de Ouro: em cima do último ponto da casa, quando há mapa sorteado.
+        private Vector3 RoosterPosition
         {
-            GrabbableObject loot = Instantiate(prefab, point.position, point.rotation);
+            get
+            {
+                if (map != null && map.Layout != null)
+                    foreach (MapLayout.Placement building in map.Layout.Buildings)
+                        if (building.Prefab.Region == MapRegion.House)
+                            return building.World(building.Prefab.LootSpots[^1]) + Vector3.up;
+                return finalNightPoint.position;
+            }
+        }
+
+        private void Spawn(GrabbableObject prefab, Vector3 position, Quaternion rotation) =>
+            spawned.Add(Create(prefab, position, rotation));
+
+        private GrabbableObject Create(GrabbableObject prefab, Vector3 position, Quaternion rotation)
+        {
+            GrabbableObject loot = Instantiate(prefab, position, rotation);
             loot.NetworkObject.Spawn(true);
             SpawnedValue += loot.Value;
             return loot;

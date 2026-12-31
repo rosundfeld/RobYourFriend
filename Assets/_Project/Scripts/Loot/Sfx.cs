@@ -15,6 +15,9 @@ namespace RobYourFriend
         Swing,
         Head,
         Ready,
+        Rooster,
+        Engine,
+        Starter,
     }
 
     /// <summary>
@@ -24,14 +27,17 @@ namespace RobYourFriend
     public static class Sfx
     {
         private const int SampleRate = 22050;
-        private static readonly AudioClip[] Clips = new AudioClip[11];
+        private static readonly AudioClip[] Clips = new AudioClip[14];
 
-        public static void Play(SfxKind kind, Vector3 position, float volume = 0.5f)
+        public static AudioClip Clip(SfxKind kind)
         {
             int index = (int)kind;
             if (Clips[index] == null) Clips[index] = Create(kind);
-            AudioSource.PlayClipAtPoint(Clips[index], position, volume);
+            return Clips[index];
         }
+
+        public static void Play(SfxKind kind, Vector3 position, float volume = 0.5f) =>
+            AudioSource.PlayClipAtPoint(Clip(kind), position, volume);
 
         private static AudioClip Create(SfxKind kind) => kind switch
         {
@@ -45,8 +51,27 @@ namespace RobYourFriend
             SfxKind.Reload => Tone("Reload", 0.15f, 900f, 500f),
             SfxKind.Swing => Tone("Swing", 0.2f, 500f, 150f),
             SfxKind.Ready => Tone("Ready", 0.1f, 1200f, 1200f),
+            SfxKind.Rooster => Tone("Rooster", 0.9f, 500f, 1100f),
+            SfxKind.Engine => Loop("Engine", 55f, 1f),
+            SfxKind.Starter => Loop("Starter", 110f, 9f),
             _ => Tone("Head", 0.25f, 700f, 180f),
         };
+
+        // Um segundo que emenda em si mesmo: dente de serra pulsando (frequências inteiras).
+        private static AudioClip Loop(string name, float hertz, float pulses)
+        {
+            var samples = new float[SampleRate];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float t = i / (float)SampleRate;
+                float wave = Mathf.Repeat(t * hertz, 1f) * 2f - 1f;
+                float beat = 0.6f + 0.4f * Mathf.Sin(2f * Mathf.PI * pulses * t);
+                samples[i] = wave * beat * 0.5f;
+            }
+            AudioClip clip = AudioClip.Create(name, samples.Length, 1, SampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
 
         private static AudioClip Noise(string name, float seconds)
         {

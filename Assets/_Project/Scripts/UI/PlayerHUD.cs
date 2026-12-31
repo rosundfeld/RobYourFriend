@@ -19,6 +19,7 @@ namespace RobYourFriend
         private OwnerInventory inventory;
         private string notice;
         private float noticeUntil;
+        private int lastBeep;
 
         private void Awake()
         {
@@ -47,6 +48,7 @@ namespace RobYourFriend
             statusText.text += HandsText();
             if (cell != null && cell.IsSpawned) statusText.text += CellText();
             if (kombi != null && kombi.IsSpawned) statusText.text += LootText();
+            statusText.text += VanText();
             if (MatchManager.Instance != null) statusText.text += MatchText(MatchManager.Instance);
         }
 
@@ -61,10 +63,31 @@ namespace RobYourFriend
                 PlayerCondition.KnockedOut => "NOCAUTEADO" + StruggleText(),
                 PlayerCondition.Carried => "CARREGADO! Alterne A e D para escapar" + StruggleText(),
                 PlayerCondition.GettingUp => "Levantando...",
-                _ when localPlayer.Stun.IsImprisoned => "PRESO! Espere um resgate ou fuja",
+                _ when localPlayer.Stun.IsInPoliceCustody => "A POLÍCIA CHEGOU! VOCÊ FOI PRESO!",
+                _ when localPlayer.Stun.IsImprisoned => "PRESO! Espere um resgate ou fuja" + PoliceText(),
                 _ when isOwner => localPlayer.Carry.IsCarrying ? "DONO: E larga o ladrão" : "DONO",
                 _ => "LADRÃO",
             };
+        }
+
+        private string PoliceText()
+        {
+            float left = localPlayer.Stun.PoliceSecondsLeft;
+            if (left < 0f) return string.Empty;
+
+            CombatSettingsSO combat = localPlayer.Stun.Settings;
+            int seconds = Mathf.CeilToInt(left);
+            string text = left > combat.policeSeconds - 3f
+                ? $"A POLÍCIA CHEGA EM {combat.policeSeconds:0} SEGUNDOS!"
+                : $"TEMPO PARA ESCAPAR: 00:{seconds:00}";
+            if (left > combat.policeWarningSeconds) return "\n" + text;
+
+            if (seconds != lastBeep)
+            {
+                lastBeep = seconds;
+                Sfx.Play(SfxKind.Ready, localPlayer.Interaction.ViewPoint.position, 1f);
+            }
+            return $"\n<color=red><size={statusText.fontSize * 3 / 2}>{text}</size></color>";
         }
 
         // O dono só vê o total no fim da noite (GDD M8).
@@ -83,12 +106,49 @@ namespace RobYourFriend
             {
                 MatchPhase.Preparation => $"\n{round}: preparação {clock}",
                 MatchPhase.Night => $"\n{round}: {clock} até amanhecer",
-                MatchPhase.Results => $"\nAmanheceu! Próxima noite em {clock}",
-                MatchPhase.Finished => "\n" + (match.ThievesWon
+                MatchPhase.Results => (match.Escaped > 0 ? EscapedText(match) : match.AllArrested ? "\nTODOS PRESOS!" : "\nAmanheceu!") + $" Próxima noite em {clock}",
+                MatchPhase.Finished => (match.Escaped > 0 ? EscapedText(match) : match.AllArrested ? "\nTODOS PRESOS!" : string.Empty) + "\n" + (match.ThievesWon
                     ? "OS LADRÕES VENCERAM! Meta de saque batida"
                     : $"O DONO VENCEU! As {match.Nights} noites acabaram antes da meta") + StartHint(match),
                 _ => StartHint(match),
             };
+        }
+
+        private static string EscapedText(MatchManager match) =>
+            $"\nFUGA! {match.Escaped} ladrão(ões) na Kombi: +R$ {match.EscapeBonus}";
+
+        private string VanText()
+        {
+            Van van = Van.Instance;
+            if (van == null || !van.IsSpawned) return string.Empty;
+
+            string text = string.Empty;
+            bool thief = localPlayer.Role == PlayerRole.Thief;
+            if (thief && EscapeExit.Instance != null && !Van.IsSeated(localPlayer)
+                && EscapeExit.Instance.IsAtBarrier(localPlayer.transform.position))
+                text += "\nVOCÊ SÓ PODE FUGIR DE KOMBI!";
+
+            if (localPlayer.Interaction.TryAim(out RaycastHit aim) && van.KnockedTarget(localPlayer, aim.collider) != null)
+                text += "\nE tira o ladrão da Kombi";
+
+            int seat = van.SeatOf(localPlayer);
+            if (seat < 0)
+            {
+                if (thief && MatchManager.Instance != null && MatchManager.Instance.EscapeOpen)
+                    text += "\nTUDO ENTREGUE! Fujam de Kombi";
+                if (van.CanEnter(localPlayer) && localPlayer.Interaction.TryAim(out RaycastHit hit)
+                    && van.KnockedTarget(localPlayer, hit.collider) == null && hit.collider.GetComponentInParent<Van>() != null)
+                    text += "\nPressione E para entrar na Kombi";
+                return text;
+            }
+
+            string gear = van.Gear switch { VanGear.First => "1", VanGear.Reverse => "R", _ => "N" };
+            if (seat != Van.DriverSeat)
+                return text + (van.IsWheelFree ? "\nF assume o volante, E desce" : "\nPassageiro. E desce");
+            if (!van.EngineOn)
+                return text + (van.Ignition > 0f ? $"\nVirando a chave {van.Ignition:P0}" : "\nMotor desligado: segure F na chave. E desce");
+            return text + $"\nMarcha [{gear}]  (1, N, R)" + (van.Gear == VanGear.Neutral
+                ? "\nEngate uma marcha" : "\nW acelera, S freia, A/D vira");
         }
 
         private static string StartHint(MatchManager match) =>
@@ -144,6 +204,8 @@ namespace RobYourFriend
                 {
                     return text + "\n" + ForceBar(grabber.Charge);
                 }
+                if (held.Size == LootSize.Large)
+                    return text + (held.IsHelped ? "\nEm dupla! Andem juntos, E solta" : "\nPESADO! Arrastando: chame outro ladrão. E solta");
                 string weight = held.Mass >= interaction.Settings.heavyMass ? "PESADO! " : string.Empty;
                 return text + $"\n{weight}Segure o esquerdo para arremessar, R gira, roda aproxima, E solta";
             }

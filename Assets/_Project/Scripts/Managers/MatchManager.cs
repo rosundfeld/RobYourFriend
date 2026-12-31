@@ -27,6 +27,7 @@ namespace RobYourFriend
         [SerializeField] private Kombi kombi;
         [SerializeField] private Cell cell;
         [SerializeField] private LootSpawner lootSpawner;
+        [SerializeField] private Van van;
         [Tooltip("Para onde os jogadores voltam no começo de cada noite.")]
         [SerializeField] private Transform[] spawnPoints;
 
@@ -34,14 +35,26 @@ namespace RobYourFriend
         private readonly NetworkVariable<int> night = new();
         private readonly NetworkVariable<int> secondsLeft = new();
         private readonly NetworkVariable<bool> thievesWon = new();
+        private readonly NetworkVariable<bool> escapeOpen = new();
+        private readonly NetworkVariable<int> escaped = new();
+        private readonly NetworkVariable<bool> allArrested = new();
 
         private float timer; // Servidor.
+        private bool forceEscape;
+        private double policeArrival; // Zero: há ladrão livre, sem contagem.
 
         public MatchPhase Phase => phase.Value;
         public int Night => night.Value;
         public int Nights => settings.nights;
         public int SecondsLeft => secondsLeft.Value;
         public bool ThievesWon => thievesWon.Value;
+        /// <summary>Todo o saque da noite foi entregue: a Kombi pode fugir.</summary>
+        public bool EscapeOpen => escapeOpen.Value;
+        /// <summary>Ladrões que fugiram na última noite encerrada.</summary>
+        public int Escaped => escaped.Value;
+        /// <summary>A última noite acabou com todos os ladrões levados pela polícia.</summary>
+        public bool AllArrested => allArrested.Value;
+        public int EscapeBonus => escaped.Value * settings.escapeBonus;
         /// <summary>Fora disso ninguém acumula Zonzeira nem deposita saque.</summary>
         public bool IsPlaying => Phase is MatchPhase.Waiting or MatchPhase.Night;
 
@@ -56,6 +69,8 @@ namespace RobYourFriend
         {
             if (!IsSpawned || !IsServer) return;
 
+            escapeOpen.Value = Phase == MatchPhase.Night && (forceEscape || (lootSpawner != null && lootSpawner.AllDelivered));
+
             if (Phase is MatchPhase.Waiting or MatchPhase.Finished)
             {
                 if (GameInput.Instance != null && GameInput.Instance.WasStartPressed()) ServerStartMatch();
@@ -66,12 +81,18 @@ namespace RobYourFriend
             if (!HasRole(PlayerRole.Owner))
             {
                 phase.Value = MatchPhase.Waiting;
+                escapeOpen.Value = false;
+                Dawn(); // Ninguém fica preso numa partida anulada.
                 return;
             }
 
-            if (Phase == MatchPhase.Night && kombi.IsGoalReached)
+            if (Phase == MatchPhase.Night) ServerUpdatePolice();
+
+            if (Phase == MatchPhase.Night && AreAllThievesInCustody())
             {
-                Finish(true);
+                allArrested.Value = true;
+                escaped.Value = 0;
+                EndNight();
                 return;
             }
 
@@ -84,12 +105,9 @@ namespace RobYourFriend
                 case MatchPhase.Preparation:
                     Enter(MatchPhase.Night, settings.nightSeconds);
                     break;
-                case MatchPhase.Night when night.Value >= settings.nights:
-                    Finish(false);
-                    break;
                 case MatchPhase.Night:
-                    Dawn();
-                    Enter(MatchPhase.Results, settings.resultsSeconds);
+                    escaped.Value = 0;
+                    EndNight();
                     break;
                 case MatchPhase.Results:
                     night.Value++;
@@ -106,14 +124,78 @@ namespace RobYourFriend
 
             kombi.ServerReset();
             night.Value = 1;
+            escaped.Value = 0;
             StartNight();
+        }
+
+        /// <summary>Servidor: a Kombi saiu do mapa com tantos ladrões dentro. Encerra a noite.</summary>
+        public void ServerEscape(int thieves)
+        {
+            // A fase muda aqui mesmo: o bônus não tem como ser pago duas vezes.
+            if (!IsServer || Phase != MatchPhase.Night || thieves <= 0) return;
+
+            escaped.Value = thieves;
+            kombi.ServerAddBonus(thieves * settings.escapeBonus);
+            EndNight();
+        }
+
+        // A meta só é conferida no fim da noite: fuga ou amanhecer.
+        private void EndNight()
+        {
+            escapeOpen.Value = false;
+            if (kombi.IsGoalReached) Finish(true);
+            else if (night.Value >= settings.nights) Finish(false);
+            else
+            {
+                Dawn();
+                Enter(MatchPhase.Results, settings.resultsSeconds);
+            }
+        }
+
+        /// <summary>Atalho de teste: menu do componente, em Play, durante a noite.</summary>
+        [ContextMenu("Liberar fuga (host)")]
+        private void DebugOpenEscape() => forceEscape = true;
+
+        // A polícia só vem quando não sobra ladrão solto; um que escape cancela a contagem.
+        private void ServerUpdatePolice()
+        {
+            float seconds = 0f;
+            bool allArrestedNow = true;
+            foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
+            {
+                if (!playerObject.TryGetComponent(out Player player) || player.Role != PlayerRole.Thief) continue;
+                seconds = player.Stun.Settings.policeSeconds;
+                allArrestedNow &= player.Stun.IsImprisoned;
+            }
+
+            if (seconds <= 0f || !allArrestedNow) policeArrival = 0d;
+            else if (policeArrival <= 0d) policeArrival = NetworkManager.ServerTime.Time + seconds;
+
+            foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
+                if (playerObject.TryGetComponent(out Player player) && player.Role == PlayerRole.Thief)
+                    player.Stun.ServerSetPoliceArrival(policeArrival);
+        }
+
+        private bool AreAllThievesInCustody()
+        {
+            bool any = false;
+            foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
+            {
+                if (!playerObject.TryGetComponent(out Player player) || player.Role != PlayerRole.Thief) continue;
+                if (!player.Stun.IsInPoliceCustody) return false;
+                any = true;
+            }
+            return any;
         }
 
         // Recomeço limpo: ninguém preso ou zonzo, saque reposto, todos no ponto de nascimento.
         private void StartNight()
         {
+            forceEscape = false;
+            allArrested.Value = false;
+            policeArrival = 0d;
             Dawn();
-            if (lootSpawner != null) lootSpawner.ServerRespawn();
+            if (lootSpawner != null) lootSpawner.ServerRespawn(night.Value >= settings.nights);
 
             int index = 0;
             foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
@@ -129,6 +211,7 @@ namespace RobYourFriend
         private void Dawn()
         {
             if (cell != null) cell.ServerReset();
+            if (van != null) van.ServerReset();
             foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
             {
                 if (!playerObject.TryGetComponent(out Player player)) continue;

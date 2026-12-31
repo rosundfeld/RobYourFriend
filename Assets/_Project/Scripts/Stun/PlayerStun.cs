@@ -22,6 +22,8 @@ namespace RobYourFriend
         private readonly NetworkVariable<PlayerCondition> condition = new();
 
         private readonly NetworkVariable<bool> imprisoned = new();
+        private readonly NetworkVariable<double> policeArrival = new(); // Hora do servidor; zero: sem contagem.
+        private readonly NetworkVariable<bool> inPoliceCustody = new();
 
         private float timer; // Tempo restante de nocaute ou de levantar (servidor).
         private float lastHitTime;
@@ -34,6 +36,11 @@ namespace RobYourFriend
         public Vector3 Impact => impact.Value;
         public bool HeadHit => headHit.Value;
         public bool IsImprisoned => imprisoned.Value;
+        /// <summary>O prazo acabou: não há mais resgate nem fuga nesta noite.</summary>
+        public bool IsInPoliceCustody => inPoliceCustody.Value;
+        /// <summary>Segundos até a polícia chegar, em qualquer tela. Negativo: sem contagem.</summary>
+        public float PoliceSecondsLeft => policeArrival.Value <= 0d ? -1f
+            : Mathf.Max(0f, (float)(policeArrival.Value - NetworkManager.ServerTime.Time));
         /// <summary>Só no servidor.</summary>
         public float LastHitTime => lastHitTime;
 
@@ -62,6 +69,12 @@ namespace RobYourFriend
         private void Update()
         {
             if (!IsSpawned || !IsServer) return;
+
+            if (policeArrival.Value > 0d && NetworkManager.ServerTime.Time >= policeArrival.Value)
+            {
+                policeArrival.Value = 0d;
+                inPoliceCustody.Value = true;
+            }
 
             switch (condition.Value)
             {
@@ -104,11 +117,18 @@ namespace RobYourFriend
             ServerGetUp();
         }
 
+        /// <summary>Servidor: hora em que a polícia leva o preso; zero cancela.</summary>
+        public void ServerSetPoliceArrival(double serverTime)
+        {
+            if (IsServer && !inPoliceCustody.Value) policeArrival.Value = serverTime;
+        }
+
         public void ServerFree()
         {
-            if (!IsServer) return;
+            if (!IsServer || inPoliceCustody.Value) return;
 
             imprisoned.Value = false;
+            policeArrival.Value = 0d;
             immuneUntil = Time.time + settings.releaseImmunity;
         }
 
@@ -118,6 +138,8 @@ namespace RobYourFriend
             if (!IsServer) return;
 
             imprisoned.Value = false;
+            inPoliceCustody.Value = false;
+            policeArrival.Value = 0d;
             immuneUntil = 0f;
             condition.Value = PlayerCondition.Normal;
         }

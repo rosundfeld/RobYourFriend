@@ -128,7 +128,7 @@ namespace RobYourFriend
                 if (!CanFill(player)) return false;
                 localFilling = true;
             }
-            else if (!player.Stun.IsImprisoned) return false;
+            else if (!player.Stun.IsImprisoned || player.Stun.IsInPoliceCustody) return false;
 
             StartRpc(interactor.NetworkObjectId, target == poleSpot ? EscapeActivity.Fishing
                 : target == exitMound ? EscapeActivity.Filling : EscapeActivity.Digging);
@@ -221,7 +221,8 @@ namespace RobYourFriend
         }
 
         private bool StillPrisoner(Player player, Collider spot) =>
-            player != null && player.Stun.IsImprisoned && player.Stun.IsNormal && IsNear(player, spot);
+            player != null && player.Stun.IsImprisoned && !player.Stun.IsInPoliceCustody && player.Stun.IsNormal
+            && IsNear(player, spot);
 
         private static bool IsNear(Player player, Collider spot) => player.Interaction.IsWithinReach(spot.bounds.center);
 

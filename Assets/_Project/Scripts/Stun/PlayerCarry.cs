@@ -108,6 +108,7 @@ namespace RobYourFriend
         {
             if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
             if (!player.Stun.IsNormal || IsCarrying || IsBeingCarried || player.Interaction.HeldObject != null) return;
+            if (Van.IsSeated(player)) return;
 
             PlayerCarry target = FindCarry(targetId);
             if (target == null || target == this || target.IsBeingCarried) return;
@@ -115,6 +116,7 @@ namespace RobYourFriend
             if (target.player.Role != PlayerRole.Thief || target.player.Stun.Condition != PlayerCondition.KnockedOut) return;
             if (!player.Interaction.IsWithinReach(target.player.transform.position + Vector3.up * 0.9f)) return;
 
+            if (Van.IsSeated(target.player)) Van.Instance.ServerUnseat(target.player);
             target.carrierId.Value = NetworkObjectId;
             target.SetCarrier(this);
             target.player.Stun.ServerSetCarried();

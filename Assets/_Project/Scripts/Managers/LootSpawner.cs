@@ -13,6 +13,9 @@ namespace RobYourFriend
         [Tooltip("Prefabs usados em rodízio. Todos precisam estar na lista de Network Prefabs.")]
         [SerializeField] private GrabbableObject[] lootPrefabs;
         [SerializeField] private Transform[] spawnPoints;
+        [Tooltip("Galo de Ouro: nasce só na última noite.")]
+        [SerializeField] private GrabbableObject finalNightPrefab;
+        [SerializeField] private Transform finalNightPoint;
 
         private readonly List<GrabbableObject> spawned = new();
 
@@ -24,7 +27,7 @@ namespace RobYourFriend
         }
 
         /// <summary>Servidor: repõe o saque no começo da noite.</summary>
-        public void ServerRespawn()
+        public void ServerRespawn(bool finalNight = false)
         {
             if (!NetworkManager.Singleton.IsServer) return;
 
@@ -32,19 +35,32 @@ namespace RobYourFriend
                 if (loot != null && loot.IsSpawned) loot.NetworkObject.Despawn();
             spawned.Clear();
             SpawnLoot();
+            if (finalNight && finalNightPrefab != null) Spawn(finalNightPrefab, finalNightPoint);
+        }
+
+        /// <summary>Servidor: tudo o que nasceu nesta noite já sumiu na Kombi.</summary>
+        public bool AllDelivered
+        {
+            get
+            {
+                foreach (GrabbableObject loot in spawned)
+                    if (loot != null && loot.IsSpawned) return false;
+                return spawned.Count > 0;
+            }
         }
 
         private void SpawnLoot()
         {
             if (lootPrefabs.Length == 0) return;
 
-            for (int i = 0; i < spawnPoints.Length; i++)
-            {
-                GrabbableObject loot = Instantiate(lootPrefabs[i % lootPrefabs.Length],
-                    spawnPoints[i].position, spawnPoints[i].rotation);
-                loot.NetworkObject.Spawn(true);
-                spawned.Add(loot);
-            }
+            for (int i = 0; i < spawnPoints.Length; i++) Spawn(lootPrefabs[i % lootPrefabs.Length], spawnPoints[i]);
+        }
+
+        private void Spawn(GrabbableObject prefab, Transform point)
+        {
+            GrabbableObject loot = Instantiate(prefab, point.position, point.rotation);
+            loot.NetworkObject.Spawn(true);
+            spawned.Add(loot);
         }
     }
 }

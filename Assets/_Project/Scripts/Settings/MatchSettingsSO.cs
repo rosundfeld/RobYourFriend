@@ -20,6 +20,10 @@ namespace RobYourFriend
         [Tooltip("Segundos solto dentro da zona até contar.")]
         [Min(0f)] public float depositSeconds = 1f;
 
+        [Header("Fuga")]
+        [Tooltip("Reais somados ao saque por ladrão que escapa dentro da Kombi.")]
+        [Min(0)] public int escapeBonus = 200;
+
         [Header("Cesta na Kombi")]
         [Tooltip("Em ordem crescente de distância. Vale a maior distância ultrapassada.")]
         public BasketTier[] basketTiers =

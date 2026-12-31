@@ -17,10 +17,30 @@ Combate: **um golpe válido nocauteia** (3 s caído, 1 s levantando, 1 s de imun
 Ladrão carregado: alterne A e D para escapar.
 Cela (canto noroeste): o dono larga o ladrão dentro, sai e segura E na porta para trancar. Um ladrão livre, de mãos vazias, segura E na porta para soltar todos.
 Fuga solo (preso): **E** no buraco pega a colher e cada clique no ritmo (0,8 s) cava; 60 s de trabalho, somados até amanhecer. Com o buraco aberto, E nele sai. **E** no cabo de rodo pesca a chave: leve o gancho até a argola com o mouse e puxe devagar para baixo; puxão brusco derruba a chave por 5 s. E de novo larga a atividade. O dono segura E no monte de terra para desfazer metade do buraco.
-Partida: o host aperta **Enter**. São 3 noites com preparação (ladrões parados) e 7 min cada. Os ladrões vencem ao bater a meta; o dono, se as 3 noites acabarem antes. Sem apertar Enter o jogo fica livre.
+Partida: o host aperta **Enter**. São 3 noites com preparação (ladrões parados) e 7 min cada. A meta é conferida **no fim da noite** (fuga ou amanhecer): os ladrões vencem se o saque acumulado a alcançou; o dono, se a 3ª noite acabar antes. Sem apertar Enter o jogo fica livre.
 Kombi (canto sudeste): saque solto inteiro na zona por 1 s é depositado e some. Arremesso cujo **primeiro toque** é dentro da zona é cesta: fica preso na zona e ganha bônus pela distância (>3 m 5%, >8 m 10%, >15 m 20%). Meta: R$ 5.000. O dono não entra na zona.
+Saque: 10 objetos somando R$ 3.000. **Pequeno** (caixa, 150) não atrasa; **médio** (barril, 350) deixa a 80%; **grande** (cofre, 600) arrasta a 30% sozinho e, com um segundo ladrão segurando E, levanta a 60%. Na última noite nasce o **Galo de Ouro** (2.000, grande), que canta a cada 20 s.
 
 Testar o Ragdoll sozinho: como ladrão e host, em Play, no componente `PlayerStun` do seu Player use o menu "Testar nocaute (host)".
+
+## Fuga de Kombi
+Entregar **todo** o saque da noite na zona libera a Kombi (no jogo livre, sem Enter, ela não abre). A saída é o portão do muro norte; a pé ninguém passa.
+- **E** entra (só ladrão, de mãos vazias) e desce (parada). O primeiro vai ao volante.
+- Motorista: segure **F** por 2,5 s para ligar; **1** primeira, **N** ponto morto, **R** ré; **W** acelera, **S** freia, **A/D** vira.
+- Passageiro: **F** assume o volante se estiver vago ou com o motorista desmaiado (os dois trocam de banco).
+- Nocauteado desmaia no banco, sem comandos; a Kombi perde velocidade sozinha. O motor e a marcha continuam.
+- **E** no desmaiado (o dono também pode mirar na lataria) tira do banco e põe no ombro, como um corpo no chão: dá para levar à cela.
+- O motor é o alerta do dono: som 3D, ouvido até 60 m. Com a fuga aberta o dono pode entrar na zona de entrega.
+- Atravessar a saída encerra a noite e soma R$ 200 por ocupante ao saque. Quem ficou não ganha.
+- Testar sem entregar tudo: como host, na noite, menu "Liberar fuga (host)" no componente `MatchManager`.
+
+Limitações: mapa plano (sem WheelCollider, altura travada); a Kombi ignora o corpo dos personagens e só empurra o dono acima de 2 m/s; sons gerados por código; sem interface gráfica (só texto); não testado com ping (o motorista cliente sente o atraso de ida e volta).
+
+## Atropelamento e polícia
+- Kombi a partir de 3 m/s (velocidade relativa) contra o dono nocauteia, um nocaute por contato; devagar só empurra. Parada não faz nada. Ajustes em `VanSettings` > Atropelamento.
+- Quando **todos** os ladrões estão presos na noite, começa uma contagem única de 30 s. Se um escapar (chave ou buraco), ela é cancelada. Se acabar, a polícia leva todos. Com alguém solto não há prazo. Ajustes em `CombatSettings` > Polícia.
+- Todos os ladrões sob custódia da polícia encerram a noite. A meta continua valendo: se o saque já a alcançou, os ladrões vencem.
+- Cavar leva 60 s: dentro da contagem a colher só resolve com progresso feito antes (vale a noite toda).
 
 ## Sala e voz (M3)
 Configuração única, por quem é dono do projeto na Unity:
@@ -40,7 +60,8 @@ Configuração única, por quem é dono do projeto na Unity:
 ### Limitações
 - Cliente vê o próprio objeto com atraso de ida e volta (sem predição). Não testado com ping.
 - Cliente não colide direito com objetos em movimento (cópia cinemática) e não empurra objetos soltos.
-- Sem carga em dupla; sem classe "média" (hoje caixa 2 kg e barril 18 kg); a Kombi não tem caçamba modelada, a "abertura" é a zona no chão.
+- Carga em dupla: o servidor puxa o ponto médio das duas miras, com o dobro da força; se as miras se afastam demais, o ajudante solta. Arrasto e dupla não testados jogando.
+- A Kombi não tem caçamba modelada, a "abertura" é a zona no chão.
 - Sem contorno (o objeto mirado clareia) e sem som por material.
 
 ## Combate
@@ -62,10 +83,15 @@ Configuração única, por quem é dono do projeto na Unity:
 | Forma da chave e onde o gancho pega (filho `Ring`) | prefab `Prison/Key` |
 | Posição e tamanho da cela | cena > `Cell`; prefab `Prison/Cell` |
 | Noites, durações, meta e tempo de depósito | `ScriptableObjects/MatchSettings` |
-| Valor de cada saque (caixa 200, barril 400) | prefabs em `Prefabs/Loot` > `Value` |
+| Valor, classe e canto de cada saque | prefabs em `Prefabs/Loot` > `Value`, `Size`, `Crow Seconds` |
+| Velocidade carregando médio e grande | `ScriptableObjects/PlayerSettings` > Velocidade carregando |
 | Posição e raio da zona da Kombi | cena > `Kombi` |
 | Peso de cada objeto | prefabs em `Prefabs/Loot` > Rigidbody `Mass` |
 | Força, mola, distância, rotação, arremesso e curva de carga | `ScriptableObjects/PlayerSettings` > Manipulação e Arremesso |
+| Ignição, velocidades, direção e som do motor | `ScriptableObjects/VanSettings` |
+| Bônus por fuga | `ScriptableObjects/MatchSettings` > Fuga |
+| Bancos e pontos de descida | prefab `Van/Van` |
+| Posição da Kombi e da saída | cena > `Van` e `EscapeExit` |
 | Faixas e bônus de cesta | `ScriptableObjects/MatchSettings` > Cesta na Kombi |
 | Cores dos jogadores | prefab `Player` > `PlayerVisual` |
 | Posição do corpo carregado no ombro | prefab `Player` > `CarryPoint` |
@@ -84,6 +110,7 @@ Scripts/
   Interaction/  IInteractable, ITool
   Loot/         GrabbableObject, PhysicsHold, Sfx, Kombi (depósito e cesta)
   Prison/       Cell (trancar e resgatar)
+  Van/          Van (assentos, ignição, marcha, direção), EscapeExit
   Managers/     ConnectionManager, VoiceChat, LootSpawner, MatchManager (noites e vencedor)
   Network/      OwnerNetworkTransform
   Settings/     PlayerSettingsSO

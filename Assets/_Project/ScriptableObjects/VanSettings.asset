@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 956d718258ace684290b4750e03b96d5, type: 3}
+  m_Name: VanSettings
+  m_EditorClassIdentifier: RobYourFriend::RobYourFriend.VanSettingsSO
+  ignitionSeconds: 2.5
+  maxForwardSpeed: 8
+  maxReverseSpeed: 4
+  acceleration: 3
+  brakeDeceleration: 10
+  coastDeceleration: 2.5
+  turnDegrees: 80
+  grip: 6
+  slowSpeed: 1
+  ramPush: 8
+  engineVolume: 0.359
+  engineRange: 60

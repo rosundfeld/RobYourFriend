@@ -36,7 +36,8 @@ namespace RobYourFriend
         {
             if (!IsSpawned) return;
 
-            KeepOwnerOut();
+            // Na fuga o dono pode chegar até a Kombi.
+            if (MatchManager.Instance == null || !MatchManager.Instance.EscapeOpen) KeepOwnerOut();
             if (IsServer && (MatchManager.Instance == null || MatchManager.Instance.IsPlaying)) ServerDeposit();
         }
 
@@ -49,6 +50,11 @@ namespace RobYourFriend
 
             total.Value = 0;
             inside.Clear();
+        }
+
+        public void ServerAddBonus(int amount)
+        {
+            if (IsServer) total.Value += amount;
         }
 
         private void ServerDeposit()

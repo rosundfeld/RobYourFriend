@@ -279,4 +279,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: RobYourFriend::RobYourFriend.GrabbableObject
   ShowTopMostFoldoutHeaderGroup: 1
-  value: 400
+  value: 350
+  size: 1
+  crowSeconds: 0

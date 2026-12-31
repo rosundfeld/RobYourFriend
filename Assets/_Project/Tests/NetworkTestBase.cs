@@ -18,6 +18,27 @@ namespace RobYourFriend.Tests
         protected NetworkManager host;
         protected NetworkManager client;
 
+        private NetworkManager extra;
+
+        /// <summary>Um terceiro jogador, para regras que dependem de dois ladrões.</summary>
+        protected IEnumerator ConnectExtra()
+        {
+            extra = CreateNetworkManager("Extra");
+            Assert.IsTrue(extra.StartClient());
+            yield return WaitFor(() => extra.IsConnectedClient && host.ConnectedClientsIds.Count == 3);
+        }
+
+        protected IEnumerator DisconnectExtra()
+        {
+            ulong id = extra.LocalClientId;
+            extra.Shutdown();
+            yield return WaitFor(() => !extra.ShutdownInProgress && !extra.IsListening
+                                       && !host.ConnectedClients.ContainsKey(id), "terceiro sair");
+        }
+
+        protected Player ExtraOnServer() =>
+            host.ConnectedClients[extra.LocalClientId].PlayerObject.GetComponent<Player>();
+
         protected IEnumerator Connect()
         {
             host = CreateNetworkManager("Host");
@@ -31,7 +52,7 @@ namespace RobYourFriend.Tests
         [UnityTearDown]
         public IEnumerator ShutdownNetwork()
         {
-            foreach (NetworkManager manager in new[] { client, host })
+            foreach (NetworkManager manager in new[] { extra, client, host })
             {
                 if (manager == null) continue;
                 manager.Shutdown();
@@ -69,6 +90,8 @@ namespace RobYourFriend.Tests
             };
             manager.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = LoadPrefab("Loot/LootBox") });
             manager.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = LoadPrefab("Loot/LootBarrel") });
+            manager.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = LoadPrefab("Loot/LootSafe") });
+            manager.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = LoadPrefab("Van/Van") });
             manager.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = LoadPrefab("Prison/Cell") });
             manager.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = LoadPrefab("Loot/Kombi") });
             manager.NetworkConfig.Prefabs.Add(new NetworkPrefab { Prefab = LoadPrefab("Match/MatchManager") });

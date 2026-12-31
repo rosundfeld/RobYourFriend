@@ -81,9 +81,17 @@ namespace RobYourFriend
             // Girando o objeto, o mouse não mexe a câmera.
             if (grabber != null && grabber.IsRotating) return;
 
+            // Sentado, o corpo segue a Kombi: o olhar fica só na câmera.
+            bool seated = Van.IsSeated(player);
+            if (!seated && followTarget == null && freeYaw != 0f)
+            {
+                body.Rotate(Vector3.up, freeYaw);
+                freeYaw = 0f;
+            }
+
             // Delta de mouse já é por quadro: não multiplicar por deltaTime.
             Vector2 look = GameInput.Instance.GetLookDelta() * settings.lookSensitivity;
-            if (followTarget == null) body.Rotate(Vector3.up, look.x);
+            if (followTarget == null && !seated) body.Rotate(Vector3.up, look.x);
             else freeYaw += look.x;
             pitch = Mathf.Clamp(pitch - look.y, -settings.maxPitch, settings.maxPitch);
             transform.localRotation = Quaternion.Euler(pitch, freeYaw, 0f);

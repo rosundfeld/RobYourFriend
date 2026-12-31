@@ -56,3 +56,10 @@
 - Balanceamento a observar (revisão de design): saque + galinhas + fuga de 4 somam exatamente a meta, a partida pode acabar na noite 1; o carrinho pode tornar a carga em dupla desnecessária.
 - Walkie-talkie não sai nos aparelhos: o dono não escuta o plano por perto. Reconexão não tem vaga reservada, pausa nem AFK.
 - A lista "ficou sem implementar" do `GDD.md` (linha 81) está desatualizada.
+
+## HUD, Kombi e mapa (31/12/2026)
+- "HUD do ladrão não aparece": causa não confirmada. Se repetir, anotar tamanho da janela, host ou cliente, fase, e o Console do Player 2.
+- Um ladrão sozinho pode fugir e encerrar a noite de todos.
+- Fuga com R$ 1.200 pode encurtar muito as noites; o balanceamento não foi jogado.
+- As estruturas novas são caixas simples; o mapa mais cheio não teve o FPS medido.
+- Galinha de borracha arremessada na cabeça nocauteia, como qualquer objeto.

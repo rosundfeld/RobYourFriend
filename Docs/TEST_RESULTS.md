@@ -46,3 +46,9 @@ Pistas conferidas em renders do editor. Sons, textos novos e ricochete **não te
 Novos: empurrão, puxar o pé, tapa, agachar, objeto frágil, recaptura na reconexão.
 **Sem teste:** rádio (precisa de microfone), carrinho e galinha de borracha em jogo, ping, 3 ou mais jogadores, desempenho.
 **Não jogado** por pessoas: diversão, sensação e balanceamento não validados.
+
+## HUD, Kombi e mapa (31/12/2026, `fix/hud-kombi-map-POC`)
+- 26/26 PlayMode numa cópia: fuga fechada abaixo do mínimo e aberta exatamente nele; bônus pago uma vez; atalho da galinha, pegar e arremessar; 300 seeds com pelo menos 16 estruturas sem sobreposição e com rotas.
+- HUD do ladrão como **cliente**, em duas instâncias da Unity (host e cliente, conexão direta): painéis ativos e com texto na preparação e na noite, sem exceções. O sumiço relatado **não foi reproduzido**.
+- Imagens: painel do ladrão em 1280×720, 1920×1080, 2560×1080 e 800×600 (só o host, jogo livre).
+- **Sem teste:** sala via Relay, rádio com microfone, FPS com o mapa mais cheio, jogo com pessoas.

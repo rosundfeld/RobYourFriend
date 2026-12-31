@@ -40,7 +40,7 @@ Prefab `Prefabs/UI/HUD` (na cena, sob o nome `HUD`). Cada widget é um objeto co
 | Prompt | abaixo da mira | a ação disponível e seu progresso |
 | Charge | abaixo da mira | força do arremesso e da pá |
 | HeldItem | embaixo | valor, peso e controles do objeto |
-| Equipment | inferior direito (dono) | pá, Shotgun, sinos, munição, recarga |
+| Equipment | inferior direito | dono: pá, Shotgun, armadilhas, recarga. Ladrão: fôlego, rádio, compras da equipe |
 | Vehicle | inferior direito | motor, marcha, velocidade, portão |
 | Results | topo, entre noites | resultado, loja, tempo até a próxima etapa |
 
@@ -62,13 +62,13 @@ O desenho, a área que dispara (BoxCollider) e o alcance do som (AudioSource) se
 Renda por noite: ladrões 200 + 35% do roubado; dono 300 + 15% do que sobrou + 5% do roubado + 50 por ladrão preso. Quem está atrás do ritmo da meta ganha +150. Código em `MatchManager.Shop.cs`; números em `MatchSettings`.
 
 ## Fuga de Kombi
-Entregar **todo** o saque da noite na zona libera a Kombi (no jogo livre, sem Enter, ela não abre). A saída é o portão do muro norte; a pé ninguém passa.
+Entregar **R$ 1.200** em saque na noite (`MatchSettings` > Fuga > `Escape Unlock Loot`, sem contar bônus) libera a Kombi; dá para continuar saqueando (no jogo livre, sem Enter, ela não abre). O dono só entra na zona de entrega com a fuga liberada **e o motor ligado**. Fugir encerra a noite para todos. A saída é o portão do muro norte; a pé ninguém passa.
 - **E** entra (só ladrão, de mãos vazias) e desce (parada). O primeiro vai ao volante.
 - Motorista: segure **F** por 2,5 s para ligar; **1** primeira, **N** ponto morto, **R** ré; **W** acelera, **S** freia, **A/D** vira.
 - Passageiro: **F** assume o volante se estiver vago ou com o motorista desmaiado (os dois trocam de banco).
 - Nocauteado desmaia no banco, sem comandos; a Kombi perde velocidade sozinha. O motor e a marcha continuam.
 - **E** no desmaiado (o dono também pode mirar na lataria) tira do banco e põe no ombro, como um corpo no chão: dá para levar à cela.
-- O motor é o alerta do dono: som 3D, ouvido até 60 m. Com a fuga aberta o dono pode entrar na zona de entrega.
+- O motor é o alerta do dono: som 3D, ouvido até 60 m. Com a fuga liberada e o motor ligado o dono pode entrar na zona de entrega.
 - Atravessar a saída encerra a noite e soma R$ 200 por ocupante ao saque. Quem ficou não ganha.
 - Testar sem entregar tudo: como host, na noite, menu "Liberar fuga (host)" no componente `MatchManager`.
 
@@ -187,3 +187,17 @@ A cela fica no porão: o prefab `Prefabs/Map/House` tem o térreo, o porão, as 
 - Saque que passa o muro volta ao lugar de origem. O dono não entra a menos de 8 m da entrega (até a fuga abrir) e não põe armadilha ali.
 - Vigiar a cela sem ladrão livre por perto faz o preso cavar 2× mais rápido.
 - Quem sai preso e volta na mesma noite volta para a cela.
+
+## Testar sem jogar a partida inteira (host, em Play)
+Selecione o `MatchManager` na Hierarchy e abra o menu do componente:
+- **Testar galinha de borracha (host):** põe uma na frente de cada ladrão. **E** pega, segurar o botão esquerdo arremessa; ela grita ao bater.
+- **Liberar fuga (host):** abre a Kombi (durante a noite).
+
+Walkie-talkie: precisa de sala online (Criar/Entrar), dois ladrões e microfone. O painel do ladrão mostra `RÁDIO: segure V` e, apertado, `NO AR`.
+
+## Densidade do mapa
+`ScriptableObjects/MapSettings`: `Density` (0 a 2) multiplica as estruturas e a cobertura; `Structures` diz quais prefabs e quantos;
+`Structure Gap` é o vão mínimo; `Structure Grid` espalha uma por quadrado. Prefabs em `Prefabs/Map` (Shed, HayStack, Fence, Well, Tractor).
+
+## Agentes
+`Agents/AGENTS.md` (papéis) e `Agents/AGENT_CONFIG.md` (para preencher).

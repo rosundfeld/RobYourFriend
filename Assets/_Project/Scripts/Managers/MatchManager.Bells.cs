@@ -47,6 +47,7 @@ namespace RobYourFriend
 
             Transform owner = player.transform; // Mesma pose do balde.
             Vector3 position = owner.position + owner.forward * settings.bellPlaceDistance;
+            if (IsNearDelivery(position)) return;
             bellStock.Value--;
             bells.Add(new Vector4(position.x, position.y, position.z, owner.eulerAngles.y));
         }

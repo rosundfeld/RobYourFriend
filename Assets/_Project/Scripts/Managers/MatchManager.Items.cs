@@ -64,7 +64,7 @@ namespace RobYourFriend
         /// <summary>Servidor: derrama no chão sob o ponto de impacto. Falso se não houver chão ali.</summary>
         public bool ServerSpill(GrabbableObject bucket, Vector3 impact)
         {
-            if (!IsServer || !TryFindGround(impact, out RaycastHit ground)) return false;
+            if (!IsServer || IsNearDelivery(impact) || !TryFindGround(impact, out RaycastHit ground)) return false;
 
             soaps.Add(ground.point);
             soapTilts.Add(Quaternion.FromToRotation(Vector3.up, ground.normal));

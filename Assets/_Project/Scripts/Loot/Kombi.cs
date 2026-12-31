@@ -71,12 +71,11 @@ namespace RobYourFriend
 
         public void ServerStartNight() => StolenTonight = 0;
 
-        /// <summary>Servidor: menos ladrões, meta menor (GDD 15: -20% por ausente). Nunca sobe no meio da partida.</summary>
+        /// <summary>Servidor, no começo da noite: -20% na meta por ladrão ausente (GDD 15).</summary>
         public void ServerScaleGoal(int thieves)
         {
             if (!IsServer) return;
-            int scaled = Mathf.RoundToInt(settings.lootGoal * (1f - 0.2f * Mathf.Clamp(4 - thieves, 0, 3)));
-            if (goal.Value == 0 || scaled < goal.Value) goal.Value = scaled;
+            goal.Value = Mathf.RoundToInt(settings.lootGoal * (1f - 0.2f * Mathf.Clamp(4 - thieves, 0, 3)));
         }
 
         public void ServerAddBonus(int amount)

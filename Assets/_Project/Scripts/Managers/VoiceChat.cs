@@ -65,7 +65,11 @@ namespace RobYourFriend
             try
             {
                 await VivoxService.Instance.JoinGroupChannelAsync(channel + "-radio", ChatCapability.AudioOnly);
-                if (wantedChannel != channel) return;
+                if (wantedChannel != channel)
+                {
+                    await VivoxService.Instance.LeaveChannelAsync(channel + "-radio");
+                    return;
+                }
                 // Fora do V só o canal de proximidade recebe a voz.
                 await VivoxService.Instance.SetChannelTransmissionModeAsync(TransmissionMode.Single, channel);
                 radioJoined = true;

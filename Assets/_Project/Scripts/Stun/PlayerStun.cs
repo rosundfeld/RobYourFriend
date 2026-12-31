@@ -204,7 +204,7 @@ namespace RobYourFriend
             // Nada de empurrar através de parede ou grade.
             if (Time.time < nextShoveTime || Physics.Linecast(player.Interaction.ViewPoint.position, aim, out RaycastHit hit,
                     Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                && hit.collider.GetComponentInParent<Player>() == null) return;
+                && PlayerInteraction.PlayerOf(hit.collider) == null) return;
 
             if (player.Role == PlayerRole.Thief && other.Role == PlayerRole.Thief
                 && other.Stun.Condition == PlayerCondition.KnockedOut)

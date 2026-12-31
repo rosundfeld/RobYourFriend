@@ -70,6 +70,12 @@ namespace RobYourFriend.Tests
                 yield return new WaitForSeconds(0.7f);
             }
             Assert.AreNotEqual(PlayerCondition.KnockedOut, thief.Stun.Condition, "tapas não acordaram");
+            PlayerRagdoll[] bodies = Object.FindObjectsByType<PlayerRagdoll>(FindObjectsSortMode.None);
+            foreach (PlayerRagdoll body in bodies) // A mira no corpo mole tem de achar o dono dele.
+            {
+                Collider part = body.GetComponentInChildren<Collider>();
+                if (part != null && body.Player != null) Assert.AreEqual(body.Player, PlayerInteraction.PlayerOf(part));
+            }
 
             // Agachado: a cabeça desce junto, também na cópia do servidor.
             yield return WaitFor(() => thief.Stun.IsNormal, "em pé");

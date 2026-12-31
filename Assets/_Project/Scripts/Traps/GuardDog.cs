@@ -189,7 +189,8 @@ namespace RobYourFriend
             && !Van.IsSeated(player)
             // Agachado só é farejado de perto.
             && (!player.IsCrouching || Vector3.Distance(player.transform.position, transform.position) < 3f)
-            && (MatchManager.Instance == null || MatchManager.Instance.IsPlaying)
+            && (MatchManager.Instance == null
+                || (MatchManager.Instance.IsPlaying && !MatchManager.Instance.IsNearDelivery(player.transform.position)))
             && Flat(player.transform.position - home) <= guardRadius;
 
         private void Bite(Player player)

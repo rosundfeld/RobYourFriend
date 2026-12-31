@@ -38,6 +38,7 @@ namespace RobYourFriend
 
             Transform owner = player.transform;
             Vector3 position = owner.position + owner.forward * settings.bellPlaceDistance + Vector3.up * 0.5f;
+            if (IsNearDelivery(position)) return;
             dog = Instantiate(settings.dogPrefab, position, Quaternion.Euler(0f, owner.eulerAngles.y, 0f));
             dog.NetworkObject.Spawn(true);
             dogPosted.Value = true;

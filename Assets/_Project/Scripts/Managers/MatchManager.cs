@@ -128,8 +128,6 @@ namespace RobYourFriend
                 return;
             }
 
-            kombi.ServerScaleGoal(ThiefCount()); // Quem saiu baixa a meta.
-
             if (Phase == MatchPhase.Night)
             {
                 ServerTrackCaptures();
@@ -179,7 +177,6 @@ namespace RobYourFriend
             ServerNewMap();
             kombi.ServerReset();
             ServerResetShop();
-            kombi.ServerScaleGoal(ThiefCount());
             night.Value = 1;
             escaped.Value = 0;
             StartNight();
@@ -253,6 +250,7 @@ namespace RobYourFriend
             forceEscape = false;
             captured.Clear();
             kombi.ServerStartNight();
+            kombi.ServerScaleGoal(ThiefCount());
             allArrested.Value = false;
             policeArrival = 0d;
             Dawn();

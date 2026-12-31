@@ -57,6 +57,7 @@ namespace RobYourFriend
             if (GameInput.Instance == null || !characterController.enabled || !player.Stun.IsNormal) return;
             if (Van.IsSeated(player))
             {
+                player.SetCrouching(false);
                 pushVelocity = Vector3.zero;
                 verticalVelocity = 0f;
                 return;

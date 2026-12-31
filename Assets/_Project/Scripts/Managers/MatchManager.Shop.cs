@@ -57,6 +57,7 @@ namespace RobYourFriend
             if (GameInput.Instance == null) return;
             int slot = Phase == MatchPhase.Shop ? GameInput.Instance.GetPressedSlot() : 0;
             if (slot > 0) Buy(slot);
+            if (Phase == MatchPhase.Shop) return; // Na loja o número só compra: não põe nada no chão junto.
             if (GameInput.Instance.WasPlacePressed()) PlaceBell();
             if (GameInput.Instance.WasPlaceSoapPressed()) PlaceSoap();
             if (GameInput.Instance.WasPlaceDogPressed()) PlaceDog();

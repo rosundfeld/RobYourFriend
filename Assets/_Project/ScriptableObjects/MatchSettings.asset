@@ -19,6 +19,7 @@ MonoBehaviour:
   lootGoal: 5000
   depositSeconds: 1
   escapeBonus: 200
+  escapeUnlockLoot: 1200
   shopSeconds: 35
   thiefBaseIncome: 200
   thiefStolenShare: 0.35

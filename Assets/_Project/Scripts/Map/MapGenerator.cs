@@ -49,6 +49,8 @@ namespace RobYourFriend
             cell.SetPositionAndRotation(Layout.CellPosition, Layout.House.Rotation);
             foreach (MapLayout.Placement building in Layout.Buildings)
                 built.Add(Instantiate(building.Prefab.gameObject, building.Position, building.Rotation, transform));
+            foreach (MapLayout.Placement structure in Layout.Structures)
+                built.Add(Instantiate(structure.Prefab.gameObject, structure.Position, structure.Rotation, transform));
             foreach (Vector3 position in Layout.Crates)
                 built.Add(Instantiate(settings.crates, position, Quaternion.identity, transform));
             foreach (Vector3 position in Layout.Trees)

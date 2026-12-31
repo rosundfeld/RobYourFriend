@@ -52,6 +52,7 @@ namespace RobYourFriend
         public bool ThievesWon => thievesWon.Value;
         /// <summary>Todo o saque da noite foi entregue: a Kombi pode fugir.</summary>
         public bool EscapeOpen => escapeOpen.Value;
+        public int EscapeUnlockLoot => settings.escapeUnlockLoot;
         /// <summary>Ladrões que fugiram na última noite encerrada.</summary>
         public int Escaped => escaped.Value;
         /// <summary>A última noite acabou com todos os ladrões levados pela polícia.</summary>
@@ -110,7 +111,7 @@ namespace RobYourFriend
             SyncSoaps();
             if (!IsServer) return;
 
-            escapeOpen.Value = Phase == MatchPhase.Night && (forceEscape || (lootSpawner != null && lootSpawner.AllDelivered));
+            escapeOpen.Value = Phase == MatchPhase.Night && (forceEscape || kombi.StolenTonight >= settings.escapeUnlockLoot);
 
             if (Phase is MatchPhase.Waiting or MatchPhase.Finished)
             {

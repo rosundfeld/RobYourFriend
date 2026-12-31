@@ -28,6 +28,7 @@ namespace RobYourFriend
         private readonly NetworkVariable<int> total = new();
         private readonly NetworkVariable<int> goal = new(); // Zero: a meta cheia.
         private readonly NetworkList<int> delivered = new(); // Valor de cada saque entregue na partida.
+        private readonly NetworkVariable<int> stolenTonight = new();
         private readonly Collider[] found = new Collider[64];
         // Tempo de cada saque dentro da zona; o segundo é o rascunho do quadro atual.
         private Dictionary<GrabbableObject, float> inside = new();
@@ -35,8 +36,8 @@ namespace RobYourFriend
 
         public int Total => total.Value;
         public int Delivered => delivered.Count;
-        /// <summary>Servidor: valor do saque entregue nesta noite, sem bônus.</summary>
-        public int StolenTonight { get; private set; }
+        /// <summary>Valor do saque entregue nesta noite, sem bônus. Libera a fuga.</summary>
+        public int StolenTonight => stolenTonight.Value;
         public int Goal => goal.Value > 0 ? goal.Value : settings.lootGoal;
         public bool IsGoalReached => total.Value >= Goal;
         /// <summary>Raio em que o dono não entra nem arma nada.</summary>
@@ -50,8 +51,10 @@ namespace RobYourFriend
             if (!IsSpawned) return;
             SyncCargo();
 
-            // Na fuga o dono pode chegar até a Kombi.
-            if (MatchManager.Instance == null || !MatchManager.Instance.EscapeOpen) KeepOwnerOut();
+            // O dono só chega à Kombi numa fuga em andamento: liberar cedo não abre a entrega para ele.
+            bool fleeing = MatchManager.Instance != null && MatchManager.Instance.EscapeOpen
+                           && Van.Instance != null && Van.Instance.IsSpawned && Van.Instance.EngineOn;
+            if (!fleeing) KeepOwnerOut();
             if (IsServer && (MatchManager.Instance == null || MatchManager.Instance.IsPlaying)) ServerDeposit();
         }
 
@@ -65,11 +68,11 @@ namespace RobYourFriend
             total.Value = 0;
             goal.Value = 0;
             delivered.Clear();
-            StolenTonight = 0;
+            stolenTonight.Value = 0;
             inside.Clear();
         }
 
-        public void ServerStartNight() => StolenTonight = 0;
+        public void ServerStartNight() => stolenTonight.Value = 0;
 
         /// <summary>Servidor, no começo da noite: -20% na meta por ladrão ausente (GDD 15).</summary>
         public void ServerScaleGoal(int thieves)
@@ -117,7 +120,7 @@ namespace RobYourFriend
                 int tier = BasketTierOf(loot);
                 int bonus = tier < 0 ? 0 : Mathf.RoundToInt(loot.Value * settings.basketTiers[tier].bonus);
                 total.Value += loot.Value + bonus;
-                StolenTonight += loot.Value;
+                stolenTonight.Value += loot.Value;
                 delivered.Add(loot.Value);
                 DepositRpc(loot.Value, bonus, tier, loot.ThrowerClientId);
                 loot.NetworkObject.Despawn(); // Sumiu: não há como contar duas vezes nem recuperar.

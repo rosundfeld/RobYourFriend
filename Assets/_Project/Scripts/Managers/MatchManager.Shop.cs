@@ -122,6 +122,23 @@ namespace RobYourFriend
             rubberOrdered.Value = 0;
         }
 
+        /// <summary>Atalho de teste: menu do componente, em Play, no host. Uma galinha na frente de cada ladrão.</summary>
+        [ContextMenu("Testar galinha de borracha (host)")]
+        public void DebugRubberChicken()
+        {
+            if (!IsServer || settings.rubberChickenPrefab == null) return;
+
+            foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
+            {
+                if (!playerObject.TryGetComponent(out Player player) || player.Role != PlayerRole.Thief) continue;
+
+                GrabbableObject rubber = Instantiate(settings.rubberChickenPrefab,
+                    player.transform.position + player.transform.forward * 1.5f + Vector3.up, Quaternion.identity);
+                rubber.NetworkObject.Spawn(true);
+                rubbers.Add(rubber);
+            }
+        }
+
         private void ServerClearRubberChickens()
         {
             foreach (GrabbableObject rubber in rubbers)

@@ -37,6 +37,8 @@ namespace RobYourFriend
         /// <summary>Código que os amigos digitam para entrar. Vazio fora de uma sala.</summary>
         public string RoomCode => session?.Code ?? string.Empty;
         public string VoiceStatus => voice.Status;
+        public string RadioState => voice.RadioState;
+        public bool IsRadioOnAir => voice.IsRadioOnAir;
 
         private void Start()
         {

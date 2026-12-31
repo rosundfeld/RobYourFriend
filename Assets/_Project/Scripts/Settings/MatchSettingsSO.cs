@@ -21,6 +21,8 @@ namespace RobYourFriend
         [Min(0f)] public float depositSeconds = 1f;
 
         [Header("Fuga")]
+        [Tooltip("Saque entregue na noite, sem bônus, que libera a fuga na Kombi.")]
+        [Min(0)] public int escapeUnlockLoot = 1200;
         [Tooltip("Reais somados ao saque por ladrão que escapa dentro da Kombi.")]
         [Min(0)] public int escapeBonus = 200;
 

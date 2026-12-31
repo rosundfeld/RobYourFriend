@@ -82,6 +82,18 @@ namespace RobYourFriend.Tests
             Assert.IsNotNull(GameObject.Find("RubberChicken(Clone)"), "a encomenda não chegou");
             Assert.AreEqual(0, match.RubberChickensOrdered);
 
+            // Atalho de teste do host, e a galinha pode ser pega e arremessada.
+            match.DebugRubberChicken();
+            yield return null;
+            GrabbableObject[] rubbers = System.Array.FindAll(Object.FindObjectsByType<GrabbableObject>(FindObjectsSortMode.None),
+                item => item.name == "RubberChicken(Clone)" && item.IsServer);
+            Assert.AreEqual(2, rubbers.Length, "atalho não criou a galinha");
+            rubbers[1].ServerGive(thief.Interaction);
+            yield return null;
+            Assert.IsTrue(rubbers[1].IsHeld);
+            rubbers[1].ServerThrow(thief, Vector3.up, 1f);
+            Assert.IsFalse(rubbers[1].IsHeld);
+
             // Sino: armado pelo dono, toca uma vez a cada passagem do ladrão, nas duas telas.
             view.PlaceBell(); // Ladrão não arma.
             match.PlaceBell();

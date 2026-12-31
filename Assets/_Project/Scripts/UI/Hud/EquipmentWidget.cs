@@ -4,7 +4,10 @@ using UnityEngine.UI;
 
 namespace RobYourFriend
 {
-    /// <summary>Canto do dono: pá, Shotgun, sinos, munição e recarga.</summary>
+    /// <summary>
+    /// Canto inferior: para o dono, pá, Shotgun, armadilhas e recarga;
+    /// para o ladrão, fôlego, walkie-talkie e o que a equipe comprou.
+    /// </summary>
     public class EquipmentWidget : HudWidget
     {
         [Header("Espaços")]
@@ -25,18 +28,26 @@ namespace RobYourFriend
 
         private OwnerInventory inventory;
         private Shotgun shotgun;
+        private PlayerMovement movement;
 
         public override void Bind(Player player)
         {
             inventory = player.GetComponent<OwnerInventory>();
             shotgun = player.GetComponent<Shotgun>();
+            movement = player.GetComponent<PlayerMovement>();
         }
 
         public override void Refresh(Player player)
         {
-            bool visible = player.Role == PlayerRole.Owner && inventory != null && !BetweenNights;
+            // Na Kombi o painel do veículo ocupa o mesmo canto.
+            bool visible = inventory != null && !BetweenNights && !Van.IsSeated(player);
             Show(visible);
             if (!visible) return;
+            if (player.Role == PlayerRole.Thief)
+            {
+                Thief();
+                return;
+            }
 
             bool isShotgun = inventory.Slot == OwnerTool.Shotgun;
             Slot(shovelSlot, shovelText, !isShotgun, "1  PÁ");
@@ -57,6 +68,22 @@ namespace RobYourFriend
                 : !isShotgun ? "[Segure clique] golpe"
                 : shotgun.IsReloading ? "RECARREGANDO..."
                 : shotgun.IsLoaded ? "[Clique] atira" : "SEM BALA: [R] recarrega";
+        }
+
+        private void Thief()
+        {
+            string radio = Hud.Connection != null ? Hud.Connection.RadioState : string.Empty;
+            bool onAir = Hud.Connection != null && Hud.Connection.IsRadioOnAir;
+            shovelSlot.color = idleColor;
+            shovelText.text = movement.IsExhausted ? "SEM FÔLEGO" : $"FÔLEGO {Mathf.RoundToInt(movement.Stamina * 100f)}%";
+            shotgunSlot.color = onAir ? selectedColor : idleColor;
+            shotgunText.text = radio.Length > 0 ? $"RÁDIO: {radio}" : "RÁDIO: só em sala online";
+
+            bool cart = Match != null && Match.HasCart, spoon = Match != null && Match.HasSpoon;
+            bellSlot.gameObject.SetActive(cart || spoon);
+            bellText.text = cart && spoon ? "CARRINHO\nCOLHER" : cart ? "CARRINHO" : "COLHER";
+            reloadBar.SetOrHide(-1f);
+            stateText.text = "[Shift] corre  [Ctrl] agacha  [F] empurra";
         }
 
         private void Slot(Image slot, Text text, bool selected, string label)

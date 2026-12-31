@@ -28,6 +28,12 @@ namespace RobYourFriend
         private bool radioJoined;
         private bool radioJoining;
         private bool onAir;
+        private bool radioFailed;
+
+        public bool IsRadioOnAir => onAir;
+        /// <summary>Texto para a HUD. Vazio fora de uma sala.</summary>
+        public string RadioState => wantedChannel == null ? string.Empty
+            : onAir ? "NO AR" : radioJoined ? "segure V" : radioFailed ? "indisponível" : "conectando...";
 
         public string Status { get; private set; } = string.Empty;
 
@@ -77,6 +83,7 @@ namespace RobYourFriend
             }
             catch (Exception exception)
             {
+                radioFailed = true;
                 Debug.LogWarning($"Walkie-talkie indisponível: {exception}");
             }
         }
@@ -104,7 +111,7 @@ namespace RobYourFriend
             if (wantedChannel == null) return;
 
             wantedChannel = null;
-            radioJoined = radioJoining = onAir = false;
+            radioJoined = radioJoining = onAir = radioFailed = false;
             Status = string.Empty;
             try
             {

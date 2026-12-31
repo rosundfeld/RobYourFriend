@@ -63,17 +63,6 @@ namespace RobYourFriend
             if (finalNight && finalNightPrefab != null) Spawn(finalNightPrefab, RoosterPosition, finalNightPoint.rotation);
         }
 
-        /// <summary>Servidor: tudo o que nasceu nesta noite já sumiu na Kombi.</summary>
-        public bool AllDelivered
-        {
-            get
-            {
-                foreach (GrabbableObject loot in spawned)
-                    if (loot != null && loot.IsSpawned) return false;
-                return spawned.Count > 0;
-            }
-        }
-
         // Sala nova no mesmo processo: as referências da anterior já foram destruídas.
         private void SpawnFirstLoot()
         {

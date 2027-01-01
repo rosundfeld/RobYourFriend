@@ -871,6 +871,6 @@ funcional, divertido, estável e evolutivo.
 - `Scripts/Traps/GuardDog.cs`, `MatchManager.Dog.cs`, prefab `Traps/GuardDog`. 23 testes PlayMode passando; **não validado jogando**.
 - Falta do P1: carrinho de mão, reconexão, walkie-talkie, janela/telhado.
 
-## Correções da auditoria (01/01/2027), branch `fix/audit-hardening` (sem push)
+## Correções da auditoria (01/01/2027), branch `fix/audit-hardening`
 - Saída de `integration/full-game-POC`: hash repetido do balde, referências do Inspector, resets unificados, envio dos comandos da Kombi,
   E e pulo ignorados com o cursor solto, som do motor no prefab da Kombi. 31 testes PlayMode passando; **não validado jogando**.

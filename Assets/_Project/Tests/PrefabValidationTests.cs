@@ -44,6 +44,7 @@ namespace RobYourFriend.Tests
         // Só os componentes cujas referências ficam dentro do próprio prefab.
         [TestCase("Player/Player", typeof(Player))]
         [TestCase("Prison/Cell", typeof(CellEscape))]
+        [TestCase("Van/Van", typeof(Van))]
         public void PrefabReferencesAreFilled(string prefab, System.Type type)
         {
             var component = (MonoBehaviour)AssetDatabase

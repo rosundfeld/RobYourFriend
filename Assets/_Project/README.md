@@ -8,14 +8,14 @@
 Marque "Jogar como Dono" antes de criar ou entrar (um dono por partida).
 
 Controles: WASD, mouse, Shift corre, Espaço pula, E pega/solta/agarra; com um objeto: segurar o botão esquerdo carrega o arremesso, **R** + mouse gira, roda do mouse aproxima ou afasta. Esc libera o cursor (e mostra o botão "Desconectar").
-Combate: **um golpe válido nocauteia** (3 s caído, 1 s levantando, 1 s de imunidade). Quem cai solta o que segura. O dono também cai, mas não é carregado.
+Combate: **um golpe válido nocauteia** (5 s caído, 1 s levantando, 1 s de imunidade). Quem cai solta o que segura. O dono também cai, mas não é carregado.
 - **Ferramentas do dono:** **1** pá, **2** Shotgun. São permanentes: ninguém rouba, larga ou deposita. Somem da mão enquanto ele está nocauteado, carregando alguém ou segurando um objeto (trocar de slot solta o objeto).
 - **Pá:** segure o esquerdo para carregar (1,5 s) e solte para golpear na horizontal. Só a carga completa nocauteia; incompleta só empurra.
 - **Shotgun:** esquerdo atira, **R** recarrega (3 s). Um tiro por recarga; trocar de ferramenta ou cair no meio perde a recarga e não devolve munição. Recomeça carregada a cada noite.
 - **Objeto arremessado:** na cabeça **sempre** nocauteia: qualquer um, inclusive quem jogou (ricochete ou para cima), mesmo imune, preso ou levantando, até o objeto parar. No corpo só o primeiro toque conta, e só com 5 kg ou mais (os leves empurram).
 - **Descoberta:** a tela não explica soluções. Nada de texto novo dizendo como fugir ou carregar; a pista vai no cenário (`Clues` no prefab `Prison/Cell`, `TireTracks` na cena) e a resposta vem em som e movimento.
 - Corpo (**F**): empurra quem está à frente; num colega caído, o tapa tira 1,5 s do nocaute (um a cada 2 s, não soma entre colegas); preso, puxa o pé do dono pela grade e o derruba (recarga 20 s).
-**Ctrl** ou **C** agacha (sino não toca, cachorro só percebe a menos de 3 m). Ladrões têm fôlego para correr (6 s; barra na tela).
+**Ctrl** ou **C** agacha (sino não toca, cachorro só percebe a menos de 3 m). Ladrões têm fôlego para correr (5 s; barra na tela).
 Walkie-talkie (ladrões): segure **V** para falar com os colegas a qualquer distância; preso não tem.
 Barril é frágil: cada pancada forte tira 25% do valor (até sobrar 25%).
 Para agarrar um ladrão caído, o dono só precisa estar sem objeto na mão.
@@ -72,7 +72,7 @@ Entregar **R$ 1.200** em saque na noite (`MatchSettings` > Fuga > `Escape Unlock
 - Atravessar a saída encerra a noite e soma R$ 200 por ocupante ao saque. Quem ficou não ganha.
 - Testar sem entregar tudo: como host, na noite, menu "Liberar fuga (host)" no componente `MatchManager`.
 
-Limitações: mapa plano (sem WheelCollider, altura travada); a Kombi ignora o corpo dos personagens e só empurra o dono acima de 2 m/s; sons gerados por código; sons e HUD provisórios; não testado com ping (o motorista cliente sente o atraso de ida e volta).
+Limitações: mapa plano (sem WheelCollider, altura travada); a Kombi ignora o corpo dos personagens e só empurra o dono abaixo de 3 m/s e o nocauteia acima disso; sons gerados por código; sons e HUD provisórios; não testado com ping (o motorista cliente sente o atraso de ida e volta).
 
 ## Atropelamento e polícia
 - Kombi a partir de 3 m/s (velocidade relativa) contra o dono nocauteia, um nocaute por contato; devagar só empurra. Parada não faz nada. Ajustes em `VanSettings` > Atropelamento.

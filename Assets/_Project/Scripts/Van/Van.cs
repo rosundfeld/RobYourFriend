@@ -33,6 +33,9 @@ namespace RobYourFriend
         [SerializeField] private Transform[] exits;
         [Tooltip("Treme na partida.")]
         [SerializeField] private Transform visual;
+        [Header("Som do motor (o alerta do dono): volume e alcance no próprio AudioSource")]
+        [SerializeField] private AudioSource engine;
+        [SerializeField] private AudioSource starter;
 
         private readonly NetworkList<ulong> occupants = new();
         private readonly NetworkVariable<bool> engineOn = new();
@@ -65,9 +68,6 @@ namespace RobYourFriend
         private const float ControlsResendSeconds = 0.05f;
         private (float, float, bool, bool) sentControls;
         private float nextControlsTime;
-
-        private AudioSource engine;
-        private AudioSource starter;
 
         public bool EngineOn => engineOn.Value;
         public float Ignition => ignition.Value;
@@ -102,8 +102,8 @@ namespace RobYourFriend
             }
             previousPosition = parkPosition;
 
-            engine = CreateSource("Engine", SfxKind.Engine);
-            starter = CreateSource("Starter", SfxKind.Starter);
+            engine.clip = Sfx.Clip(SfxKind.Engine); // Tons gerados por código; o resto se ajusta no prefab.
+            starter.clip = Sfx.Clip(SfxKind.Starter);
         }
 
         public override void OnNetworkDespawn()
@@ -439,7 +439,6 @@ namespace RobYourFriend
 
         private void Animate()
         {
-            engine.volume = settings.engineVolume;
             engine.pitch = 1f + Mathf.Abs(speed.Value) / settings.maxForwardSpeed;
             Toggle(engine, engineOn.Value);
             Toggle(starter, cranking.Value);
@@ -451,22 +450,6 @@ namespace RobYourFriend
         {
             if (on && !source.isPlaying) source.Play();
             else if (!on && source.isPlaying) source.Stop();
-        }
-
-        private AudioSource CreateSource(string sourceName, SfxKind kind)
-        {
-            var holder = new GameObject(sourceName);
-            holder.transform.SetParent(transform, false);
-            var source = holder.AddComponent<AudioSource>();
-            source.clip = Sfx.Clip(kind);
-            source.loop = true;
-            source.playOnAwake = false;
-            source.spatialBlend = 1f;
-            source.rolloffMode = AudioRolloffMode.Linear;
-            source.minDistance = 4f;
-            source.maxDistance = settings.engineRange;
-            source.volume = settings.engineVolume;
-            return source;
         }
 
         private bool Sit(Player player, int seat)

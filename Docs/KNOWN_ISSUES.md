@@ -43,7 +43,6 @@
 
 ## Cachorro de guarda
 - Sem navegação: desvio simples, não sobe a escada do porão e pode empacar em construções (volta ao posto após 10 s).
-- Na loja, a tecla 4 compra o cachorro e também tira da loja um balde em estoque (a tecla 3 já faz o mesmo com o sino).
 - Raio, velocidade, descanso e preço são chutes iniciais, sem balanceamento.
 
 ## POC (31/12/2026)

@@ -22,5 +22,3 @@ MonoBehaviour:
   grip: 6
   slowSpeed: 1
   ramPush: 8
-  engineVolume: 0.359
-  engineRange: 60

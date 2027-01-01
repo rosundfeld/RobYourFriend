@@ -53,3 +53,7 @@ O porão é parte do prefab da casa. O chão da cena é substituído em tempo de
 - Sessão nova reaproveita `ServerResetShop`: campo novo de loja ou armadilha se zera num lugar só.
 - Comandos da Kombi: enviados quando mudam e reenviados a cada 0,05 s, o que cobre pacote perdido sem enviar a cada frame.
 - Som do motor: `AudioSource` no prefab da Kombi (volume e alcance no Inspector); só o clipe continua gerado por código.
+
+## Impacto do arremesso (01/01/2027)
+- `ThrownImpact` (classe C# comum, só no servidor) cuida do voo: até quando é perigoso, onde tocou e quem acertou.
+  `GrabbableObject` continua dono da rede e do som. Sem componente novo, para não mexer em nenhum prefab.

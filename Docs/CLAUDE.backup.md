@@ -117,6 +117,10 @@ Uma entrega que viole alguma delas não está concluída.
 - **Testable Systems:** facilitar testes automatizados e manuais.
 - **Explain Decisions:** explicar decisões arquiteturais relevantes
   na resposta e em `TECHNICAL_DECISIONS.md`, não em comentários longos.
+- **Architecture Before Implementation:** antes de implementar ou expandir uma funcionalidade,
+  verificar se a responsabilidade pertence a um componente existente ou justifica um novo.
+  Não aumentar classes monolíticas, nem fragmentar em excesso. Em multiplayer, toda decisão
+  arquitetural considera autoridade, sincronização, ownership, ciclo de vida e testabilidade.
 
 ---
 

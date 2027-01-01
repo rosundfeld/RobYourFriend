@@ -165,6 +165,13 @@ namespace RobYourFriend.Tests
             Assert.IsTrue(thief.Stun.IsNormal, "caiu fora da poça");
             Teleport(walker, center + Vector3.right * (settings.soapRadius - 0.3f));
             yield return WaitFor(() => !thief.Stun.IsNormal, "escorregar");
+
+            // Sala nova: nada da partida anterior sobra.
+            Invoke(match, "ServerResetSession");
+            Assert.AreEqual(MatchPhase.Waiting, match.Phase);
+            Assert.AreEqual(0, match.CashFor(PlayerRole.Thief) + match.CashFor(PlayerRole.Owner), "caixa");
+            Assert.AreEqual(0, match.BellsOwned + match.SoapsOwned + match.RubberChickensOrdered, "armadilhas");
+            Assert.IsFalse(match.HasPadlock || match.HasSpoon || match.HasCart || match.HasDog, "compras");
         }
 
         private static void Cash(MatchManager match, string field, int value) =>

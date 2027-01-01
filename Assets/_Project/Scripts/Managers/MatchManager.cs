@@ -96,22 +96,9 @@ namespace RobYourFriend
             timer = 0f;
             forceEscape = false;
             policeArrival = 0d;
-            dog = null;
-            buckets.Clear();
             captured.Clear();
-            thiefCash.Value = ownerCash.Value = bellStock.Value = soapStock.Value = bucketsOut.Value = 0;
-            spoon.Value = padlock.Value = dogBought.Value = dogPosted.Value = false;
-            spoonUser = NoPlayer;
-            rubberOrdered.Value = 0;
-            cart.Value = false;
-            rubbers.Clear();
             jailed.Clear();
-            bells.Clear();
-            soaps.Clear();
-            soapTilts.Clear();
-            onBell.Clear();
-            onSoap.Clear();
-            lastPositions.Clear();
+            ServerResetShop(); // Loja e armadilhas: cada sistema zera o seu, num lugar só.
         }
 
         private void Update()

@@ -69,6 +69,8 @@ namespace RobYourFriend
         public PlayerCarry Carry => playerCarry;
         public CharacterController Controller => characterController;
 
+        private void OnValidate() => InspectorCheck.Warn(this);
+
         public override void OnNetworkSpawn()
         {
             role.OnValueChanged += Role_OnValueChanged;

@@ -61,8 +61,19 @@ namespace RobYourFriend
         /// <summary>Fora disso ninguém acumula Zonzeira nem deposita saque.</summary>
         public bool IsPlaying => Phase is MatchPhase.Waiting or MatchPhase.Night;
 
+        private void OnValidate()
+        {
+            if (gameObject.scene.IsValid()) InspectorCheck.Warn(this); // As referências são ligadas na cena.
+        }
+
         public override void OnNetworkSpawn()
         {
+            if (IsServer && (settings == null || kombi == null)) // O cliente não usa a zona de entrega.
+            {
+                Debug.LogError($"{name}: ligue \"settings\" e \"kombi\" no MatchManager. Partida desativada.", this);
+                enabled = false;
+                return;
+            }
             Instance = this;
             if (IsServer) ServerResetSession();
             SpawnMap();

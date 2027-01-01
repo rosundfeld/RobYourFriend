@@ -40,6 +40,16 @@ namespace RobYourFriend.Tests
                         $"Script ausente em {path}/{child.name}");
             }
         }
+
+        // Só os componentes cujas referências ficam dentro do próprio prefab.
+        [TestCase("Player/Player", typeof(Player))]
+        [TestCase("Prison/Cell", typeof(CellEscape))]
+        public void PrefabReferencesAreFilled(string prefab, System.Type type)
+        {
+            var component = (MonoBehaviour)AssetDatabase
+                .LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/{prefab}.prefab").GetComponent(type);
+            CollectionAssert.IsEmpty(InspectorCheck.Missing(component));
+        }
     }
 }
 #endif

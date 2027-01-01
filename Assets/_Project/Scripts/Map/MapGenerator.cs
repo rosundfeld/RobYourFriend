@@ -33,6 +33,11 @@ namespace RobYourFriend
         public MapSettingsSO Settings => settings;
         public MapLayout Layout { get; private set; }
 
+        private void OnValidate()
+        {
+            if (gameObject.scene.IsValid()) InspectorCheck.Warn(this); // No prefab solto as peças são da cena.
+        }
+
         public void Build(int seed)
         {
             if (Layout != null && Layout.Seed == seed) return;

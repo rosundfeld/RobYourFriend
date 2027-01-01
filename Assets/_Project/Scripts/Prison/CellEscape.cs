@@ -107,6 +107,8 @@ namespace RobYourFriend
             holeSize = holeVisual.localScale;
         }
 
+        private void OnValidate() => InspectorCheck.Warn(this);
+
         public override void OnNetworkSpawn()
         {
             Instance = this;

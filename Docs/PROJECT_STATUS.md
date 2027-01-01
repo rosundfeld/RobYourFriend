@@ -21,3 +21,6 @@ Branch `feat/p1-guard-dog` (saída de `feat/map-procedural`): cachorro de guarda
 - **Implementado:** empurrão, tapa, puxar o pé, agachar, fôlego, objeto frágil, walkie-talkie, galinha de borracha, carrinho (simplificado), recaptura na reconexão, correções de justiça e softlock, Kombi low poly.
 - **Testado:** 26/26 PlayMode numa cópia do projeto. **Não jogado** por pessoas, sem ping, sem microfone; HUD nova não vista.
 - **Não implementado:** canecas, janela dos fundos, fuga pelo telhado, corda com gancho (ver KNOWN_ISSUES), P2.
+
+Branch `fix/audit-hardening` (01/01/2027, saída de `integration/full-game-POC`, sem push): correções da auditoria,
+31/31 PlayMode, **não validadas jogando**. Falta o teste com pessoas e a medição no Profiler.

@@ -45,3 +45,11 @@ O porão é parte do prefab da casa. O chão da cena é substituído em tempo de
 ## Estruturas extras do mapa (31/12/2026)
 - Lista separada das construções obrigatórias: casa, garagem e celeiro mantêm as regras antigas; as extras só enchem o mapa.
 - Uma por quadrado de uma grade 5×5, para não sobrar canto vazio.
+
+## Correções da auditoria (01/01/2027)
+- Balde: o prefab tinha salvo o mesmo `GlobalObjectIdHash` do caixote. O teste lê o arquivo, porque o Editor recalcula o valor em memória.
+- `InspectorCheck`: um método único avisa campo `[SerializeField]` vazio (`OnValidate` em Player, CellEscape, MapGenerator e MatchManager).
+  MapGenerator e MatchManager só avisam em cena, onde as referências são ligadas.
+- Sessão nova reaproveita `ServerResetShop`: campo novo de loja ou armadilha se zera num lugar só.
+- Comandos da Kombi: enviados quando mudam e reenviados a cada 0,05 s, o que cobre pacote perdido sem enviar a cada frame.
+- Som do motor: `AudioSource` no prefab da Kombi (volume e alcance no Inspector); só o clipe continua gerado por código.

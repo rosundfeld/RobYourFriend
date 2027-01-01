@@ -60,3 +60,6 @@ Novos: empurrão, puxar o pé, tapa, agachar, objeto frágil, recaptura na recon
 - **Sem teste automático:** E e pulo ignorados com o cursor solto, taxa de envio dos comandos da Kombi, recusa de NaN na pesca,
   mensagem do MatchManager sem referência.
 - **Não testado:** partida jogada, som da Kombi de ouvido, ping, build (inclusive o balde com o hash novo num build).
+
+## 01/01/2027 — extração do `ThrownImpact` (`refactor/thrown-impact`), modo batch
+31/31 PlayMode, sem alterar testes. **Não testado:** partida jogada nem ping.

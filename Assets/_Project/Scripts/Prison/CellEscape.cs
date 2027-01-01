@@ -357,6 +357,7 @@ namespace RobYourFriend
         private void FishRpc(Vector2 delta, RpcParams rpcParams = default)
         {
             if (fisher == null || fisher.OwnerClientId != rpcParams.Receive.SenderClientId) return;
+            if (!float.IsFinite(delta.x) || !float.IsFinite(delta.y)) return;
 
             bool jerk = delta.magnitude > settings.fishJerkPixels;
             if (!hooked.Value)

@@ -91,13 +91,22 @@ namespace RobYourFriend
         public bool WasReleaseCursorPressed() => Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
         public bool WasCaptureCursorPressed() => Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
 
-        // O clique que captura o cursor não pode virar ataque.
+        // Com o cursor solto o jogador está no menu: nada age. O clique que o captura não vira ataque.
+        private static bool InGame => Cursor.lockState == CursorLockMode.Locked;
+
         private void AttackAction_Started(InputAction.CallbackContext _)
         {
-            if (Cursor.lockState == CursorLockMode.Locked) OnAttackAction?.Invoke();
+            if (InGame) OnAttackAction?.Invoke();
         }
 
-        private void JumpAction_Started(InputAction.CallbackContext _) => OnJumpAction?.Invoke();
-        private void InteractAction_Started(InputAction.CallbackContext _) => OnInteractAction?.Invoke();
+        private void JumpAction_Started(InputAction.CallbackContext _)
+        {
+            if (InGame) OnJumpAction?.Invoke();
+        }
+
+        private void InteractAction_Started(InputAction.CallbackContext _)
+        {
+            if (InGame) OnInteractAction?.Invoke();
+        }
     }
 }

@@ -61,6 +61,11 @@ namespace RobYourFriend
         private bool braking;
         private bool turningKey;
 
+        // Motorista local: o último comando enviado.
+        private const float ControlsResendSeconds = 0.05f;
+        private (float, float, bool, bool) sentControls;
+        private float nextControlsTime;
+
         private AudioSource engine;
         private AudioSource starter;
 
@@ -294,7 +299,14 @@ namespace RobYourFriend
             }
 
             Vector2 move = input.GetMovementVector();
-            ControlsRpc(move.y, move.x, move.y < -0.5f, input.IsKeyTurnHeld());
+            var controls = (move.y, move.x, move.y < -0.5f, input.IsKeyTurnHeld());
+            // Na hora quando muda; sem mudança, só o reenvio que cobre pacote perdido.
+            if (controls != sentControls || Time.time >= nextControlsTime)
+            {
+                sentControls = controls;
+                nextControlsTime = Time.time + ControlsResendSeconds;
+                ControlsRpc(controls.Item1, controls.Item2, controls.Item3, controls.Item4);
+            }
             if (input.GetPressedGear() is { } wanted) ShiftRpc(wanted);
         }
 

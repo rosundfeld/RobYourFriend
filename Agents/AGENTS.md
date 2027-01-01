@@ -1,7 +1,7 @@
 # Agentes do Rob your Friend
 
 Três papéis. Este arquivo diz quem faz o quê; o [AGENT_CONFIG.md](AGENT_CONFIG.md) guarda o que o dono do projeto preenche.
-Se os dois divergirem, vale o AGENT_CONFIG.md; acima dos dois vêm as instruções diretas do usuário e o `GDD.md`
+Se os dois divergirem, vale o AGENT_CONFIG.md; acima dos dois vêm as instruções diretas do usuário e o `Docs/GDD.md`
 (seção "Decisões atuais" primeiro).
 
 ## Regras para os três

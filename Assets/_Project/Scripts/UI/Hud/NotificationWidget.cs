@@ -55,7 +55,7 @@ namespace RobYourFriend
 
             bool thief = player.Role == PlayerRole.Thief;
             bool open = Match != null && Match.EscapeOpen;
-            if (open && !wasOpen) Notify(thief ? "FUGA DESBLOQUEADA!" : "ELES LIMPARAM TUDO: vão fugir!");
+            if (open && !wasOpen) Notify(thief ? "FUGA DESBLOQUEADA!" : "A KOMBI DELES JÁ PODE FUGIR!");
             wasOpen = open;
 
             // Para o dono é o mesmo alerta do barulho do motor, agora também escrito.

@@ -76,6 +76,9 @@ namespace RobYourFriend
                 if (aimed && van.KnockedTarget(player, hit.collider) != null) return "[E] Tirar o ladrão da Kombi";
                 if (aimed && van.CanEnter(player) && hit.collider.GetComponentInParent<Van>() != null)
                     return "[E] Entrar na Kombi";
+                if (aimed && player.Role == PlayerRole.Thief && !van.IsOpen && Match != null
+                    && Match.Phase == MatchPhase.Night && hit.collider.GetComponentInParent<Van>() != null)
+                    return $"Fuga bloqueada: falta entregar R$ {Match.EscapeUnlockLoot - Hud.Kombi.StolenTonight}";
             }
 
             GrabbableObject found = grabber != null && player.Interaction.HeldObject == null ? grabber.Aimed : null;

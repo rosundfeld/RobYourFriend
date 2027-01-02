@@ -38,6 +38,25 @@ namespace RobYourFriend
             if (IsOwner && GameInput.Instance != null) GameInput.Instance.OnInteractAction -= GameInput_OnInteractAction;
         }
 
+        private void Update()
+        {
+            if (!IsSpawned || !IsOwner || GameInput.Instance == null || !GameInput.Instance.WasKeyTurnPressed()) return;
+            // Sentado, F é a ignição da Kombi.
+            if (Van.IsSeated(player) || !TryAim(out RaycastHit hit)) return;
+
+            Player other = PlayerOf(hit.collider);
+            if (other != null) player.Stun.RequestShove(other);
+        }
+
+        /// <summary>De quem é este colisor: em pé, ou o corpo mole, que se solta do jogador ao cair.</summary>
+        public static Player PlayerOf(Collider part)
+        {
+            Player owner = part.GetComponentInParent<Player>();
+            if (owner != null) return owner;
+            PlayerRagdoll ragdoll = part.GetComponentInParent<PlayerRagdoll>();
+            return ragdoll != null ? ragdoll.Player : null;
+        }
+
         public void SetHeldObject(GrabbableObject grabbable) => HeldObject = grabbable;
 
         public void ClearHeldObject(GrabbableObject grabbable)

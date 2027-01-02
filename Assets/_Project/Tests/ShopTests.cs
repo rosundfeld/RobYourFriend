@@ -63,10 +63,12 @@ namespace RobYourFriend.Tests
             view.Buy();
             match.Buy();
             match.Buy(2);
-            view.Buy(2); // Ladrão não compra sino.
+            view.Buy(2); // Para o ladrão, 2 é a galinha de borracha, nunca o sino.
             yield return WaitFor(() => view.HasSpoon && view.HasPadlock && view.BellStock == 1, "compras");
             yield return new WaitForSeconds(0.3f);
-            Assert.AreEqual(100, view.CashFor(PlayerRole.Thief), "cobrou duas vezes");
+            Assert.AreEqual(0, view.CashFor(PlayerRole.Thief), "colher 250 + galinha de borracha 100");
+            Assert.AreEqual(1, view.RubberChickensOrdered);
+            Assert.AreEqual(1, view.BellStock);
             Assert.AreEqual(0, view.CashFor(PlayerRole.Owner));
             Assert.AreEqual(settings.padlockRescueSeconds, match.RescueSeconds(4f));
 
@@ -77,6 +79,20 @@ namespace RobYourFriend.Tests
 
             yield return WaitFor(() => match.Night == 2 && match.Phase == MatchPhase.Night, "segunda noite");
             Assert.IsTrue(match.HasPadlock, "o cadeado vale a partida");
+            Assert.IsNotNull(GameObject.Find("RubberChicken(Clone)"), "a encomenda não chegou");
+            Assert.AreEqual(0, match.RubberChickensOrdered);
+
+            // Atalho de teste do host, e a galinha pode ser pega e arremessada.
+            match.DebugRubberChicken();
+            yield return null;
+            GrabbableObject[] rubbers = System.Array.FindAll(Object.FindObjectsByType<GrabbableObject>(FindObjectsSortMode.None),
+                item => item.name == "RubberChicken(Clone)" && item.IsServer);
+            Assert.AreEqual(2, rubbers.Length, "atalho não criou a galinha");
+            rubbers[1].ServerGive(thief.Interaction);
+            yield return null;
+            Assert.IsTrue(rubbers[1].IsHeld);
+            rubbers[1].ServerThrow(thief, Vector3.up, 1f);
+            Assert.IsFalse(rubbers[1].IsHeld);
 
             // Sino: armado pelo dono, toca uma vez a cada passagem do ladrão, nas duas telas.
             view.PlaceBell(); // Ladrão não arma.
@@ -125,6 +141,21 @@ namespace RobYourFriend.Tests
             Assert.Less(Mathf.Abs(puddle.transform.position.y), 0.05f, "fora do chão");
             Assert.AreEqual(settings.soapRadius, puddle.transform.localScale.x, 0.01f);
 
+            // Cachorro: um por partida, só do dono, solto uma vez.
+            thief.Stun.ServerReset();
+            Cash(match, "ownerCash", 1000);
+            Invoke(match, "ServerBuyDog", thief);
+            Assert.IsFalse(match.HasDog, "ladrão comprou");
+            Invoke(match, "ServerBuyDog", owner);
+            Invoke(match, "ServerBuyDog", owner);
+            Assert.AreEqual(1000 - settings.dogCost, match.CashFor(PlayerRole.Owner), "cobrou duas vezes");
+            match.PlaceDog();
+            match.PlaceDog();
+            yield return WaitFor(() => Object.FindObjectsByType<GuardDog>(FindObjectsSortMode.None).Length == 2, "cachorro nas duas telas");
+            Assert.IsFalse(match.HasDogToPost);
+            Invoke(match, "ServerResetDog");
+            yield return WaitFor(() => Object.FindObjectsByType<GuardDog>(FindObjectsSortMode.None).Length == 0, "sumir");
+
             // Entrando pela borda, andando devagar, escorrega.
             thief.Stun.ServerReset();
             Vector3 center = puddle.transform.position;
@@ -134,6 +165,13 @@ namespace RobYourFriend.Tests
             Assert.IsTrue(thief.Stun.IsNormal, "caiu fora da poça");
             Teleport(walker, center + Vector3.right * (settings.soapRadius - 0.3f));
             yield return WaitFor(() => !thief.Stun.IsNormal, "escorregar");
+
+            // Sala nova: nada da partida anterior sobra.
+            Invoke(match, "ServerResetSession");
+            Assert.AreEqual(MatchPhase.Waiting, match.Phase);
+            Assert.AreEqual(0, match.CashFor(PlayerRole.Thief) + match.CashFor(PlayerRole.Owner), "caixa");
+            Assert.AreEqual(0, match.BellsOwned + match.SoapsOwned + match.RubberChickensOrdered, "armadilhas");
+            Assert.IsFalse(match.HasPadlock || match.HasSpoon || match.HasCart || match.HasDog, "compras");
         }
 
         private static void Cash(MatchManager match, string field, int value) =>

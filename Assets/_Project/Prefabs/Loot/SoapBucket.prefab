@@ -261,7 +261,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 120356024
+  GlobalObjectIdHash: 2326894609
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -356,6 +356,7 @@ MonoBehaviour:
   size: 0
   crowSeconds: 0
   squawks: 0
+  fragile: 0
 --- !u!65 &398946112169903275
 BoxCollider:
   m_ObjectHideFlags: 0

@@ -17,6 +17,9 @@ namespace RobYourFriend
         [Tooltip("Só o dono.")]
         [SerializeField] private GameObject thirdItem;
         [SerializeField] private Text thirdItemText;
+        [Tooltip("Só o dono.")]
+        [SerializeField] private GameObject fourthItem;
+        [SerializeField] private Text fourthItemText;
         [SerializeField] private Text nextText;
 
         public override void Refresh(Player player)
@@ -67,15 +70,28 @@ namespace RobYourFriend
                 owner ? "resgate mais lento (partida toda)" : "cava 2× mais rápido (1 noite)", match.PriceFor(role), cash,
                 (owner ? match.HasPadlock : match.HasSpoon) ? "COMPRADO" : null);
 
-            secondItem.SetActive(owner);
+            secondItem.SetActive(true);
+            thirdItem.SetActive(true);
+            if (!owner)
+            {
+                secondItemText.text = Item(2, $"Galinha de borracha ({match.RubberChickensOrdered}/{match.MaxRubberChickens})",
+                    "distração (1 noite)", match.RubberChickenPrice, cash,
+                    match.RubberChickensOrdered >= match.MaxRubberChickens ? "NO LIMITE" : null);
+                thirdItemText.text = Item(3, "Carrinho de mão", "objeto grande sozinho, mas barulhento (partida toda)",
+                    match.CartPrice, cash, match.HasCart ? "COMPRADO" : null);
+            }
             if (owner)
                 secondItemText.text = Item(2, $"Sino no barbante ({match.BellsOwned}/{match.MaxBells})", "depois, arme com [3]",
                     match.BellPrice, cash, match.BellsOwned >= match.MaxBells ? "NO LIMITE" : null);
 
-            thirdItem.SetActive(owner);
             if (owner)
                 thirdItemText.text = Item(3, $"Balde ensaboado ({match.SoapsOwned}/{match.MaxSoaps})", "depois, pegue com [4] e arremesse",
                     match.SoapPrice, cash, match.SoapsOwned >= match.MaxSoaps ? "NO LIMITE" : null);
+
+            fourthItem.SetActive(owner);
+            if (owner)
+                fourthItemText.text = Item(4, "Cachorro de guarda", "depois, solte com [5]",
+                    match.DogPrice, cash, match.HasDog ? "COMPRADO" : null);
         }
 
         private static string Item(int key, string name, string effect, int price, int cash, string state) =>

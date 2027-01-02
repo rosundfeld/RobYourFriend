@@ -32,10 +32,5 @@ namespace RobYourFriend
         [Min(0f)] public float ramMaxImpulse = 10f;
         [Tooltip("Empurrão no dono quando a Kombi encosta devagar.")]
         [Min(0f)] public float ramPush = 4f;
-
-        [Header("Som do motor (o alerta do dono)")]
-        [Range(0f, 1f)] public float engineVolume = 1f;
-        [Tooltip("Distância em metros em que o som some.")]
-        [Min(5f)] public float engineRange = 60f;
     }
 }

@@ -20,6 +20,11 @@ namespace RobYourFriend
         private float verticalVelocity;
         private Vector3 pushVelocity;
         private Player player;
+        private bool exhausted;
+
+        /// <summary>Fôlego de 0 a 1, só na tela do próprio jogador.</summary>
+        public float Stamina { get; private set; } = 1f;
+        public bool IsExhausted => exhausted;
 
         private void Awake()
         {
@@ -52,6 +57,7 @@ namespace RobYourFriend
             if (GameInput.Instance == null || !characterController.enabled || !player.Stun.IsNormal) return;
             if (Van.IsSeated(player))
             {
+                player.SetCrouching(false);
                 pushVelocity = Vector3.zero;
                 verticalVelocity = 0f;
                 return;
@@ -62,7 +68,14 @@ namespace RobYourFriend
 
             Vector2 input = IsFrozen ? Vector2.zero : GameInput.Instance.GetMovementVector();
             Vector3 direction = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f);
-            float speed = GameInput.Instance.IsSprinting() ? settings.sprintSpeed : settings.walkSpeed;
+            bool isOwner = player.Role == PlayerRole.Owner;
+            player.SetCrouching(GameInput.Instance.IsCrouchHeld());
+            bool sprinting = !player.IsCrouching && GameInput.Instance.IsSprinting() && input != Vector2.zero
+                             && (isOwner || !exhausted);
+            float speed = sprinting ? (isOwner ? settings.ownerSprintSpeed : settings.sprintSpeed)
+                : isOwner ? settings.ownerWalkSpeed : settings.walkSpeed;
+            UpdateStamina(sprinting && !isOwner);
+            if (player.IsCrouching) speed *= settings.crouchSpeed;
             speed *= player.Carry.SpeedMultiplier;
             GrabbableObject held = player.Interaction.HeldObject;
             if (held != null) speed *= held.SpeedMultiplier(settings);
@@ -76,9 +89,17 @@ namespace RobYourFriend
             characterController.Move((direction * speed + drift + pushVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
         }
 
+        private void UpdateStamina(bool spending)
+        {
+            float rate = spending ? -1f / settings.staminaSeconds : 1f / settings.staminaRecoverSeconds;
+            Stamina = Mathf.Clamp01(Stamina + rate * Time.deltaTime);
+            if (Stamina <= 0f) exhausted = true;
+            else if (Stamina >= settings.staminaResume) exhausted = false;
+        }
+
         private void GameInput_OnJumpAction()
         {
-            if (characterController.enabled && characterController.isGrounded && player.Stun.IsNormal && !IsFrozen && !Van.IsSeated(player))
+            if (characterController.enabled && characterController.isGrounded && player.Stun.IsNormal && !player.IsCrouching && !IsFrozen && !Van.IsSeated(player))
                 verticalVelocity = Mathf.Sqrt(-2f * settings.gravity * settings.jumpHeight);
         }
     }

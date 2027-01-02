@@ -107,6 +107,8 @@ namespace RobYourFriend
             holeSize = holeVisual.localScale;
         }
 
+        private void OnValidate() => InspectorCheck.Warn(this);
+
         public override void OnNetworkSpawn()
         {
             Instance = this;
@@ -328,6 +330,7 @@ namespace RobYourFriend
             if (Mathf.Abs(gap - settings.digBeat) > settings.digBeatTolerance) return;
 
             float speed = MatchManager.Instance != null ? MatchManager.Instance.ServerDigSpeed(digger) : 1f;
+            if (IsOwnerGuarding()) speed *= settings.guardDigMultiplier;
             dig.Value = Mathf.Min(1f, dig.Value + speed * settings.digBeat / settings.digSeconds);
             if (dig.Value < 1f) return;
 
@@ -335,11 +338,26 @@ namespace RobYourFriend
             diggerId.Value = Nobody;
         }
 
+        // "O cadeado está dando sopa" (GDD 10): vigiar a cela ajuda quem está dentro.
+        private bool IsOwnerGuarding()
+        {
+            bool ownerNear = false;
+            foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
+            {
+                if (!playerObject.TryGetComponent(out Player player)) continue;
+                float distance = Vector3.Distance(player.transform.position, transform.position);
+                if (player.Role == PlayerRole.Owner) ownerNear |= distance <= settings.guardOwnerRadius;
+                else if (!player.Stun.IsImprisoned && distance <= settings.guardThiefRadius) return false;
+            }
+            return ownerNear;
+        }
+
         // shortcut: confia no tamanho de cada pacote, sem limitar a frequência; rever se houver trapaça.
         [Rpc(SendTo.Server)]
         private void FishRpc(Vector2 delta, RpcParams rpcParams = default)
         {
             if (fisher == null || fisher.OwnerClientId != rpcParams.Receive.SenderClientId) return;
+            if (!float.IsFinite(delta.x) || !float.IsFinite(delta.y)) return;
 
             bool jerk = delta.magnitude > settings.fishJerkPixels;
             if (!hooked.Value)

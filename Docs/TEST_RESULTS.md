@@ -37,3 +37,29 @@ Pistas conferidas em renders do editor. Sons, textos novos e ricochete **não te
 ## Porão com a cela (31/12/2026)
 22/22 PlayMode numa cópia: um CharacterController igual ao do jogador desce pelo alçapão e sai pela entrada externa, e volta, nas quatro rotações da casa; a cela acompanha a casa; o térreo não conta como cela; 300 seeds com cela dentro da casa e recorte do chão correto.
 **Sem teste automático:** prender, resgatar, cavar e pescar com a cela no porão em jogo; dono carregando alguém na escada; dois jogadores.
+
+## Cachorro de guarda (31/12/2026, `feat/p1-guard-dog`)
+23/23 PlayMode numa cópia do projeto: persegue e derruba o ladrão, descansa, fica no colo, morde o dono se arremessado perto, volta ao posto; compra só do dono, uma vez. **Não testado jogando** nem com ping; painel da loja com 4 itens não conferido visualmente; sem teste para latido, mudança de posto e contorno de construções.
+
+## POC (31/12/2026, `integration/full-game-POC`)
+26/26 PlayMode em modo batch numa cópia do projeto (host e cliente no mesmo processo).
+Novos: empurrão, puxar o pé, tapa, agachar, objeto frágil, recaptura na reconexão.
+**Sem teste:** rádio (precisa de microfone), carrinho e galinha de borracha em jogo, ping, 3 ou mais jogadores, desempenho.
+**Não jogado** por pessoas: diversão, sensação e balanceamento não validados.
+
+## HUD, Kombi e mapa (31/12/2026, `fix/hud-kombi-map-POC`)
+- 26/26 PlayMode numa cópia: fuga fechada abaixo do mínimo e aberta exatamente nele; bônus pago uma vez; atalho da galinha, pegar e arremessar; 300 seeds com pelo menos 16 estruturas sem sobreposição e com rotas.
+- HUD do ladrão como **cliente**, em duas instâncias da Unity (host e cliente, conexão direta): painéis ativos e com texto na preparação e na noite, sem exceções. O sumiço relatado **não foi reproduzido**.
+- Imagens: painel do ladrão em 1280×720, 1920×1080, 2560×1080 e 800×600 (só o host, jogo livre).
+- **Sem teste:** sala via Relay, rádio com microfone, FPS com o mapa mais cheio, jogo com pessoas.
+
+## 01/01/2027 — correções da auditoria (`fix/audit-hardening`), Unity 6000.3.14f1, modo batch no próprio projeto
+- Antes das mudanças: 26/26 PlayMode. Depois: 31/31 PlayMode.
+- Novos testes (`PrefabValidationTests`): hash de rede salvo único, prefabs sem script ausente, referências do Player, Cell e Van.
+  `ShopTests` passou a conferir que uma sessão nova zera loja e armadilhas.
+- **Sem teste automático:** E e pulo ignorados com o cursor solto, taxa de envio dos comandos da Kombi, recusa de NaN na pesca,
+  mensagem do MatchManager sem referência.
+- **Não testado:** partida jogada, som da Kombi de ouvido, ping, build (inclusive o balde com o hash novo num build).
+
+## 01/01/2027 — extração do `ThrownImpact` (`refactor/thrown-impact`), modo batch
+31/31 PlayMode, sem alterar testes. **Não testado:** partida jogada nem ping.

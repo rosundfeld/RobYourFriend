@@ -20,6 +20,7 @@ namespace RobYourFriend
             bool large = held.Size == LootSize.Large;
             bool heavy = large || held.Mass >= player.Interaction.Settings.heavyMass;
             string value = held.Value > 0 ? $"R$ {held.Value}" : "OBJETO";
+            if (held.IsFragile) value += "  ·  FRÁGIL";
             titleText.text = heavy ? $"{value}  ·  PESADO" : value;
             controlsText.text = !large ? "[Segure clique] arremessar   [R] girar   [Roda] distância   [E] soltar"
                 : "[E] soltar";

@@ -176,7 +176,7 @@ namespace RobYourFriend
             if (landedAt <= 0f) landedAt = Time.time;
             if (Time.time < landedAt + peckDelay) return;
 
-            bool canPeck = thrower != null && thrower.Stun.IsNormal && DistanceTo(thrower) <= peckRange && Sees(thrower);
+            bool canPeck = thrower != null && thrower.Stun.IsNormal && DistanceTo(thrower) <= peckRange && Sees(body, thrower);
             SetState(canPeck ? ChickenState.Attacking : ChickenState.Idle);
             if (!canPeck) return;
 
@@ -194,7 +194,7 @@ namespace RobYourFriend
             }
 
             Vector3 to = Vector3.ProjectOnPlane(thrower.transform.position - body.position, Vector3.up);
-            if (to.magnitude <= peckReach && Sees(thrower))
+            if (to.magnitude <= peckReach && Sees(body, thrower))
             {
                 thrower.Stun.ServerKnockOut(to.normalized * peckImpulse + Vector3.up * 2f);
                 grabbable.ServerSquawk();
@@ -209,7 +209,7 @@ namespace RobYourFriend
             Vector3.ProjectOnPlane(player.transform.position - body.position, Vector3.up).magnitude;
 
         // Cenário parado no meio bloqueia a bicada.
-        private bool Sees(Player player) =>
+        internal static bool Sees(Rigidbody body, Player player) =>
             !Physics.Linecast(body.position + Vector3.up * 0.1f, player.transform.position + Vector3.up * 0.5f,
                 out RaycastHit hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
             || hit.rigidbody != null || hit.collider.GetComponentInParent<Player>() != null;
@@ -222,7 +222,7 @@ namespace RobYourFriend
                             && body.linearVelocity.sqrMagnitude < (fleeSpeed + 1f) * (fleeSpeed + 1f);
             if (grounded) away = AwayFromNearest();
 
-            if (away == Vector3.zero || !TryFindPath(away, out Vector3 direction))
+            if (away == Vector3.zero || !TryFindPath(body, away, lookAhead, out Vector3 direction))
             {
                 SetState(ChickenState.Idle);
                 return;
@@ -250,11 +250,11 @@ namespace RobYourFriend
             return away;
         }
 
-        private bool TryFindPath(Vector3 away, out Vector3 direction)
+        internal static bool TryFindPath(Rigidbody body, Vector3 wanted, float lookAhead, out Vector3 direction)
         {
             foreach (float turn in Turns)
             {
-                direction = Quaternion.Euler(0f, turn, 0f) * away;
+                direction = Quaternion.Euler(0f, turn, 0f) * wanted;
                 if (!body.SweepTest(direction, out _, lookAhead, QueryTriggerInteraction.Ignore)) return true;
             }
             direction = Vector3.zero;

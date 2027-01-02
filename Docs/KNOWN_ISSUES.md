@@ -40,3 +40,25 @@
 - Porão: o teste de escada usa um boneco sem carga; carregar um ladrão pela escada não foi conferido.
 - Porão: a casa não tem teto, então a luz do dia entra pelo alçapão. Caminhos de terra podem passar por cima da entrada externa.
 - Porão: a voz e os sons atravessam o piso (não há oclusão).
+
+## Cachorro de guarda
+- Sem navegação: desvio simples, não sobe a escada do porão e pode empacar em construções (volta ao posto após 10 s).
+- Raio, velocidade, descanso e preço são chutes iniciais, sem balanceamento.
+
+## POC (31/12/2026)
+- Canecas: paredes e porta da cela são colisores cheios, não há vão para arremessar pela grade. O preso só grita.
+- Janela dos fundos e telhado furado: a cela virou porão e não tem janela nem telhado; falta decidir a nova rota.
+- Corda com gancho (P1b) e voz com oclusão: não implementados.
+- Carrinho de mão é só um bônus de velocidade no objeto grande: não leva colega, não tomba.
+- Nocaute dura 5 s no CombatSettings; o GDD diz 3 s (mudado no M4, mantido).
+- Lado da Kombi aberto, sem vidro no para-brisa.
+- Balanceamento a observar (revisão de design): saque + galinhas + fuga de 4 somam exatamente a meta, a partida pode acabar na noite 1; o carrinho pode tornar a carga em dupla desnecessária.
+- Walkie-talkie não sai nos aparelhos: o dono não escuta o plano por perto. Reconexão não tem vaga reservada, pausa nem AFK.
+- A lista "ficou sem implementar" do `GDD.md` (linha 81) está desatualizada.
+
+## HUD, Kombi e mapa (31/12/2026)
+- "HUD do ladrão não aparece": causa não confirmada. Se repetir, anotar tamanho da janela, host ou cliente, fase, e o Console do Player 2.
+- Um ladrão sozinho pode fugir e encerrar a noite de todos.
+- Fuga com R$ 1.200 pode encurtar muito as noites; o balanceamento não foi jogado.
+- As estruturas novas são caixas simples; o mapa mais cheio não teve o FPS medido.
+- Galinha de borracha arremessada na cabeça nocauteia, como qualquer objeto.

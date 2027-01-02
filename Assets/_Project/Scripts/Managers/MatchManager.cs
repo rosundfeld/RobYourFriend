@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -51,6 +52,7 @@ namespace RobYourFriend
         public bool ThievesWon => thievesWon.Value;
         /// <summary>Todo o saque da noite foi entregue: a Kombi pode fugir.</summary>
         public bool EscapeOpen => escapeOpen.Value;
+        public int EscapeUnlockLoot => settings.escapeUnlockLoot;
         /// <summary>Ladrões que fugiram na última noite encerrada.</summary>
         public int Escaped => escaped.Value;
         /// <summary>A última noite acabou com todos os ladrões levados pela polícia.</summary>
@@ -59,9 +61,21 @@ namespace RobYourFriend
         /// <summary>Fora disso ninguém acumula Zonzeira nem deposita saque.</summary>
         public bool IsPlaying => Phase is MatchPhase.Waiting or MatchPhase.Night;
 
+        private void OnValidate()
+        {
+            if (gameObject.scene.IsValid()) InspectorCheck.Warn(this); // As referências são ligadas na cena.
+        }
+
         public override void OnNetworkSpawn()
         {
+            if (IsServer && (settings == null || kombi == null)) // O cliente não usa a zona de entrega.
+            {
+                Debug.LogError($"{name}: ligue \"settings\" e \"kombi\" no MatchManager. Partida desativada.", this);
+                enabled = false;
+                return;
+            }
             Instance = this;
+            if (IsServer) ServerResetSession();
             SpawnMap();
         }
 
@@ -73,6 +87,20 @@ namespace RobYourFriend
             ClearSoaps();
         }
 
+        // A cena não recarrega entre uma sala e outra: os valores da sessão anterior continuam aqui.
+        private void ServerResetSession()
+        {
+            phase.Value = MatchPhase.Waiting;
+            night.Value = secondsLeft.Value = escaped.Value = 0;
+            escapeOpen.Value = thievesWon.Value = allArrested.Value = false;
+            timer = 0f;
+            forceEscape = false;
+            policeArrival = 0d;
+            captured.Clear();
+            jailed.Clear();
+            ServerResetShop(); // Loja e armadilhas: cada sistema zera o seu, num lugar só.
+        }
+
         private void Update()
         {
             if (!IsSpawned) return;
@@ -81,7 +109,7 @@ namespace RobYourFriend
             SyncSoaps();
             if (!IsServer) return;
 
-            escapeOpen.Value = Phase == MatchPhase.Night && (forceEscape || (lootSpawner != null && lootSpawner.AllDelivered));
+            escapeOpen.Value = Phase == MatchPhase.Night && (forceEscape || kombi.StolenTonight >= settings.escapeUnlockLoot);
 
             if (Phase is MatchPhase.Waiting or MatchPhase.Finished)
             {
@@ -89,8 +117,8 @@ namespace RobYourFriend
                 return;
             }
 
-            // Sem dono a partida é anulada.
-            if (!HasRole(PlayerRole.Owner))
+            // Sem dono ou sem ladrão a partida é anulada.
+            if (!HasRole(PlayerRole.Owner) || !HasRole(PlayerRole.Thief))
             {
                 phase.Value = MatchPhase.Waiting;
                 escapeOpen.Value = false;
@@ -99,9 +127,12 @@ namespace RobYourFriend
                 return;
             }
 
+            if (Phase is MatchPhase.Preparation or MatchPhase.Night) kombi.ServerRaiseGoal(ThiefCount());
+
             if (Phase == MatchPhase.Night)
             {
                 ServerTrackCaptures();
+                ServerTrackJailed();
                 ServerCheckBells();
                 ServerCheckSoaps();
                 ServerUpdatePolice();
@@ -189,7 +220,8 @@ namespace RobYourFriend
             foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
             {
                 if (!playerObject.TryGetComponent(out Player player) || player.Role != PlayerRole.Thief) continue;
-                seconds = player.Stun.Settings.policeSeconds;
+                // Sozinho não há quem resgate: dá tempo de cavar.
+                seconds = ThiefCount() == 1 ? player.Stun.Settings.soloPoliceSeconds : player.Stun.Settings.policeSeconds;
                 allArrestedNow &= player.Stun.IsImprisoned;
             }
 
@@ -219,9 +251,13 @@ namespace RobYourFriend
             forceEscape = false;
             captured.Clear();
             kombi.ServerStartNight();
+            kombi.ServerScaleGoal(ThiefCount());
             allArrested.Value = false;
             policeArrival = 0d;
             Dawn();
+            ServerDogGoHome();
+            ServerDeliverRubberChickens();
+            jailed.Clear();
             if (lootSpawner != null) lootSpawner.ServerRespawn(night.Value >= settings.nights, night.Value == 1);
 
             int index = 0;
@@ -263,6 +299,33 @@ namespace RobYourFriend
             timer = seconds;
             secondsLeft.Value = Mathf.CeilToInt(seconds);
             phase.Value = next;
+        }
+
+        private readonly HashSet<string> jailed = new(); // Servidor: quem está preso, para quem cair e voltar.
+
+        /// <summary>Servidor: alguém entrou. Sair do jogo não é jeito de sair da cela.</summary>
+        public void ServerRejoin(Player player)
+        {
+            if (!IsServer || Phase != MatchPhase.Night || cell == null) return;
+            if (!string.IsNullOrEmpty(player.PersistentKey) && jailed.Contains(player.PersistentKey)) cell.ServerRejail(player);
+        }
+
+        private void ServerTrackJailed()
+        {
+            foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
+            {
+                if (!playerObject.TryGetComponent(out Player player) || string.IsNullOrEmpty(player.PersistentKey)) continue;
+                if (player.Stun.IsImprisoned) jailed.Add(player.PersistentKey);
+                else jailed.Remove(player.PersistentKey);
+            }
+        }
+
+        private int ThiefCount()
+        {
+            int count = 0;
+            foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
+                if (playerObject.TryGetComponent(out Player player) && player.Role == PlayerRole.Thief) count++;
+            return count;
         }
 
         private bool HasRole(PlayerRole role)

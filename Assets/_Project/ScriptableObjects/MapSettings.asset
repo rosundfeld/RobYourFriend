@@ -30,10 +30,28 @@ MonoBehaviour:
   house: {fileID: 5666164982021412435, guid: b5b1754946329f046946cef25c6f1c46, type: 3}
   garage: {fileID: 4733798112144967511, guid: 81ec6707d466c9440a8a185a1f6a954f, type: 3}
   barn: {fileID: 3162903020326645932, guid: 4873cdb063e17494d88f0da6e9ea5152, type: 3}
+  density: 1
+  structures:
+  - prefab: {fileID: 3162903020326645932, guid: 4873cdb063e17494d88f0da6e9ea5152, type: 3}
+    count: 1
+  - prefab: {fileID: 4733798112144967511, guid: 81ec6707d466c9440a8a185a1f6a954f, type: 3}
+    count: 2
+  - prefab: {fileID: 4816397916884550383, guid: 5d0e40ea953288e42954178d0cf879ad, type: 3}
+    count: 4
+  - prefab: {fileID: 2288092884826449701, guid: edf4320194045434d9cc40679b6d8709, type: 3}
+    count: 5
+  - prefab: {fileID: 6582737774183579016, guid: 62e2fe590a10d284785038d380e9803d, type: 3}
+    count: 6
+  - prefab: {fileID: 5484249458011409569, guid: cb5b92d2680369e4b9c089ff5846766e, type: 3}
+    count: 2
+  - prefab: {fileID: 2192065257556704325, guid: fc84adb6dd944b1499d2f880f2fcaa0d, type: 3}
+    count: 2
+  structureGap: 4
+  structureGrid: 5
   crates: {fileID: 1665744187819401299, guid: be125e0ab6d000d4796313bffcf6fc79, type: 3}
-  crateCount: 30
+  crateCount: 40
   tree: {fileID: 5495049101045340147, guid: 4df5b9a6e8d9b6044a429336d02b2777, type: 3}
-  treeCount: 30
+  treeCount: 40
   cornPatch: {fileID: 3571364280126217903, guid: 30b85b3b7d835424cb34d75bc03f4336, type: 3}
   cornCount: 45
   path: {fileID: 8052672158707693346, guid: 8b5d3fd1d68ba094fbf730d823916ff9, type: 3}

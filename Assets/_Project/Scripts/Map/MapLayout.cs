@@ -94,6 +94,8 @@ namespace RobYourFriend
 
         public int Seed { get; private set; }
         public readonly List<Placement> Buildings = new();
+        /// <summary>Estruturas extras: enchem o mapa; não entram nas regras da casa nem do porão.</summary>
+        public readonly List<Placement> Structures = new();
         public Vector3 CoopPosition { get; private set; }
         /// <summary>Pátio livre para manobrar.</summary>
         public Rect Yard { get; private set; }
@@ -112,6 +114,7 @@ namespace RobYourFriend
             for (int attempt = 0; attempt < 200; attempt++)
             {
                 if (!layout.PlaceLandmarks(random)) continue;
+                layout.PlaceStructures(random);
                 layout.PlaceCover(random);
                 if (layout.IsValid()) return layout;
             }
@@ -157,6 +160,65 @@ namespace RobYourFriend
             return false;
         }
 
+        // Uma por quadrado da grade, em ordem sorteada; o que não couber num vai para o seguinte.
+        private void PlaceStructures(Random random)
+        {
+            Structures.Clear();
+            var wanted = new List<MapBuilding>();
+            foreach (StructureEntry entry in settings.structures ?? System.Array.Empty<StructureEntry>())
+                for (int i = 0; i < Mathf.RoundToInt(entry.count * settings.density); i++)
+                    if (entry.prefab != null) wanted.Add(entry.prefab);
+            Shuffle(random, wanted);
+
+            var squares = new List<Vector2Int>();
+            for (int x = 0; x < settings.structureGrid; x++)
+                for (int z = 0; z < settings.structureGrid; z++) squares.Add(new Vector2Int(x, z));
+            Shuffle(random, squares);
+
+            float side = (float)settings.size / settings.structureGrid;
+            int next = 0;
+            foreach (MapBuilding prefab in wanted)
+                for (int tried = 0; tried < squares.Count; tried++)
+                {
+                    Vector2Int square = squares[next++ % squares.Count];
+                    if (TryPlaceStructure(random, prefab, new Vector2(square.x * side - Half, square.y * side - Half), side))
+                        break;
+                }
+        }
+
+        private bool TryPlaceStructure(Random random, MapBuilding prefab, Vector2 corner, float side)
+        {
+            for (int tries = 0; tries < 20; tries++)
+            {
+                Quaternion rotation = Quaternion.Euler(0f, 90f * random.Next(4), 0f);
+                var position = new Vector3(Between(random, corner.x, corner.x + side), 0f,
+                    Between(random, corner.y, corner.y + side));
+                Rect footprint = FootprintOf(position, prefab.LocalFootprint, rotation);
+                if (Mathf.Max(Mathf.Abs(footprint.xMin), Mathf.Abs(footprint.xMax),
+                        Mathf.Abs(footprint.yMin), Mathf.Abs(footprint.yMax)) > Half - 3f) continue;
+                // A entrega e o nascimento ficam abertos: o dono precisa enxergar, a Kombi manobrar.
+                if (Flat(position - settings.dropZone) < 16f || Flat(position - settings.thiefStart) < 12f) continue;
+
+                Rect spaced = Grow(footprint, settings.structureGap);
+                if (spaced.Overlaps(Road) || spaced.Overlaps(Yard)) continue;
+                if (spaced.Overlaps(FootprintOf(CoopPosition, CoopSize, Quaternion.identity))) continue;
+                if (Buildings.Exists(other => other.Footprint.Overlaps(spaced))) continue;
+                if (Structures.Exists(other => other.Footprint.Overlaps(spaced))) continue;
+                Structures.Add(new Placement(prefab, position, rotation));
+                return true;
+            }
+            return false;
+        }
+
+        private static void Shuffle<T>(Random random, List<T> list)
+        {
+            for (int i = list.Count - 1; i > 0; i--)
+            {
+                int j = random.Next(i + 1);
+                (list[i], list[j]) = (list[j], list[i]);
+            }
+        }
+
         private static Rect Centered(Vector2 size) => new(-size.x * 0.5f, -size.y * 0.5f, size.x, size.y);
 
         private bool TryPlace(Random random, Rect local, Quaternion rotation, Vector2 ring, float minFromDrop,
@@ -189,9 +251,9 @@ namespace RobYourFriend
             Crates.Clear();
             Trees.Clear();
             Corn.Clear();
-            Fill(random, Crates, settings.crateCount);
-            Fill(random, Trees, settings.treeCount);
-            Fill(random, Corn, settings.cornCount);
+            Fill(random, Crates, Mathf.RoundToInt(settings.crateCount * settings.density));
+            Fill(random, Trees, Mathf.RoundToInt(settings.treeCount * settings.density));
+            Fill(random, Corn, Mathf.RoundToInt(settings.cornCount * settings.density));
         }
 
         private void Fill(Random random, List<Vector3> into, int count)
@@ -215,6 +277,8 @@ namespace RobYourFriend
             var at = new Vector2(point.x, point.z);
             foreach (Placement building in Buildings)
                 if (Grow(building.Footprint, clearance).Contains(at)) return false;
+            foreach (Placement structure in Structures)
+                if (Grow(structure.Footprint, clearance).Contains(at)) return false;
             if (Grow(FootprintOf(CoopPosition, CoopSize, Quaternion.identity), clearance).Contains(at)) return false;
             if (Grow(Yard, clearance).Contains(at) || Grow(Road, clearance).Contains(at)) return false;
             if (Flat(point - settings.thiefStart) < 6f || Flat(point - settings.dropZone) < 8f) return false;
@@ -236,6 +300,9 @@ namespace RobYourFriend
             foreach (Placement building in Buildings)
                 foreach (Transform door in building.Prefab.Doors)
                     if (!Reached(walk, building.Outside(door))) return false;
+            foreach (Placement structure in Structures)
+                foreach (Transform door in structure.Prefab.Doors)
+                    if (!Reached(walk, structure.Outside(door))) return false;
             if (!Reached(walk, CoopPosition)) return false;
 
             bool[,] drive = Flood(settings.vanStart, VanClearance);
@@ -254,6 +321,17 @@ namespace RobYourFriend
                 foreach (Transform spot in building.Prefab.LootSpots) spots.Add(building.World(spot));
                 free[building.Prefab.Region] = spots;
             }
+            // Galpões extras também guardam saque, se não ficarem longe demais da cela nem perto da Kombi.
+            foreach (Placement structure in Structures)
+                foreach (Transform spot in structure.Prefab.LootSpots)
+                {
+                    Vector3 at = structure.World(spot);
+                    if (Flat(at - CellPosition) > MaxLootFromCell
+                        || Flat(at - settings.dropZone) < settings.minLootDistance) continue;
+                    if (!free.TryGetValue(structure.Prefab.Region, out List<Vector3> spots))
+                        free[structure.Prefab.Region] = spots = new List<Vector3>();
+                    spots.Add(at);
+                }
 
             var positions = new Vector3[sizes.Count];
             for (int i = 0; i < sizes.Count; i++)
@@ -338,6 +416,7 @@ namespace RobYourFriend
             }
 
             foreach (Placement building in Buildings) Block(building.Footprint);
+            foreach (Placement structure in Structures) Block(structure.Footprint);
             if (clearance > 0f) Block(FootprintOf(CoopPosition, CoopSize, Quaternion.identity));
             foreach (Vector3 crate in Crates) Block(FootprintOf(crate, new Vector2(1.5f, 1.5f), Quaternion.identity));
             foreach (Vector3 tree in Trees) Block(FootprintOf(tree, new Vector2(1f, 1f), Quaternion.identity));

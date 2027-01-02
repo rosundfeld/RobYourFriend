@@ -15,7 +15,7 @@ MonoBehaviour:
   knockOutDuration: 5
   gettingUpDuration: 1
   immunityDuration: 1
-  minimumAfterDropped: 1
+  minimumAfterDropped: 3
   headHeight: 1.4
   impactMinSpeed: 3
   bodyKnockoutMass: 5

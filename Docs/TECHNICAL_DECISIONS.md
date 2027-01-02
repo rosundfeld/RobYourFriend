@@ -28,3 +28,32 @@ recarga e carga da pá não mudaram. Carregamento técnico (Relay) não mudou; a
 Só a seed vai pela rede; cada máquina monta construções e cobertura (não são objetos de rede). Saque continua criado pelo servidor. Posições sorteadas com vão mínimo e conferidas numa grade de 1 m.
 Milho deita por código em cada tela (um componente por canteiro), sem rede. A carga da Kombi vem de uma lista de valores sincronizada pela área de entrega.
 O porão é parte do prefab da casa. O chão da cena é substituído em tempo de execução por pedaços que contornam os recortes; a cela continua sendo o objeto de rede da cena e cada máquina a posiciona pela seed.
+
+## POC (31/12/2026)
+- Meta fixada no início de cada noite, -20% por ladrão ausente: sair no fim da noite não baixa a meta já valendo.
+- Polícia com um só ladrão: 75 s, para dar tempo de cavar.
+- Walkie-talkie: canal Vivox extra, transmitindo nos dois canais enquanto V está apertado.
+- Carrinho como item de equipe da partida, sem física própria: objeto a mais na rede não mudaria a jogada.
+- Reconexão: identidade pelo PlayerId no payload de conexão; suficiente para jogo entre amigos, não é antitrapaça.
+
+## Fuga por valor mínimo (31/12/2026)
+- Pedido do usuário; substitui "entregar todo o saque" (GDD M8). O `GDD.md` não foi alterado: proposta é atualizar o texto lá.
+- Conta o saque entregue **na noite**, sem bônus de cesta. Acumulado da partida abriria a fuga já no início das noites 2 e 3.
+- Recompensa extra: o `escapeBonus` que já existia (R$ 200 por fugitivo, no saque). Nenhum valor novo foi criado.
+- O dono só entra na entrega com o motor ligado: com a liberação cedo, ele ficaria parado em cima da Kombi a noite toda.
+
+## Estruturas extras do mapa (31/12/2026)
+- Lista separada das construções obrigatórias: casa, garagem e celeiro mantêm as regras antigas; as extras só enchem o mapa.
+- Uma por quadrado de uma grade 5×5, para não sobrar canto vazio.
+
+## Correções da auditoria (01/01/2027)
+- Balde: o prefab tinha salvo o mesmo `GlobalObjectIdHash` do caixote. O teste lê o arquivo, porque o Editor recalcula o valor em memória.
+- `InspectorCheck`: um método único avisa campo `[SerializeField]` vazio (`OnValidate` em Player, CellEscape, MapGenerator e MatchManager).
+  MapGenerator e MatchManager só avisam em cena, onde as referências são ligadas.
+- Sessão nova reaproveita `ServerResetShop`: campo novo de loja ou armadilha se zera num lugar só.
+- Comandos da Kombi: enviados quando mudam e reenviados a cada 0,05 s, o que cobre pacote perdido sem enviar a cada frame.
+- Som do motor: `AudioSource` no prefab da Kombi (volume e alcance no Inspector); só o clipe continua gerado por código.
+
+## Impacto do arremesso (01/01/2027)
+- `ThrownImpact` (classe C# comum, só no servidor) cuida do voo: até quando é perigoso, onde tocou e quem acertou.
+  `GrabbableObject` continua dono da rede e do som. Sem componente novo, para não mexer em nenhum prefab.

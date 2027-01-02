@@ -281,4 +281,5 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   value: 350
   size: 1
+  fragile: 1
   crowSeconds: 0

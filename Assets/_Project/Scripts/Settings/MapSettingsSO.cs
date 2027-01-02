@@ -21,6 +21,14 @@ namespace RobYourFriend
         };
     }
 
+    /// <summary>Estrutura extra do mapa e quantas cabem em densidade 1.</summary>
+    [Serializable]
+    public struct StructureEntry
+    {
+        public MapBuilding prefab;
+        [Min(0)] public int count;
+    }
+
     [CreateAssetMenu(menuName = "Rob Your Friend/Map Settings")]
     public class MapSettingsSO : ScriptableObject
     {
@@ -64,6 +72,15 @@ namespace RobYourFriend
         public MapBuilding house;
         public MapBuilding garage;
         public MapBuilding barn;
+
+        [Header("Estruturas extras (espalhadas pelo mapa inteiro)")]
+        [Tooltip("Multiplica as quantidades abaixo e a cobertura. 0 deixa só a casa, a garagem e o celeiro.")]
+        [Range(0f, 2f)] public float density = 1f;
+        public StructureEntry[] structures;
+        [Tooltip("Vão mínimo entre uma estrutura extra e qualquer outra coisa sólida.")]
+        [Min(2f)] public float structureGap = 4f;
+        [Tooltip("O mapa é dividido nesta grade e cada quadrado recebe uma estrutura antes de repetir: evita vazios.")]
+        [Min(1)] public int structureGrid = 5;
 
         [Header("Cobertura")]
         [Tooltip("Sólida: bloqueia passagem e tiro.")]

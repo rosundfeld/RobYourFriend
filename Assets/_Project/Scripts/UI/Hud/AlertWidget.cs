@@ -32,8 +32,11 @@ namespace RobYourFriend
             else if (stun.Condition == PlayerCondition.KnockedOut) Present("NOCAUTEADO", "Aguente firme", progress: struggle);
             else if (stun.Condition == PlayerCondition.GettingUp) Present("LEVANTANDO...", string.Empty);
             else if (stun.IsImprisoned) Prison(player);
+            // Controles, nunca soluções (GDD).
             else if (match != null && match.Phase == MatchPhase.Preparation && player.Role == PlayerRole.Thief)
-                Present("A PORTEIRA JÁ VAI ABRIR", "Você ainda não pode andar");
+                Present("A PORTEIRA JÁ VAI ABRIR", "Shift corre · Ctrl agacha · F empurra · segure V para o rádio");
+            else if (match != null && match.Phase == MatchPhase.Preparation)
+                Present("PREPARE-SE", "Shift corre · Ctrl agacha · F empurra · 1 pá · 2 espingarda");
             else Hide();
         }
 

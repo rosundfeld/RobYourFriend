@@ -44,7 +44,7 @@ namespace RobYourFriend
                 clockText.color = urgent ? clockUrgentColor : clockColor;
                 if (urgent) phaseText.text += "  ·  ÚLTIMOS SEGUNDOS";
             }
-            objectiveText.text = Objective(player, match, owner, waiting);
+            objectiveText.text = Objective(player, match, owner, waiting, Hud.Kombi);
 
             // O dono só vê o total no fim da noite (GDD M8).
             Kombi kombi = Hud.Kombi;
@@ -81,14 +81,17 @@ namespace RobYourFriend
             return null;
         }
 
-        private static string Objective(Player player, MatchManager match, bool owner, bool waiting)
+        private static string Objective(Player player, MatchManager match, bool owner, bool waiting, Kombi kombi)
         {
             if (waiting) return "Explore o sítio enquanto a partida não começa";
             if (match.Phase == MatchPhase.Preparation)
                 return owner ? "Prepare a vigia" : "Planejem a invasão";
             if (owner) return PoliceCountdown() ?? "Proteja o sítio e prenda os ladrões";
             if (player.Stun.IsImprisoned) return "Você está preso";
-            return match.EscapeOpen ? "TUDO ENTREGUE! Hora de fugir" : "Encham a Kombi";
+            if (match.EscapeOpen) return "FUGA LIBERADA! Fujam na Kombi ou continuem saqueando";
+            return kombi != null && kombi.IsSpawned
+                ? $"Fuga bloqueada: entreguem R$ {kombi.StolenTonight} / {match.EscapeUnlockLoot} nesta noite"
+                : "Encham a Kombi";
         }
     }
 }

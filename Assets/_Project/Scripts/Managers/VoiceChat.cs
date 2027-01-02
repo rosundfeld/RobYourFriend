@@ -25,6 +25,15 @@ namespace RobYourFriend
 
         private string wantedChannel;
         private float nextPositionTime;
+        private bool radioJoined;
+        private bool radioJoining;
+        private bool onAir;
+        private bool radioFailed;
+
+        public bool IsRadioOnAir => onAir;
+        /// <summary>Texto para a HUD. Vazio fora de uma sala.</summary>
+        public string RadioState => wantedChannel == null ? string.Empty
+            : onAir ? "NO AR" : radioJoined ? "segure V" : radioFailed ? "indisponível" : "conectando...";
 
         public string Status { get; private set; } = string.Empty;
 
@@ -55,11 +64,54 @@ namespace RobYourFriend
             }
         }
 
+        // Walkie-talkie (GDD 15): segundo canal, sem posição, só dos ladrões.
+        private async Task JoinRadioAsync(string channel)
+        {
+            radioJoining = true;
+            try
+            {
+                await VivoxService.Instance.JoinGroupChannelAsync(channel + "-radio", ChatCapability.AudioOnly);
+                if (wantedChannel != channel)
+                {
+                    await VivoxService.Instance.LeaveChannelAsync(channel + "-radio");
+                    return;
+                }
+                // Fora do V só o canal de proximidade recebe a voz.
+                await VivoxService.Instance.SetChannelTransmissionModeAsync(TransmissionMode.Single, channel);
+                radioJoined = true;
+                onAir = false;
+            }
+            catch (Exception exception)
+            {
+                radioFailed = true;
+                Debug.LogWarning($"Walkie-talkie indisponível: {exception}");
+            }
+        }
+
+        private void UpdateRadio(Player player)
+        {
+            if (!radioJoined)
+            {
+                if (!radioJoining && player.Role == PlayerRole.Thief) _ = JoinRadioAsync(wantedChannel);
+                return;
+            }
+            // Segurando V a voz sai nos dois: quem está perto (o dono também) continua ouvindo.
+            bool talk = player.Role == PlayerRole.Thief && !player.Stun.IsImprisoned
+                        && GameInput.Instance != null && GameInput.Instance.IsRadioHeld();
+            if (talk == onAir) return;
+
+            onAir = talk;
+            Status = talk ? "Rádio: no ar" : "Voz: ligada";
+            _ = VivoxService.Instance.SetChannelTransmissionModeAsync(
+                talk ? TransmissionMode.All : TransmissionMode.Single, wantedChannel);
+        }
+
         public async Task LeaveAsync()
         {
             if (wantedChannel == null) return;
 
             wantedChannel = null;
+            radioJoined = radioJoining = onAir = radioFailed = false;
             Status = string.Empty;
             try
             {
@@ -74,12 +126,14 @@ namespace RobYourFriend
         /// <summary>Chamar todo quadro: envia a posição do jogador local ao canal.</summary>
         public void Tick()
         {
-            if (wantedChannel == null || Time.unscaledTime < nextPositionTime) return;
+            if (wantedChannel == null || Status == "Voz: conectando...") return;
             if (!VivoxService.Instance.ActiveChannels.ContainsKey(wantedChannel)) return;
 
             NetworkObject localObject = NetworkManager.Singleton.LocalClient?.PlayerObject;
             if (localObject == null || !localObject.TryGetComponent(out Player player)) return;
 
+            UpdateRadio(player);
+            if (Time.unscaledTime < nextPositionTime) return;
             nextPositionTime = Time.unscaledTime + PositionInterval;
             VivoxService.Instance.Set3DPosition(player.Camera.gameObject, wantedChannel);
         }

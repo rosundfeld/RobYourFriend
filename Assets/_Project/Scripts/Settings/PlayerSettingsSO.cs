@@ -14,6 +14,19 @@ namespace RobYourFriend
         [Min(0f)] public float walkSpeed = 4f;
         [Tooltip("Metros por segundo correndo.")]
         [Min(0f)] public float sprintSpeed = 6f;
+        [Tooltip("O dono anda mais rápido que o ladrão, mas corre menos.")]
+        [Min(0f)] public float ownerWalkSpeed = 4.5f;
+        [Min(0f)] public float ownerSprintSpeed = 5.5f;
+
+        [Header("Agachar (Ctrl)")]
+        [Range(0.1f, 1f)] public float crouchSpeed = 0.5f;
+
+        [Header("Fôlego (só ladrões)")]
+        [Min(0.5f)] public float staminaSeconds = 5f;
+        [Min(0.5f)] public float staminaRecoverSeconds = 6f;
+        [Tooltip("Fração que precisa recuperar para voltar a correr depois de esgotar.")]
+        [Range(0f, 1f)] public float staminaResume = 0.3f;
+
         [Tooltip("Altura do pulo em metros.")]
         [Min(0f)] public float jumpHeight = 1f;
         [Tooltip("Aceleração vertical (negativa). Mais negativa = queda mais seca.")]

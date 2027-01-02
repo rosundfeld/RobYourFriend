@@ -59,6 +59,7 @@ namespace RobYourFriend.Tests
             CellEscape remote = cellView.GetComponent<CellEscape>();
 
             keeper.ServerSetRole(PlayerRole.Owner);
+            settings.guardDigMultiplier = 1f; // O dono fica ao lado da cela: sem a vigília 2x.
 
             yield return Lock(keeper, prisoner, view);
 

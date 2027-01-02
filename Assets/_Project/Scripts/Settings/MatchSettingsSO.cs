@@ -21,6 +21,8 @@ namespace RobYourFriend
         [Min(0f)] public float depositSeconds = 1f;
 
         [Header("Fuga")]
+        [Tooltip("Saque entregue na noite, sem bônus, que libera a fuga na Kombi.")]
+        [Min(0)] public int escapeUnlockLoot = 1200;
         [Tooltip("Reais somados ao saque por ladrão que escapa dentro da Kombi.")]
         [Min(0)] public int escapeBonus = 200;
 
@@ -62,6 +64,18 @@ namespace RobYourFriend
         [Min(0)] public int maxBells = 4;
         [Tooltip("Metros à frente do dono onde o sino é posto.")]
         [Min(0f)] public float bellPlaceDistance = 1.2f;
+
+        [Tooltip("Cachorro de guarda (dono): um por partida. Comportamento ajustado no prefab.")]
+        public GuardDog dogPrefab;
+        [Min(0)] public int dogCost = 350;
+
+        [Tooltip("Galinha de borracha (ladrões): grita ao bater; chega junto dos ladrões na noite seguinte.")]
+        public GrabbableObject rubberChickenPrefab;
+        [Min(0)] public int rubberChickenCost = 100;
+        [Min(0)] public int maxRubberChickens = 2;
+        [Tooltip("Carrinho de mão (ladrões): leva o objeto grande sozinho, fazendo barulho. Vale a partida.")]
+        public int cartCost = 400;
+        public GameObject cartPrefab;
 
         [Header("Cesta na Kombi")]
         [Tooltip("Em ordem crescente de distância. Vale a maior distância ultrapassada.")]

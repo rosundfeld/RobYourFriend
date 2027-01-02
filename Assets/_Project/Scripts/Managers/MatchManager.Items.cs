@@ -64,7 +64,15 @@ namespace RobYourFriend
         /// <summary>Servidor: derrama no chão sob o ponto de impacto. Falso se não houver chão ali.</summary>
         public bool ServerSpill(GrabbableObject bucket, Vector3 impact)
         {
-            if (!IsServer || !TryFindGround(impact, out RaycastHit ground)) return false;
+            if (!IsServer) return false;
+            // Na entrega não vira armadilha: o balde volta ao estoque, senão ficaria perdido lá dentro.
+            if (IsNearDelivery(impact))
+            {
+                soapStock.Value++;
+                RemoveBucket(bucket);
+                return true;
+            }
+            if (!TryFindGround(impact, out RaycastHit ground)) return false;
 
             soaps.Add(ground.point);
             soapTilts.Add(Quaternion.FromToRotation(Vector3.up, ground.normal));
@@ -73,11 +81,15 @@ namespace RobYourFriend
                 if (IsInSoap(soaps.Count - 1, playerObject.transform.position))
                     onSoap.Add((soaps.Count - 1, playerObject.NetworkObjectId));
             SpillRpc(soaps.Count - 1);
+            RemoveBucket(bucket);
+            return true;
+        }
 
+        private void RemoveBucket(GrabbableObject bucket)
+        {
             buckets.Remove(bucket);
             bucketsOut.Value = buckets.Count;
             bucket.NetworkObject.Despawn();
-            return true;
         }
 
         private bool TryFindGround(Vector3 from, out RaycastHit ground)

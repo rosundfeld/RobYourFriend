@@ -47,6 +47,7 @@ namespace RobYourFriend
 
             Transform owner = player.transform; // Mesma pose do balde.
             Vector3 position = owner.position + owner.forward * settings.bellPlaceDistance;
+            if (IsNearDelivery(position)) return;
             bellStock.Value--;
             bells.Add(new Vector4(position.x, position.y, position.z, owner.eulerAngles.y));
         }
@@ -81,7 +82,7 @@ namespace RobYourFriend
             {
                 if (!playerObject.TryGetComponent(out Player player) || player.Role != PlayerRole.Thief) continue;
                 // Só quem anda dispara: carregado, caído ou dentro da Kombi não.
-                bool walking = player.Stun.IsNormal && !Van.IsSeated(player);
+                bool walking = player.Stun.IsNormal && !player.IsCrouching && !Van.IsSeated(player);
                 Vector3 shin = player.transform.position + Vector3.up * 0.3f;
                 for (int i = 0; i < bellViews.Count; i++)
                 {

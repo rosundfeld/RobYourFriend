@@ -43,6 +43,15 @@ namespace RobYourFriend.Tests
                         Assert.GreaterOrEqual(Gap(layout.Buildings[i].Footprint, layout.Buildings[j].Footprint),
                             settings.buildingGap - 0.01f, $"seed {seed}: construções coladas");
                 }
+                Assert.GreaterOrEqual(layout.Structures.Count, 16, $"seed {seed}: mapa vazio");
+                var all = layout.Buildings.Concat(layout.Structures).ToList();
+                for (int i = layout.Buildings.Count; i < all.Count; i++)
+                {
+                    Assert.IsFalse(all[i].Footprint.Overlaps(layout.Yard), $"seed {seed}: estrutura no pátio");
+                    for (int j = 0; j < i; j++)
+                        Assert.GreaterOrEqual(Gap(all[i].Footprint, all[j].Footprint), settings.structureGap - 0.01f,
+                            $"seed {seed}: estrutura sobreposta");
+                }
                 Assert.AreEqual(-3f, layout.CellPosition.y, 0.01f, $"seed {seed}: cela fora do porão");
                 Assert.IsTrue(layout.House.Footprint.Contains(new Vector2(layout.CellPosition.x, layout.CellPosition.z)),
                     $"seed {seed}: cela fora da casa");
@@ -202,7 +211,7 @@ namespace RobYourFriend.Tests
         {
             MapLayout layout = MapLayout.Generate(seed, settings);
             var text = new StringBuilder();
-            foreach (MapLayout.Placement building in layout.Buildings)
+            foreach (MapLayout.Placement building in layout.Buildings.Concat(layout.Structures))
                 text.Append(building.Prefab.name).Append(building.Position).Append(building.Rotation);
             text.Append(layout.CoopPosition);
             foreach (Vector3 point in layout.Crates) text.Append(point);

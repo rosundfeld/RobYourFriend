@@ -28,6 +28,9 @@ namespace RobYourFriend
         private float timer; // Tempo restante de nocaute ou de levantar (servidor).
         private float lastHitTime;
         private float immuneUntil;
+        private float nextShoveTime; // Servidor.
+        private float nextSlapTime; // Servidor.
+        private float nextPullTime; // Servidor.
         private Player player;
 
         public CombatSettingsSO Settings => settings;
@@ -45,15 +48,17 @@ namespace RobYourFriend
         public float LastHitTime => lastHitTime;
 
         /// <summary>Centro da cabeça de quem está em pé (o olho da câmera).</summary>
-        public Vector3 HeadCenter => transform.position + Vector3.up * 1.6f;
+        public Vector3 HeadCenter => transform.position + Vector3.up * (1.6f - CrouchDrop);
 
         /// <summary>Cabeça de quem está em pé: o topo da cápsula. Vale igual para tiro e objeto arremessado.</summary>
         public bool IsHead(Vector3 point)
         {
             Vector3 local = point - transform.position;
-            return local.y >= settings.headHeight && local.y <= 1.95f
+            return local.y >= settings.headHeight - CrouchDrop && local.y <= 1.95f - CrouchDrop
                 && new Vector2(local.x, local.z).magnitude <= player.Controller.radius + 0.05f;
         }
+
+        private float CrouchDrop => player.IsCrouching ? 1.8f - Player.CrouchHeight : 0f;
 
         private void Awake() => player = GetComponent<Player>();
 
@@ -172,6 +177,56 @@ namespace RobYourFriend
         }
 
         private void Condition_OnValueChanged(PlayerCondition _, PlayerCondition current) => OnConditionChanged?.Invoke(current);
+
+        /// <summary>F olhando para alguém: empurra, dá um tapa no colega caído ou, preso, puxa o pé do dono.</summary>
+        public void RequestShove(Player target) => ShoveRpc(target.NetworkObjectId);
+
+        [Rpc(SendTo.Server)]
+        private void ShoveRpc(ulong targetId, RpcParams rpcParams = default)
+        {
+            if (rpcParams.Receive.SenderClientId != OwnerClientId || !IsNormal || inPoliceCustody.Value) return;
+            if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(targetId, out NetworkObject found)) return;
+            if (!found.TryGetComponent(out Player other) || other == player) return;
+            if (Van.IsSeated(player) || Van.IsSeated(other)) return;
+            if (player.Carry.IsCarrying || player.Interaction.HeldObject != null) return;
+
+            Vector3 aim = other.transform.position + Vector3.up * 0.9f;
+            if (!player.Interaction.IsWithinReach(aim)) return;
+            Vector3 away = Vector3.ProjectOnPlane(other.transform.position - transform.position, Vector3.up).normalized;
+
+            if (IsImprisoned) // Pela grade: só o pé do dono.
+            {
+                if (other.Role != PlayerRole.Owner || Time.time < nextPullTime) return;
+                if (other.Stun.ServerKnockOut(-away * 2f, duration: settings.pullFootSeconds))
+                    nextPullTime = Time.time + settings.pullFootCooldown;
+                return;
+            }
+
+            // Nada de empurrar através de parede ou grade.
+            if (Time.time < nextShoveTime || Physics.Linecast(player.Interaction.ViewPoint.position, aim, out RaycastHit hit,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                && PlayerInteraction.PlayerOf(hit.collider) == null) return;
+
+            if (player.Role == PlayerRole.Thief && other.Role == PlayerRole.Thief
+                && other.Stun.Condition == PlayerCondition.KnockedOut)
+            {
+                nextShoveTime = Time.time + settings.slapCooldown;
+                // A espera é de quem apanha: vários colegas batendo juntos não somam.
+                if (Time.time < other.Stun.nextSlapTime) return;
+                other.Stun.nextSlapTime = Time.time + settings.slapCooldown;
+                other.Stun.timer -= settings.slapSeconds;
+            }
+            else if (other.Stun.IsNormal && !other.Stun.IsImprisoned)
+            {
+                nextShoveTime = Time.time + settings.shoveCooldown;
+                other.PushRpc(away * settings.shoveSpeed + Vector3.up);
+            }
+            else return;
+            ShoveSoundRpc(aim);
+        }
+
+        [Rpc(SendTo.Everyone, Delivery = RpcDelivery.Unreliable)]
+        private void ShoveSoundRpc(Vector3 at) => Sfx.Play(SfxKind.Hit, at);
 
         /// <summary>Atalho para o Game Designer testar o Ragdoll sozinho (menu do componente, em Play).</summary>
         [ContextMenu("Testar nocaute (host)")]

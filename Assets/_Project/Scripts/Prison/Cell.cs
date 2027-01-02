@@ -130,6 +130,17 @@ namespace RobYourFriend
             foreach (NetworkObject playerObject in NetworkManager.SpawnManager.PlayerObjects)
                 if (playerObject.TryGetComponent(out Player player) && player.Stun.IsImprisoned) player.Stun.ServerFree();
             locked.Value = false;
+            if (MatchManager.Instance != null) MatchManager.Instance.ServerForgetJailed();
+        }
+
+        /// <summary>Servidor: põe de volta quem saiu do jogo preso.</summary>
+        public void ServerRejail(Player player)
+        {
+            if (!IsServer) return;
+
+            player.TeleportRpc(transform.position + Vector3.up * 0.05f);
+            player.Stun.ServerImprison();
+            locked.Value = true;
         }
 
         // Preso que foi parar fora (levantou contra a grade) volta; sem presos, a porta abre.

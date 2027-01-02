@@ -17,18 +17,31 @@ namespace RobYourFriend
 
         private PlayerGrabber grabber;
         private Shovel shovel;
+        private PlayerMovement movement;
 
         public override void Bind(Player player)
         {
             grabber = player.GetComponent<PlayerGrabber>();
             shovel = player.GetComponent<Shovel>();
+            movement = player.GetComponent<PlayerMovement>();
         }
 
         public override void Refresh(Player player)
         {
             bool swinging = shovel != null && shovel.IsCharging;
             bool throwing = grabber != null && grabber.IsCharging;
-            Show(swinging || throwing);
+            // Sem nada carregando, a mesma barra mostra o fôlego do ladrão.
+            bool tired = !swinging && !throwing && player.Role == PlayerRole.Thief
+                && movement != null && movement.Stamina < 0.99f;
+            Show(swinging || throwing || tired);
+            if (tired)
+            {
+                label.text = movement.IsExhausted ? "SEM FÔLEGO" : "FÔLEGO";
+                label.color = chargingColor;
+                fill.color = chargingColor;
+                bar.Set(movement.Stamina);
+                return;
+            }
             if (!swinging && !throwing) return;
 
             float charge = swinging ? shovel.Charge : grabber.Charge;

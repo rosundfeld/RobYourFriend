@@ -201,3 +201,6 @@ Walkie-talkie: precisa de sala online (Criar/Entrar), dois ladrões e microfone.
 
 ## Agentes
 `Agents/AGENTS.md` (papéis) e `Agents/AGENT_CONFIG.md` (para preencher).
+
+## Dia e noite
+`DayNightCycle`, na luz direcional da cena: sol ou lua, céu, luz ambiente e névoa, conforme a fase. Arraste **Free Time** (0 dia, 1 noite) para conferir o cenário; as três aparências são ajustáveis no Inspector.

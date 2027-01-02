@@ -68,3 +68,17 @@ O porão é parte do prefab da casa. O chão da cena é substituído em tempo de
 - `Assets/Settings/PC_RPAsset`: Render Scale 0,33 (cerca de 356 linhas em 1080p) e Upscaling Filter Point. Ajustável no Inspector, sem código.
 - A interface é desenhada por cima, na resolução da tela, para o texto continuar nítido.
 - Intensidade 0,33 aprovada pelo usuário (02/01/2027). Capturas: `Screenshots/ps1_resolucao_*`.
+
+## PS1, efeito 2: texturas pixeladas (02/01/2027)
+- `Textures/Grass`, `Soil`, `Planks`: 64x64, cinza, sem filtro, geradas por código. A cor vem do material.
+- Shader `Shaders/PS1Triplanar`: projeta a textura pelo mundo, porque chão e caminhos são cubos esticados. Metros por repetição no material.
+- Aplicado em `Floor`, `Dirt` e `CoopWood`. Só em cenário parado: em objeto que se move a textura escorrega.
+- Aparência aprovada pelo usuário ao pedir o commit (02/01/2027). Capturas: `Screenshots/ps1_texturas_*`.
+
+## Dia, noite e névoa (02/01/2027)
+- Quem decidiu: usuário (ciclo e névoa leve). Valores aprovados pelo usuário ao pedir o commit.
+- Decisão: `Scripts/Map/DayNightCycle.cs` na luz direcional. Só visual, sem rede: cada máquina calcula pela fase e por `SecondsLeft`.
+- Horários: preparação anoitece; noite fechada, amanhecendo nos últimos 30 s; resultados e loja de dia; fora da partida vale `Free Time` (padrão: noite).
+- Névoa: a do próprio URP (exponencial), sem partículas. Cores, altura da lua e densidade no Inspector.
+- Como verificar: arrastar `Free Time` no Inspector; capturas em `Screenshots/ciclo_*`.
+- Troncos usam `Materials/Bark`; o caixote do galpão usa `Materials/Crate`.

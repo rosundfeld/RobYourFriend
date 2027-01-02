@@ -49,6 +49,7 @@ namespace RobYourFriend
         public int Night => night.Value;
         public int Nights => settings.nights;
         public int SecondsLeft => secondsLeft.Value;
+        public float PreparationSeconds => settings.preparationSeconds;
         public bool ThievesWon => thievesWon.Value;
         /// <summary>Todo o saque da noite foi entregue: a Kombi pode fugir.</summary>
         public bool EscapeOpen => escapeOpen.Value;

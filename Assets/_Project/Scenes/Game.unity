@@ -14,19 +14,19 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
-  m_Fog: 0
-  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_Fog: 1
+  m_FogColor: {r: 0.07, g: 0.09, b: 0.2, a: 1}
   m_FogMode: 3
-  m_FogDensity: 0.01
+  m_FogDensity: 0.025
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  m_AmbientSkyColor: {r: 0.28, g: 0.33, b: 0.56, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 0
+  m_AmbientMode: 3
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 4750a6e04aebcdd4bb5cbe599797c493, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -35,7 +35,7 @@ RenderSettings:
   m_DefaultReflectionMode: 0
   m_DefaultReflectionResolution: 128
   m_ReflectionBounces: 1
-  m_ReflectionIntensity: 1
+  m_ReflectionIntensity: 0.12
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
   m_UseRadianceAmbientProbe: 0
@@ -10470,6 +10470,7 @@ GameObject:
   - component: {fileID: 2107211711}
   - component: {fileID: 2107211712}
   - component: {fileID: 2107211713}
+  - component: {fileID: 2107211714}
   m_Layer: 0
   m_Name: DirectionalLight
   m_TagString: Untagged
@@ -10485,7 +10486,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2107211710}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.40821794, y: -0.23456973, z: 0.10938166, w: 0.8754261}
+  m_LocalRotation: {x: -0.33036608, y: 0.24321043, z: -0.088521354, w: -0.90767336}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -10502,8 +10503,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 1
+  m_Color: {r: 0.52, g: 0.64, b: 1, a: 1}
+  m_Intensity: 0.5
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -10586,6 +10587,53 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &2107211714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2107211710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69054311df9ead24b84867d5da201c40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RobYourFriend::RobYourFriend.DayNightCycle
+  sun: {fileID: 2107211712}
+  sky: {fileID: 2100000, guid: 4750a6e04aebcdd4bb5cbe599797c493, type: 2}
+  freeTime: 1
+  dawnSeconds: 30
+  blendSpeed: 0.15
+  day:
+    sunColor: {r: 1, g: 0.95, b: 0.86, a: 1}
+    sunIntensity: 1
+    sunHeight: 50
+    ambient: {r: 0.55, g: 0.6, b: 0.68, a: 1}
+    skyTint: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    skyBrightness: 1.2
+    fogColor: {r: 0.66, g: 0.74, b: 0.83, a: 1}
+    fogDensity: 0.007
+    reflections: 1
+  dusk:
+    sunColor: {r: 1, g: 0.58, b: 0.32, a: 1}
+    sunIntensity: 0.8
+    sunHeight: 14
+    ambient: {r: 0.4, g: 0.32, b: 0.42, a: 1}
+    skyTint: {r: 0.6, g: 0.45, b: 0.5, a: 1}
+    skyBrightness: 0.8
+    fogColor: {r: 0.46, g: 0.33, b: 0.38, a: 1}
+    fogDensity: 0.015
+    reflections: 0.4
+  night:
+    sunColor: {r: 0.52, g: 0.64, b: 1, a: 1}
+    sunIntensity: 0.5
+    sunHeight: 40
+    ambient: {r: 0.28, g: 0.33, b: 0.56, a: 1}
+    skyTint: {r: 0.25, g: 0.3, b: 0.65, a: 1}
+    skyBrightness: 0.16
+    fogColor: {r: 0.07, g: 0.09, b: 0.2, a: 1}
+    fogDensity: 0.025
+    reflections: 0.12
 --- !u!1 &2123819202
 GameObject:
   m_ObjectHideFlags: 0

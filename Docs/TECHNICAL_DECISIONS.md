@@ -57,3 +57,14 @@ O porão é parte do prefab da casa. O chão da cena é substituído em tempo de
 ## Impacto do arremesso (01/01/2027)
 - `ThrownImpact` (classe C# comum, só no servidor) cuida do voo: até quando é perigoso, onde tocou e quem acertou.
   `GrabbableObject` continua dono da rede e do som. Sem componente novo, para não mexer em nenhum prefab.
+
+## Direção de arte: low poly estilo PS1 (02/01/2027)
+- Quem decidiu: usuário.
+- Decisão: low poly com efeitos retrô de PS1. Detalhes em `Agents/AGENT_CONFIG.md`.
+- Por quê: identidade visual pretendida. O GDD diz "low poly quente"; proposta é acrescentar o estilo PS1 lá.
+- Como verificar: capturas antes e depois de cada efeito, sem perder a leitura do saque e dos jogadores.
+
+## PS1, efeito 1: baixa resolução (02/01/2027)
+- `Assets/Settings/PC_RPAsset`: Render Scale 0,33 (cerca de 356 linhas em 1080p) e Upscaling Filter Point. Ajustável no Inspector, sem código.
+- A interface é desenhada por cima, na resolução da tela, para o texto continuar nítido.
+- Intensidade 0,33 aprovada pelo usuário (02/01/2027). Capturas: `Screenshots/ps1_resolucao_*`.

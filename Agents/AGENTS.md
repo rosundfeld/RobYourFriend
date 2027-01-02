@@ -27,7 +27,7 @@ Se os dois divergirem, vale o AGENT_CONFIG.md; acima dos dois vêm as instruçõ
 ## Diretor de Arte (`art-director`)
 - **Identidade:** dono do visual.
 - **Responsabilidades:** identidade visual, consistência, ambientes, legibilidade, interface e apresentação, iluminação, materiais, organização dos cenários.
-- **Especialidades:** low poly, leitura em primeira pessoa.
+- **Especialidades:** low poly estilo PS1, leitura em primeira pessoa.
 - **Limites:** não muda regra de jogo nem colisores que afetem a jogabilidade sem o Developer e o Designer.
 - **Acionar quando:** entrar um prefab, material, cena ou tela nova, ou a leitura estiver ruim.
 - O agente `game-ui-ux-specialist`, já existente, continua como revisor de interface e responde a este papel.
